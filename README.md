@@ -125,6 +125,30 @@ https://github.com/<owner>/<repo>/releases/latest/download/update.json
 
 Порядок выпуска обновления: поднять `versionCode` и `versionName` в `app/build.gradle.kts`, закоммитить, поставить тег `v<версия>` и запушить его. Workflow создаст релиз, а установленное приложение увидит его через `/releases/latest/download/update.json`.
 
+### Скрипт выпуска релиза
+
+Для автоматического выпуска обновления достаточно поднять `versionCode` и `versionName` в `app/build.gradle.kts` и запустить из корня проекта:
+
+```powershell
+.\release.bat
+```
+
+или:
+
+```powershell
+.\tools\release.ps1
+```
+
+Скрипт сам:
+- читает версию из `app/build.gradle.kts`;
+- коммитит изменения и пушит `main`;
+- ставит тег `v<версия>` и пушит его;
+- ждёт завершения GitHub Actions `Release APK`;
+- скачивает готовый подписанный APK в `dist\aidesk-<версия>.apk`;
+- печатает ссылку на релиз и OTA-манифест.
+
+Если тег уже есть на GitHub, скрипт остановится с подсказкой поднять версию. `release.bat` можно запускать двойным кликом.
+
 ## Ограничения текущей версии
 
 - PDF и DOCX пока отклоняются политикой вложений.

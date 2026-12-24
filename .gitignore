@@ -12,6 +12,7 @@ local.properties
 /local.properties
 
 # OTA и подпись release
+/dist/
 /tools/ota-server/aidesk.apk
 /tools/ota-server/github-release/
 /release.keystore
