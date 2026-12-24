@@ -1,0 +1,221 @@
+package com.adesk.app.shared.domain.usecase
+
+import com.adesk.app.shared.domain.model.AttachmentEntity
+import com.adesk.app.shared.domain.model.ChatEntity
+import com.adesk.app.shared.domain.model.MessageEntity
+import com.adesk.app.shared.domain.model.ProviderEntity
+import com.adesk.app.shared.data.remote.AiApi
+import com.adesk.app.shared.data.remote.StreamEvent
+import com.adesk.app.shared.data.remote.dto.ChatMessageDto
+import com.adesk.app.shared.data.remote.dto.toDomain
+import com.adesk.app.shared.domain.model.TokenUsage
+import com.adesk.app.shared.data.repository.ChatRepository
+import com.adesk.app.shared.data.repository.PromptRepository
+import com.adesk.app.shared.data.repository.ProviderRepository
+import com.adesk.app.core.datastore.SettingsDataStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+class SendMessageUseCase(
+    private val chatRepo: ChatRepository,
+    private val providerRepo: ProviderRepository,
+    private val promptRepo: PromptRepository,
+    private val api: AiApi,
+    private val settingsRepo: SettingsDataStore,
+    private val streamFlushMillis: Long = 1000L
+) {
+    suspend operator fun invoke(
+        chatId: Long,
+        userText: String,
+        insertUserMessage: Boolean = true
+    ): Result<Unit> {
+        val chat = chatRepo.observeChat(chatId).first()
+            ?: return Result.failure(IllegalStateException("Чат не найден"))
+        if (chat.tokensTotal >= TOKEN_LIMIT) {
+            return Result.failure(IllegalStateException("Чат заполнен. Создайте новый чат — эта переписка останется здесь."))
+        }
+        val providerId = chat.providerId
+            ?: return Result.failure(IllegalStateException("У чата не выбран сервис ИИ"))
+        val provider = providerRepo.getById(providerId)
+            ?: return Result.failure(IllegalStateException("Сервис ИИ удалён или недоступен. Выберите другой сервис."))
+        val key = providerRepo.getKey(providerId)
+            ?: return Result.failure(IllegalStateException("Ключ доступа не найден. Добавьте его в разделе «Сервисы ИИ»."))
+        if (chat.model.isBlank()) {
+            return Result.failure(IllegalStateException("Не выбрана модель ИИ"))
+        }
+        val settings = settingsRepo.settings.first()
+
+        if (insertUserMessage) {
+            chatRepo.addMessage(MessageEntity(chatId = chatId, role = "user", content = userText, status = "sent"))
+        }
+        val assistant = MessageEntity(chatId = chatId, role = "assistant", content = "", status = "sending", model = chat.model)
+        val assistantId = chatRepo.addMessage(assistant)
+
+        val prompt = promptRepo.resolveForChat(chat.promptId)
+        val docContext = chatRepo.attachmentsOnce(chatId)
+            .filter { it.status == "ready" || it.status == "sending" }
+            .let { buildDocumentContext(it, DOC_CONTEXT_CHARS) }
+        val history = chatRepo.messagesOnce(chatId)
+            .filter { it.status == "sent" && it.content.isNotBlank() }
+            .takeLast(CONTEXT_MESSAGES)
+        val messages = buildList {
+            prompt?.let { add(ChatMessageDto(role = "system", content = it.body)) }
+            if (docContext.isNotBlank()) {
+                add(ChatMessageDto(role = "system", content = "Документы пользователя (контекст для ответов):\n$docContext"))
+            }
+            history.forEach { add(ChatMessageDto(role = it.role, content = it.content)) }
+        }
+
+        chatRepo.markAttachmentsSending(chatId)
+        return try {
+            if (settings.streaming) {
+                streamResponse(chat, provider, key, messages, assistant, assistantId, settings.temperature, settings.maxTokens.takeIf { it > 0 })
+            } else {
+                fullResponse(chat, provider, key, messages, assistant, assistantId, settings.temperature, settings.maxTokens.takeIf { it > 0 })
+            }
+        } finally {
+            withContext(NonCancellable) {
+                runCatching { chatRepo.markAttachmentsReady(chatId) }
+            }
+        }
+    }
+
+    private suspend fun fullResponse(
+        chat: ChatEntity,
+        provider: ProviderEntity,
+        key: String,
+        messages: List<ChatMessageDto>,
+        assistant: MessageEntity,
+        assistantId: Long,
+        temperature: Double,
+        maxTokens: Int?
+    ): Result<Unit> = try {
+        val response = api.chatCompletion(provider.baseUrl, key, chat.model, messages, temperature, maxTokens)
+            .getOrElse { throw it }
+        val completion = response.toDomain()
+        val answer = completion.content
+        val (tokensIn, tokensOut, estimated) = tokenTriple(completion.usage, messages, answer)
+        chatRepo.updateMessage(
+            assistant.copy(
+                id = assistantId, content = answer, model = completion.model ?: chat.model,
+                tokensIn = tokensIn, tokensOut = tokensOut, isEstimated = estimated, status = "sent"
+            )
+        )
+        chatRepo.addTokens(chat.id, (tokensIn + tokensOut).toLong())
+        chatRepo.touch(chat.id)
+        Result.success(Unit)
+    } catch (c: CancellationException) {
+        withContext(NonCancellable) {
+            runCatching { chatRepo.updateMessage(assistant.copy(id = assistantId, status = "cancelled")) }
+        }
+        throw c
+    } catch (t: Exception) {
+        runCatching {
+            chatRepo.updateMessage(assistant.copy(id = assistantId, status = "error", errorText = t.message ?: "Не удалось получить ответ"))
+        }
+        Result.failure(t)
+    }
+
+    private suspend fun streamResponse(
+        chat: ChatEntity,
+        provider: ProviderEntity,
+        key: String,
+        messages: List<ChatMessageDto>,
+        assistant: MessageEntity,
+        assistantId: Long,
+        temperature: Double,
+        maxTokens: Int?
+    ): Result<Unit> {
+        val builder = StringBuilder()
+        var lastFlush = 0L
+        var receivedAny = false
+            var usage: TokenUsage? = null
+        var modelSeen: String? = null
+
+        return try {
+            api.chatCompletionStream(provider.baseUrl, key, chat.model, messages, temperature, maxTokens)
+                .collect { event ->
+                    when (event) {
+                        is StreamEvent.Delta -> {
+                            receivedAny = true
+                            builder.append(event.text)
+                            val now = System.currentTimeMillis()
+                            if (now - lastFlush >= streamFlushMillis) {
+                                lastFlush = now
+                                chatRepo.updateMessage(assistant.copy(id = assistantId, content = builder.toString()))
+                            }
+                        }
+                        is StreamEvent.Done -> {
+                            usage = event.usage?.toDomain()
+                            modelSeen = event.model
+                        }
+                    }
+                }
+            val answer = builder.toString()
+            val (tokensIn, tokensOut, estimated) = tokenTriple(usage, messages, answer)
+            chatRepo.updateMessage(
+                assistant.copy(
+                    id = assistantId, content = answer, model = modelSeen ?: chat.model,
+                    tokensIn = tokensIn, tokensOut = tokensOut, isEstimated = estimated, status = "sent"
+                )
+            )
+            chatRepo.addTokens(chat.id, (tokensIn + tokensOut).toLong())
+            chatRepo.touch(chat.id)
+            Result.success(Unit)
+        } catch (c: CancellationException) {
+            withContext(NonCancellable) {
+                runCatching {
+                    chatRepo.updateMessage(assistant.copy(id = assistantId, content = builder.toString(), status = "cancelled"))
+                }
+            }
+            throw c
+        } catch (t: Exception) {
+            if (!receivedAny) {
+                return fullResponse(chat, provider, key, messages, assistant, assistantId, temperature, maxTokens)
+            }
+            runCatching {
+                chatRepo.updateMessage(
+                    assistant.copy(id = assistantId, content = builder.toString(), status = "error", errorText = t.message ?: "Не удалось получить ответ. Попробуйте ещё раз.")
+                )
+            }
+            Result.failure(t)
+        }
+    }
+
+    private fun tokenTriple(usage: TokenUsage?, messages: List<ChatMessageDto>, answer: String): Triple<Int, Int, Boolean> =
+        if (usage != null && usage.totalTokens > 0) {
+            Triple(usage.promptTokens, usage.completionTokens, false)
+        } else {
+            Triple(
+                estimateTokens(messages.sumOf { it.content.length }),
+                estimateTokens(answer.length),
+                true
+            )
+        }
+
+    private fun estimateTokens(chars: Int): Int = max(1, (chars / 2.5).roundToInt())
+
+    companion object {
+        const val TOKEN_LIMIT = 300_000L
+        const val CONTEXT_MESSAGES = 20
+        const val DOC_CONTEXT_CHARS = 12_000
+
+        internal fun buildDocumentContext(attachments: List<AttachmentEntity>, limit: Int): String {
+            val builder = StringBuilder()
+            for (attachment in attachments) {
+                if (builder.length >= limit) break
+                if (builder.isNotEmpty()) builder.append("\n\n")
+                val header = "### ${attachment.name}\n"
+                val headerPart = header.take(limit - builder.length)
+                builder.append(headerPart)
+                val textRoom = limit - builder.length
+                if (textRoom > 0) builder.append(attachment.text.take(textRoom))
+            }
+            return builder.toString()
+        }
+    }
+}

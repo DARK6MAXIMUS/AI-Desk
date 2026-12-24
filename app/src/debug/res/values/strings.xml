@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="leak_canary_distinct_leaks">
+        <item quantity="one">%d отдельная утечка</item>
+        <item quantity="few">%d отдельные утечки</item>
+        <item quantity="many">%d отдельных утечек</item>
+        <item quantity="other">%d отдельной утечки</item>
+    </plurals>
+    <plurals name="leak_canary_group_screen_title">
+        <item quantity="one">%1$d утечка в %2$s</item>
+        <item quantity="few">%1$d утечки в %2$s</item>
+        <item quantity="many">%1$d утечек в %2$s</item>
+        <item quantity="other">%1$d утечки в %2$s</item>
+    </plurals>
+    <plurals name="leak_canary_heap_analysis_list_screen_title">
+        <item quantity="one">%d дамп кучи</item>
+        <item quantity="few">%d дампа кучи</item>
+        <item quantity="many">%d дампов кучи</item>
+        <item quantity="other">%d дампа кучи</item>
+    </plurals>
+
+    <string name="leak_canary_about_enable_heap_dump">Автоматически снимать дамп кучи</string>
+    <string name="leak_canary_about_enable_heap_dump_textOff">Отключить</string>
+    <string name="leak_canary_about_enable_heap_dump_textOn">Включить</string>
+    <string name="leak_canary_about_menu">О LeakCanary</string>
+    <string name="leak_canary_about_message"><![CDATA[Это отладочное расширение для
+  <b>%1$s</b> (<i>%2$s</i>), автоматически добавленное библиотекой LeakCanary.<br><br>
+  <a href="https://square.github.io/leakcanary/">LeakCanary</a> — библиотека обнаружения утечек памяти для Android, созданная
+  и открытая <a href="https://twitter.com/Piwai">Пьер-Ивом Рико</a> в <a href="https://square.github.io">Square</a>.<br><br>
+  Подробнее об утечках памяти: <a href="https://squ.re/leaks">https://squ.re/leaks</a>.<br><br>
+  Мы рады вкладу сообщества — не стесняйтесь
+  <a href="https://github.com/square/leakcanary/issues">сообщить о проблеме</a> или открыть pull request!<br><br>]]></string>
+    <string name="leak_canary_about_title">О LeakCanary %s</string>
+    <string name="leak_canary_analysis_deleted_title">Анализ удалён</string>
+    <string name="leak_canary_analysis_failed">Анализ кучи не удался</string>
+    <string name="leak_canary_analysis_success_notification">Найдено %1$d удерживаемых объектов, сгруппировано в %2$d отдельных утечек (%3$d новых)</string>
+    <string name="leak_canary_class_has_leaked">%1$s: утечка</string>
+    <string name="leak_canary_delete">Удалить</string>
+    <string name="leak_canary_delete_all">Удалить все</string>
+    <string name="leak_canary_delete_all_leaks_title">Удалить все утечки?</string>
+    <string name="leak_canary_display_activity_label">Утечки памяти</string>
+    <string name="leak_canary_dump_heap">Снять дамп кучи сейчас</string>
+    <string name="leak_canary_explore_heap_dump">Изучить дамп кучи</string>
+    <string name="leak_canary_explorer_search_classes">Поиск классов</string>
+    <string name="leak_canary_failure_clipdata_label">Трассировка ошибки LeakCanary</string>
+    <string name="leak_canary_failure_copied">Трассировка скопирована в буфер обмена</string>
+    <string name="leak_canary_generating_hq_bitmap_toast_failure_notice">Не удалось сохранить HQ-изображение</string>
+    <string name="leak_canary_generating_hq_bitmap_toast_notice">Рендеринг HQ-изображения, это может занять время…</string>
+    <string name="leak_canary_go_to_heap_analysis">Перейти к анализу кучи</string>
+    <string name="leak_canary_group_list_time_label">Последняя утечка: %s</string>
+    <string name="leak_canary_heap_analysis_success_screen_row_time_format">Последний: %s</string>
+    <string name="leak_canary_heap_dump_disabled_by_app">LeakCanary.Config.dumpHeap имеет значение false</string>
+    <string name="leak_canary_heap_dump_disabled_from_ui">снятие дампов отключено на экране «О LeakCanary»</string>
+    <string name="leak_canary_heap_dump_disabled_running_tests">в classpath найден тестовый класс "%s"</string>
+    <string name="leak_canary_heap_dump_disabled_text">LeakCanary сейчас отключён: <i>%s</i>.</string>
+    <string name="leak_canary_heap_dump_enabled_text">LeakCanary работает и готов обнаруживать утечки памяти.</string>
+    <string name="leak_canary_heap_dump_not_installed_text">AppWatcher не установлен</string>
+    <string name="leak_canary_heap_dump_screen_title">Дамп кучи %s</string>
+    <string name="leak_canary_help_title">Нажмите, чтобы узнать больше</string>
+    <string name="leak_canary_import_from_title">Импортировать из…</string>
+    <string name="leak_canary_import_hprof_file">Импортировать дамп кучи</string>
+    <string name="leak_canary_import_unsupported_file_extension">Не удалось импортировать %s: это не файл hprof.</string>
+    <string name="leak_canary_leak_clipdata_label">Трассировка утечки LeakCanary</string>
+    <string name="leak_canary_leak_copied">Информация об утечке скопирована в буфер обмена</string>
+    <string name="leak_canary_leak_missing_browser_error">Нет установленного браузера</string>
+    <string name="leak_canary_leak_not_found">Утечка не найдена</string>
+    <string name="leak_canary_loading_title">Загрузка…</string>
+    <string name="leak_canary_notification_analysing">Анализ дампа кучи</string>
+    <string name="leak_canary_notification_channel_low">LeakCanary: низкий приоритет</string>
+    <string name="leak_canary_notification_channel_result">LeakCanary: результат</string>
+    <string name="leak_canary_notification_dumping">Снятие дампа кучи</string>
+    <string name="leak_canary_notification_message">Нажмите, чтобы подробнее</string>
+    <string name="leak_canary_notification_no_retained_object_content">Нажмите, чтобы скрыть</string>
+    <string name="leak_canary_notification_no_retained_object_title">Все удерживаемые объекты собраны сборщиком мусора</string>
+    <string name="leak_canary_notification_retained_debugger_attached">Ожидание отключения отладчика</string>
+    <string name="leak_canary_notification_retained_dump_failed">Не удалось снять дамп кучи</string>
+    <string name="leak_canary_notification_retained_dump_wait">Последний дамп кучи был меньше минуты назад</string>
+    <string name="leak_canary_notification_retained_title">Удерживаемых объектов: %d, нажмите для дампа кучи</string>
+    <string name="leak_canary_notification_retained_visible">Приложение видно, ожидание до %d удерживаемых объектов</string>
+    <string name="leak_canary_options_menu_generate_hq_bitmap">Создать HQ-изображение</string>
+    <string name="leak_canary_options_menu_permission_toast">Сначала выдайте разрешение на внешнее хранилище, см. уведомление…</string>
+    <string name="leak_canary_options_menu_render_heap_dump">Отрисовать дамп кучи</string>
+    <string name="leak_canary_permission_not_granted">Выдайте запрошенное разрешение, иначе обнаружение утечек может не работать.</string>
+    <string name="leak_canary_permission_notification_text">Нажмите, чтобы включить доступ к хранилищу для %s.</string>
+    <string name="leak_canary_permission_notification_title">Утечка обнаружена, нужно разрешение</string>
+    <string name="leak_canary_share_heap_dump_bitmap_screen_title">Поделиться изображением дампа кучи</string>
+    <string name="leak_canary_share_with">Поделиться с…</string>
+    <string name="leak_canary_shortcut_label">Утечки памяти</string>
+    <string name="leak_canary_stackoverflow_share">Поделиться утечкой на Stack Overflow</string>
+    <string name="leak_canary_storage_permission_activity_label">Доступ к хранилищу</string>
+    <string name="leak_canary_toast_heap_dump">LeakCanary снимает дамп памяти для поиска утечек.</string>
+    <string name="leak_canary_tv_analysis_failure">Анализ кучи не удался, подробности в Logcat</string>
+    <string name="leak_canary_tv_analysis_success">Анализ кучи выполнен: утечек приложения: %1$d, утечек библиотек: %2$d. Подробности в Logcat</string>
+    <string name="leak_canary_tv_toast_retained_objects">Удерживаемых объектов: %1$d. Порог дампа кучи: %2$d.\nСверните приложение, чтобы сразу снять дамп кучи</string>
+</resources>

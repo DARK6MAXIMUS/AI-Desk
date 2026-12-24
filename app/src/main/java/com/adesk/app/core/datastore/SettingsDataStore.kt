@@ -1,0 +1,77 @@
+package com.adesk.app.core.datastore
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+data class AppSettings(
+    val autoArchive: Boolean = true,
+    val autoCleanup: Boolean = true,
+    val exportMetadata: Boolean = true,
+    val temperature: Double = 0.3,
+    val maxTokens: Int = 0,
+    val streaming: Boolean = false,
+    val theme: AppTheme = AppTheme.SYSTEM,
+    val chatTextScale: Float = 1f,
+    val bubbleWidth: Float = 0.98f,
+    val bubbleRadiusDp: Float = 16f,
+    val bubbleStyle: BubbleStyle = BubbleStyle.FILLED
+)
+
+private val Context.dataStore by preferencesDataStore(name = "aidesk_settings")
+
+class SettingsDataStore(private val context: Context) {
+    private object Keys {
+        val AUTO_ARCHIVE = booleanPreferencesKey("auto_archive")
+        val AUTO_CLEANUP = booleanPreferencesKey("auto_cleanup")
+        val EXPORT_METADATA = booleanPreferencesKey("export_metadata")
+        val TEMPERATURE = doublePreferencesKey("temperature")
+        val MAX_TOKENS = intPreferencesKey("max_tokens")
+        val STREAMING = booleanPreferencesKey("streaming")
+        val THEME = stringPreferencesKey("theme")
+        val CHAT_TEXT_SCALE = floatPreferencesKey("chat_text_scale")
+        val BUBBLE_WIDTH = floatPreferencesKey("bubble_width")
+        val BUBBLE_RADIUS = floatPreferencesKey("bubble_radius_dp")
+        val BUBBLE_STYLE = stringPreferencesKey("bubble_style")
+        val UPDATE_CHECKED = booleanPreferencesKey("update_checked")
+    }
+
+    val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
+        AppSettings(
+            autoArchive = p[Keys.AUTO_ARCHIVE] ?: true,
+            autoCleanup = p[Keys.AUTO_CLEANUP] ?: true,
+            exportMetadata = p[Keys.EXPORT_METADATA] ?: true,
+            temperature = p[Keys.TEMPERATURE] ?: 0.3,
+            maxTokens = p[Keys.MAX_TOKENS] ?: 0,
+            streaming = p[Keys.STREAMING] ?: false,
+            theme = AppTheme.fromId(p[Keys.THEME]),
+            chatTextScale = (p[Keys.CHAT_TEXT_SCALE] ?: 1f).coerceIn(0.8f, 1.5f),
+            bubbleWidth = (p[Keys.BUBBLE_WIDTH] ?: 0.98f).coerceIn(0.6f, 1f),
+            bubbleRadiusDp = (p[Keys.BUBBLE_RADIUS] ?: 16f).coerceIn(4f, 28f),
+            bubbleStyle = BubbleStyle.fromId(p[Keys.BUBBLE_STYLE])
+        )
+    }
+
+    suspend fun setAutoArchive(v: Boolean) { context.dataStore.edit { it[Keys.AUTO_ARCHIVE] = v } }
+    suspend fun setAutoCleanup(v: Boolean) { context.dataStore.edit { it[Keys.AUTO_CLEANUP] = v } }
+    suspend fun setExportMetadata(v: Boolean) { context.dataStore.edit { it[Keys.EXPORT_METADATA] = v } }
+    suspend fun setTemperature(v: Double) { context.dataStore.edit { it[Keys.TEMPERATURE] = v } }
+    suspend fun setMaxTokens(v: Int) { context.dataStore.edit { it[Keys.MAX_TOKENS] = v } }
+    suspend fun setStreaming(v: Boolean) { context.dataStore.edit { it[Keys.STREAMING] = v } }
+    suspend fun setTheme(theme: AppTheme) { context.dataStore.edit { it[Keys.THEME] = theme.id } }
+    suspend fun setChatTextScale(v: Float) { context.dataStore.edit { it[Keys.CHAT_TEXT_SCALE] = v } }
+    suspend fun setBubbleWidth(v: Float) { context.dataStore.edit { it[Keys.BUBBLE_WIDTH] = v } }
+    suspend fun setBubbleRadiusDp(v: Float) { context.dataStore.edit { it[Keys.BUBBLE_RADIUS] = v } }
+    suspend fun setBubbleStyle(v: BubbleStyle) { context.dataStore.edit { it[Keys.BUBBLE_STYLE] = v.id } }
+
+    suspend fun wasUpdateChecked(): Boolean = context.dataStore.data.first()[Keys.UPDATE_CHECKED] ?: false
+    suspend fun markUpdateChecked() { context.dataStore.edit { it[Keys.UPDATE_CHECKED] = true } }
+}
