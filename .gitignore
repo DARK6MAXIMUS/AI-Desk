@@ -15,6 +15,7 @@ local.properties
 /tools/ota-server/aidesk.apk
 /tools/ota-server/github-release/
 /release.keystore
+/release.keystore.properties
 *.keystore
 *.jks
 *.apk
