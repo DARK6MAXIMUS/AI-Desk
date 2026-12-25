@@ -11,20 +11,30 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.adesk.app.core.datastore.AppSettings
+import com.adesk.app.core.design.component.LocalAppMessenger
 import com.adesk.app.core.design.theme.AIDeskTheme
 import com.adesk.app.core.design.theme.LocalAppSettings
 import com.adesk.app.di.AppGraph
@@ -36,6 +46,7 @@ import com.adesk.app.feature.terminal.TerminalScreen
 import com.adesk.app.feature.themes.ThemesScreen
 import com.adesk.app.feature.update.UpdateScreen
 import com.adesk.app.feature.workspace.WorkspaceScreen
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -43,7 +54,20 @@ fun AppNavHost() {
     val settings by AppGraph.container.settingsDataStore.settings.collectAsStateWithLifecycle(
         initialValue = AppSettings()
     )
-    CompositionLocalProvider(LocalAppSettings provides settings) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val messenger: (String) -> Unit = remember(snackbarHostState, scope) {
+        { message ->
+            scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(message = message, duration = SnackbarDuration.Short)
+            }
+        }
+    }
+    CompositionLocalProvider(
+        LocalAppSettings provides settings,
+        LocalAppMessenger provides messenger
+    ) {
         AIDeskTheme(theme = settings.theme) {
             Box(
                 modifier = Modifier
@@ -52,6 +76,13 @@ fun AppNavHost() {
                     .semantics { testTagsAsResourceId = true }
             ) {
                 NavHostContent()
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 16.dp)
+                )
             }
         }
     }

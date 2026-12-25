@@ -94,6 +94,7 @@ internal fun TerminalEntryCard(entry: TerminalEntry) {
 @Composable
 internal fun TerminalExtraKeys(
     ctrlPressed: Boolean,
+    onKeyboard: () -> Unit,
     onEsc: () -> Unit,
     onTab: () -> Unit,
     onCtrl: () -> Unit,
@@ -119,6 +120,7 @@ internal fun TerminalExtraKeys(
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.spaceXs),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            TerminalKey("Клавиатура", onKeyboard)
             TerminalKey("Esc", onEsc)
             TerminalKey("Tab", onTab)
             TerminalKey("Ctrl", onCtrl, active = ctrlPressed)

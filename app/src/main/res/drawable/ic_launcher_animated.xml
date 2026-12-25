@@ -7,7 +7,7 @@
             <set android:ordering="together">
                 <objectAnimator
                     android:propertyName="rotation"
-                    android:duration="2400"
+                    android:duration="18000"
                     android:valueFrom="0"
                     android:valueTo="360"
                     android:repeatCount="infinite"
@@ -15,18 +15,18 @@
                     android:valueType="floatType" />
                 <objectAnimator
                     android:propertyName="scaleX"
-                    android:duration="1200"
-                    android:valueFrom="0.88"
-                    android:valueTo="1.14"
+                    android:duration="2600"
+                    android:valueFrom="0.94"
+                    android:valueTo="1.06"
                     android:repeatMode="reverse"
                     android:repeatCount="infinite"
                     android:interpolator="@android:anim/accelerate_decelerate_interpolator"
                     android:valueType="floatType" />
                 <objectAnimator
                     android:propertyName="scaleY"
-                    android:duration="1200"
-                    android:valueFrom="0.88"
-                    android:valueTo="1.14"
+                    android:duration="2600"
+                    android:valueFrom="0.94"
+                    android:valueTo="1.06"
                     android:repeatMode="reverse"
                     android:repeatCount="infinite"
                     android:interpolator="@android:anim/accelerate_decelerate_interpolator"
@@ -34,13 +34,25 @@
             </set>
         </aapt:attr>
     </target>
+    <target android:name="orbit">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:propertyName="rotation"
+                android:duration="20000"
+                android:valueFrom="0"
+                android:valueTo="360"
+                android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
     <target android:name="bubble">
         <aapt:attr name="android:animation">
             <objectAnimator
                 android:propertyName="translationY"
-                android:duration="1600"
-                android:valueFrom="-2"
-                android:valueTo="2"
+                android:duration="2600"
+                android:valueFrom="-1.5"
+                android:valueTo="1.5"
                 android:repeatMode="reverse"
                 android:repeatCount="infinite"
                 android:interpolator="@android:anim/accelerate_decelerate_interpolator"

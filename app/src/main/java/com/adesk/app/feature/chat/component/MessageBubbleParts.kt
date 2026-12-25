@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.adesk.app.core.datastore.BubbleStyle
 import com.adesk.app.core.design.component.FogAnimation
+import com.adesk.app.core.design.component.FogReveal
 import com.adesk.app.core.design.component.MarkdownContent
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.design.theme.LocalAppSettings
@@ -125,17 +126,22 @@ private fun AssistantBody(
     when (message.status) {
         "sending" -> Column {
             if (message.content.isNotBlank()) {
-                MarkdownContent(
-                    text = message.content,
-                    textColor = MaterialTheme.colorScheme.onSurface,
-                    query = highlightQuery,
-                    markColor = markColor,
-                    selecting = selecting,
-                    streaming = true
-                )
+                FogReveal(key = message.content) {
+                    MarkdownContent(
+                        text = message.content,
+                        textColor = MaterialTheme.colorScheme.onSurface,
+                        query = highlightQuery,
+                        markColor = markColor,
+                        selecting = selecting,
+                        streaming = true
+                    )
+                }
                 Spacer(Modifier.height(DesignTokens.spaceS))
+                FogAnimation(modifier = Modifier.fillMaxWidth(), height = 34.dp, intensity = 0.75f)
+            } else {
+                FogAnimation(modifier = Modifier.fillMaxWidth(), height = 72.dp, intensity = 1f)
             }
-            FogAnimation(Modifier.fillMaxWidth())
+            Spacer(Modifier.height(DesignTokens.spaceXs))
             Text(
                 if (message.content.isBlank()) "ИИ готовит ответ…" else "ИИ печатает…",
                 style = MaterialTheme.typography.bodyMedium,

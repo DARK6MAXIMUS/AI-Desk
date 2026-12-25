@@ -8,10 +8,10 @@
 - **Каталог:** `D:\AIDesk`.
 - **Пакет:** `com.adesk.app`.
 - **Репозиторий:** `https://github.com/DARK6MAXIMUS/AI-Desk.git`, ветка `main`, рабочее дерево чистое, `main` совпадает с `origin/main`.
-- **Версия:** `versionName = "0.4.0B"`, `versionCode = 114` (`app/build.gradle.kts`, строки 18–19).
-- **Последний релиз:** тег `v0.4.0B` (после релиза 0.3.0B), GitHub Release публикуется через `release.bat`, OTA-манифест доступен.
+- **Версия:** `versionName = "0.5.0B"`, `versionCode = 115` (`app/build.gradle.kts`, строки 18–19).
+- **Последний релиз:** тег `v0.5.0B` (после релиза 0.4.0B), GitHub Release публикуется через `release.bat`, OTA-манифест доступен.
 - **Размер кода:** около 185 файлов `.kt` в `app/src/main/java/com/adesk/app`, 12 файлов тестов в `app/src/test`.
-- **Крупные изменения 0.4.0B:** свайп между панелями доводится пружиной (`PagerDefaults.flingBehavior`, порог 15%, `PagerSnapDistance.atMost(1)`), страницы композируются лениво (`beyondViewportPageCount = 0`), экран загрузки рабочего пространства убирает мерцание; возвращены выделение и копирование в чате (`Копировать текст`, `Выделить часть текста`, кнопка копирования кода); заметки-чаты (`chats.isNote`, миграция 7→8, сортировка и значок); настройки разбиты на пять категорий (`SettingsCategoryList`/`SettingsCategoryDetails`); терминал получил установку расширений из файла `.zip`/`.sh` с обязательной проверкой (`TerminalExtensionValidator`, `TerminalExtensionFileInstaller`) и команды `pkg` прямо из интерактивной сессии (запрос через `.pkg_request`, результат в окне); промт по умолчанию на английском с требованием русского ответа и правилами генерации кода; единое поле поиска `AppSearchField`, debounce и сброс устаревших совпадений; общий OkHttp-клиент, ограниченный кэш Markdown, асинхронный `AppLogger`, параллельная проверка сервисов ИИ, анимации списков и переходов.
+- **Крупные изменения 0.5.0B:** исправлена клавиатура терминала (`TerminalView` focusable/focusableInTouchMode, `requestFocusFromTouch`, показ IME при входе/тапе/по кнопке «Клавиатура», щипковый размер шрифта 10–22 sp); новый объёмный `FogAnimation` (7 слоёв, дыхание, краевое растворение, отрисовка в draw-фазе) и `FogReveal` (проявление текста из тумана); чёткая типографика `AiDeskTypography` (`includeFontPadding=false`, все 10 стилей, контраст вторичного текста); кнопка скачивания кода файлом и уведомления через `LocalAppMessenger` (копирование/сохранение кода, копирование сообщений); премиальная иконка `AnimatedAppLogo` и обновлённые launcher-слои; единые стили прокрутки и шапок на всех экранах; аудит размеров файлов (все `.kt` < 300 строк), ktlint/detekt/тесты/lint зелёные.
 
 ## 2. Стек и сборка
 
@@ -45,7 +45,7 @@
 
 - `core/` — общий фундамент без знания о фичах:
   - `core/design/theme` — `Theme.kt`, `Color.kt`, `Type.kt`, `DesignTokens.kt`, `LocalAppSettings.kt`;
-  - `core/design/component` — единый `AppTopBar` (+ `BackIconButton`), `AppSearchField`, `Monogram`, `EmptyState`, `EmptyChatState`, Markdown (`MarkdownParser`, `MarkdownInline`, `MarkdownContent`, `MarkdownModel`, `MarkdownCache`, `CodeBlock`), `SmoothScroll`, `FogAnimation`, `MessageContextMenu`, `PressPhysics`, `PopupStability`, `Responsive`, `HelpDialog`, `AppLogo`;
+  - `core/design/component` — единый `AppTopBar` (+ `BackIconButton`), `AppSearchField`, `AppMessenger` (`LocalAppMessenger`), `Monogram`, `EmptyState`, `EmptyChatState`, Markdown (`MarkdownParser`, `MarkdownInline`, `MarkdownContent`, `MarkdownModel`, `MarkdownCache`, `CodeBlock`), `SmoothScroll`, `FogAnimation`, `FogReveal`, `MessageContextMenu`, `PressPhysics`, `PopupStability`, `Responsive`, `HelpDialog`, `AppLogo`;
   - `core/datastore` — `SettingsDataStore` (модель `AppSettings`), `AgentMode` (режимы ИИ с терминалом), `AppTheme` (11 тем), `BubbleStyle`;
   - `core/network` — `HttpClient` (OkHttp);
   - `core/util` — `DeviceProfile`, `MemoryPolicy`, `AppLogger`, `TokenFormat`.
@@ -202,7 +202,7 @@
 6. **Строгие правила пользователя (I1–I10 и раздел 6) в этот файл не переписаны** — их текст задавался отдельным сообщением; новому ИИ стоит запросить/учесть актуальные правила.
 7. **Терминал ограничен правами приложения:** нет root и системных разделов. Полные бинарные пакеты Termux/apt не подключаются (Android 10+ не даёт запускать скачанные ELF из каталога данных, пакеты Termux собраны под свой префикс); вместо них — скриптовые расширения из каталога `terminal-extensions/`. Интерактивный экран работает через PTY Termux, агентская оболочка — без PTY (таймаут 30 с, вывод 64 КБ, журнал до 16 000 символов на запись, в модель до 4 000).
 8. **Агент работает по текстовому протоколу ```term```, а не через OpenAI tool-calling** — слабые модели могут не справиться; защита от инъекций строится на `TerminalCommandGuard` и подтверждении `CONFIRM`-команд.
-9. **Проверка на устройстве 0.4.0B не выполнялась:** плавность свайпов рабочего пространства и доводка страниц, выделение/копирование в чате, заметки, категории настроек, установка расширений из `.zip`/`.sh` и `pkg` из интерактивной сессии, PTY-сессия Termux, миграция 7→8 и JitPack-зависимости в release-сборке требуют ручной проверки на аппарате. Кэши/артефакты: общий OkHttp-клиент, `MarkdownCache` ограничен 256 тыс. символов, `AppLogger` пишет в один фоновый поток, `ChatViewModel` очищается при смене чата, `Markdown`/фон очищаются при старте.
+9. **Проверка на устройстве 0.5.0B не выполнялась:** работа клавиатуры в терминале на конкретной прошивке (фокус `TerminalView`, IME, кнопка «Клавиатура», щипок размера шрифта), туман и `FogReveal`, загрузка кода файлом через системный диалог, премиальная иконка, свайпы рабочего пространства, заметки, установка расширений из `.zip`/`.sh`, `pkg` из интерактивной сессии, PTY Termux и миграция 7→8 требуют ручной проверки на аппарате. Кэши/артефакты: общий OkHttp-клиент, `MarkdownCache` ограничен 256 тыс. символов, `AppLogger` пишет в один фоновый поток, `ChatViewModel` очищается при смене чата, `Markdown`/фон очищаются при старте, размеры всех `.kt` меньше 300 строк.
 10. **JitPack-зависимости:** `terminal-view` и `terminal-emulator` берутся с `jitpack.io`; при недоступности JitPack сборка упадёт. Версия зафиксирована (`v0.119.0-beta.3`). Учесть лицензию Termux (GPLv3) при распространении приложения.
 
 ## 13. Как продолжать

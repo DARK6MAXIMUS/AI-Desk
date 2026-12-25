@@ -1,5 +1,7 @@
 package com.adesk.app.core.design.component
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,19 +12,27 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -32,6 +42,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.design.theme.LocalAppSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private data class CodeColors(
     val base: Color,
@@ -44,6 +58,32 @@ private data class CodeColors(
 @Composable
 fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
+    val scope = rememberCoroutineScope()
+    var copied by remember { mutableStateOf(false) }
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(1400)
+            copied = false
+        }
+    }
+    val saveLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val ok = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.use {
+                            it.write(code.toByteArray(Charsets.UTF_8))
+                        } ?: error("Нет потока")
+                    }.isSuccess
+                }
+                messenger(if (ok) "Код сохранён в файл" else "Не удалось сохранить файл")
+            }
+        }
+    }
     val scale = LocalAppSettings.current.chatTextScale.coerceIn(0.8f, 1.5f)
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val colors = CodeColors(
@@ -79,12 +119,35 @@ fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(
-                    onClick = { clipboard.setText(AnnotatedString(code)) },
+                    onClick = {
+                        clipboard.setText(AnnotatedString(code))
+                        copied = true
+                        messenger("Код скопирован")
+                    },
                     modifier = Modifier.size(DesignTokens.iconSizeM)
                 ) {
                     Icon(
-                        Icons.Outlined.ContentCopy,
-                        contentDescription = "Копировать код",
+                        if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,
+                        contentDescription = if (copied) "Скопировано" else "Копировать код",
+                        modifier = Modifier.size(18.dp),
+                        tint = if (copied) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        val ext = extFor(language)
+                        val base = language.lowercase().filter { it.isLetterOrDigit() }.ifBlank { "code" }
+                        saveLauncher.launch("code_${base}_${System.currentTimeMillis()}.$ext")
+                    },
+                    modifier = Modifier.size(DesignTokens.iconSizeM)
+                ) {
+                    Icon(
+                        Icons.Outlined.Download,
+                        contentDescription = "Скачать код файлом",
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -199,4 +262,24 @@ private fun keywordsFor(lang: String): Set<String> = when (lang) {
         "catch", "throw", "const", "static", "namespace", "using", "true", "false", "null", "nullptr"
     )
     else -> setOf("true", "false", "null")
+}
+
+private fun extFor(lang: String): String = when (lang.lowercase()) {
+    "kotlin", "kt" -> "kt"
+    "java" -> "java"
+    "python", "py" -> "py"
+    "json" -> "json"
+    "xml" -> "xml"
+    "html" -> "html"
+    "css" -> "css"
+    "javascript", "js" -> "js"
+    "typescript", "ts" -> "ts"
+    "sql" -> "sql"
+    "bash", "sh", "shell" -> "sh"
+    "yaml", "yml" -> "yml"
+    "c", "cpp", "c++" -> "c"
+    "csharp", "cs" -> "cs"
+    "go" -> "go"
+    "rust", "rs" -> "rs"
+    else -> "txt"
 }

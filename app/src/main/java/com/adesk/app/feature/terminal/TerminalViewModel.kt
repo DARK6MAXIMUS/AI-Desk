@@ -194,6 +194,8 @@ class TerminalViewModel(
         session.toggleCtrl()
     }
 
+    fun showKeyboard() = session.showKeyboard()
+
     fun sendText(text: String) = session.sendText(text)
 
     private fun toUi(info: TerminalExtensionInfo) = TerminalExtensionUi(

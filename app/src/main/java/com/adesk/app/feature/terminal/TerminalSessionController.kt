@@ -38,20 +38,44 @@ class TerminalSessionController(
     @Volatile
     private var ctrlPressed: Boolean = false
 
+    @Volatile
+    private var fontSizeSp: Float = FONT_SP
+
     var onCtrlChanged: ((Boolean) -> Unit)? = null
     var onSessionFinished: (() -> Unit)? = null
 
     fun attach(v: TerminalView) {
         view = v
         v.setTerminalViewClient(viewClient)
+        v.isFocusable = true
+        v.isFocusableInTouchMode = true
         ensureSession()
         session?.let { current ->
             if (v.currentSession !== current) v.attachSession(current)
         }
+        applyTextSize(v)
+        v.requestFocusFromTouch()
+        v.post {
+            if (view === v) {
+                v.requestFocus()
+                showKeyboard()
+            }
+        }
+    }
+
+    private fun applyTextSize(v: TerminalView) {
         val metrics = appContext.resources.displayMetrics
         val fontScale = appContext.resources.configuration.fontScale
-        v.setTextSize((FONT_SP * metrics.density * fontScale).roundToInt())
+        v.setTextSize((fontSizeSp * metrics.density * fontScale).roundToInt())
+    }
+
+    fun showKeyboard() {
+        val v = view ?: return
+        if (!v.isAttachedToWindow) return
         v.requestFocus()
+        if (!v.isFocused) v.requestFocusFromTouch()
+        val imm = appContext.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager ?: return
+        imm.showSoftInput(v, InputMethodManager.SHOW_IMPLICIT)
     }
 
     fun detach(v: TerminalView) {
@@ -71,7 +95,8 @@ class TerminalSessionController(
         val v = view ?: return
         ensureSession()
         session?.let { v.attachSession(it) }
-        v.requestFocus()
+        v.requestFocusFromTouch()
+        v.post { if (view === v) showKeyboard() }
     }
 
     fun toggleCtrl(): Boolean {
@@ -122,10 +147,10 @@ class TerminalSessionController(
         )
     }
 
-    private fun showKeyboard(v: TerminalView) {
-        v.requestFocus()
-        val imm = appContext.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-        imm?.showSoftInput(v, InputMethodManager.SHOW_IMPLICIT)
+    private fun requestKeyboard(v: TerminalView) {
+        v.post {
+            if (view === v) showKeyboard()
+        }
     }
 
     private val sessionClient = object : TerminalSessionClient {
@@ -183,10 +208,20 @@ class TerminalSessionController(
     }
 
     private val viewClient = object : TerminalViewClient {
-        override fun onScale(scale: Float): Float = 1f
+        override fun onScale(scale: Float): Float {
+            val v = view ?: return 1f
+            if (scale > 1.12f && fontSizeSp < MAX_FONT_SP) {
+                fontSizeSp = (fontSizeSp + 1f).coerceAtMost(MAX_FONT_SP)
+                applyTextSize(v)
+            } else if (scale < 0.88f && fontSizeSp > MIN_FONT_SP) {
+                fontSizeSp = (fontSizeSp - 1f).coerceAtLeast(MIN_FONT_SP)
+                applyTextSize(v)
+            }
+            return 1f
+        }
 
         override fun onSingleTapUp(e: MotionEvent) {
-            view?.let { showKeyboard(it) }
+            view?.let { requestKeyboard(it) }
         }
 
         override fun shouldBackButtonBeMappedToEscape(): Boolean = false
@@ -247,6 +282,8 @@ class TerminalSessionController(
 
     companion object {
         private const val FONT_SP = 14f
+        private const val MIN_FONT_SP = 10f
+        private const val MAX_FONT_SP = 22f
 
         private val palette = intArrayOf(
             0xFF1E1E22.toInt(), 0xFFE06C75.toInt(), 0xFF98C379.toInt(), 0xFFE5C07B.toInt(),

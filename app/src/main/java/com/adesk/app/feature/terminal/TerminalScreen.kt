@@ -94,6 +94,7 @@ fun TerminalScreen(onBack: () -> Unit) {
         bottomBar = {
             TerminalExtraKeys(
                 ctrlPressed = ui.ctrlPressed,
+                onKeyboard = vm::showKeyboard,
                 onEsc = { vm.sendText("\u001b") },
                 onTab = { vm.sendText("\t") },
                 onCtrl = vm::toggleCtrl,
