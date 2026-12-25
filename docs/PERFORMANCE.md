@@ -65,3 +65,12 @@ adb pull /data/misc/perfetto-traces/trace.perfetto-trace
 Workflow `.github/workflows/android.yml` на каждый push и pull request:
 компилирует приложение, тесты и benchmark-модули, запускает
 `:app:testDebugUnitTest`, `:app:lintDebug` и `:app:assembleDebug`.
+
+## Macrobenchmark и Baseline Profile на устройстве
+
+- Для benchmark-сборки с release-подписью передайте те же свойства, что и для release:
+  `-PRELEASE_KEYSTORE=D:\AIDesk\release.keystore -PRELEASE_KEYSTORE_PASSWORD=... -PRELEASE_KEY_ALIAS=... -PRELEASE_KEY_PASSWORD=...`.
+  Иначе benchmark APK подписан debug-ключом и не установится поверх release (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`).
+- `app/src/benchmark/AndroidManifest.xml` добавляет `<profileable android:shell="true" />` для benchmark-варианта.
+- На Xiaomi/HyperOS установка через Gradle может падать с `INSTALL_FAILED_USER_RESTRICTED`: включите в настройках разработчика «Установка через USB» и подтвердите установку на телефоне; при необходимости установите APK вручную через `adb install -r`.
+- Генерация Baseline Profile: `.\gradlew.bat :app:generateBaselineProfile` на Android 13+ или рутованном устройстве API 28+.
