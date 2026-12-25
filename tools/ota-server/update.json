@@ -1,7 +1,7 @@
 ﻿{
-    "versionName":  "0.6.8B",
-    "versionCode":  124,
+    "versionName":  "0.6.9B",
+    "versionCode":  125,
     "apkUrl":  "http://127.0.0.1:8080/aidesk.apk",
-    "releaseNotes":  "В инструкцию ИИ-агента терминала добавлены правила Android Shell: потоковая обработка, запрет жадной буферизации в RAM, Toybox/POSIX-совместимость и оценка пикового потребления памяти.",
+    "releaseNotes":  "Новый Adaptive Icon в стиле Enterprise/Business AI (монограмма A с AI-узлом, тёмный градиент Slate/Navy) и Animated SplashScreen (avd_splash, 700 мс: FastOutSlowIn для контуров, Overshoot для ядра).",
     "publishedAt":  "2026-12-25"
 }

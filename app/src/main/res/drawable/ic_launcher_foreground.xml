@@ -1,54 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:strokeColor="#40F4F1EA"
-        android:strokeWidth="1.2"
-        android:pathData="M24,24 H84 A6,6 0 0 1 90,30 V78 A6,6 0 0 1 84,84 H24 A6,6 0 0 1 18,78 V30 A6,6 0 0 1 24,24 Z" />
-    <group android:name="bubble">
-        <path
-            android:fillColor="#1AF4F1EA"
-            android:pathData="M42,30 H66 A12,12 0 0 1 78,42 V54 A12,12 0 0 1 66,66 H48 L38,78 L41,66 H42 A12,12 0 0 1 30,54 V42 A12,12 0 0 1 42,30 Z" />
-        <path
-            android:fillColor="#00000000"
-            android:strokeColor="#F4F1EA"
-            android:strokeWidth="2.6"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M42,30 H66 A12,12 0 0 1 78,42 V54 A12,12 0 0 1 66,66 H48 L38,78 L41,66 H42 A12,12 0 0 1 30,54 V42 A12,12 0 0 1 42,30 Z" />
-    </group>
+
     <group
-        android:name="orbit"
+        android:name="logo"
         android:pivotX="54"
-        android:pivotY="48">
+        android:pivotY="54">
+
+        <!-- Монограмма «A»: белый акцент сверху, Sky Cyan снизу -->
         <path
-            android:fillColor="#00000000"
-            android:strokeColor="#99E3B873"
-            android:strokeWidth="1.4"
+            android:name="monogram"
+            android:pathData="M54,32 L37,75 M54,32 L71,75 M43,60 H65"
+            android:strokeWidth="6.5"
             android:strokeLineCap="round"
-            android:pathData="M54,38 A19,11 0 0 1 72,45" />
-        <path
-            android:fillColor="#00000000"
-            android:strokeColor="#77FFF1D6"
-            android:strokeWidth="1.4"
-            android:strokeLineCap="round"
-            android:pathData="M36,51 A19,11 0 0 1 54,58" />
-        <path
-            android:fillColor="#FFF1D6"
-            android:pathData="M73,47.5 m-1.5,0 a1.5,1.5 0 1,1 3,0 a1.5,1.5 0 1,1 -3,0" />
-    </group>
-    <group
-        android:name="spark"
-        android:pivotX="54"
-        android:pivotY="48">
-        <path
-            android:fillColor="#E3B873"
-            android:pathData="M54,33.5 L57.4,44.6 L68,48 L57.4,51.4 L54,62.5 L50.6,51.4 L40,48 L50.6,44.6 Z" />
-        <path
-            android:fillColor="#FFF3DC"
-            android:pathData="M54,38.5 L56,45.2 L62.7,48 L56,50.8 L54,57.5 L52,50.8 L45.3,48 L52,45.2 Z" />
+            android:strokeLineJoin="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="54"
+                    android:startY="30"
+                    android:endX="54"
+                    android:endY="78">
+                    <item android:color="#FFFFFFFF" android:offset="0.0" />
+                    <item android:color="#FFFFFFFF" android:offset="0.55" />
+                    <item android:color="#FF38BDF8" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- AI-узел в вершине монограммы -->
+        <group
+            android:name="core"
+            android:pivotX="54"
+            android:pivotY="33">
+
+            <!-- Мягкое свечение Sky Cyan -->
+            <path
+                android:name="core_glow"
+                android:fillColor="#38BDF8"
+                android:fillAlpha="0.22"
+                android:pathData="M54,33 m-9.5,0 a9.5,9.5 0 1,1 19,0 a9.5,9.5 0 1,1 -19,0" />
+
+            <!-- Тёмный диск, отделяющий узел от монограммы -->
+            <path
+                android:name="core_mask"
+                android:fillColor="#0F172A"
+                android:pathData="M54,33 m-7.2,0 a7.2,7.2 0 1,1 14.4,0 a7.2,7.2 0 1,1 -14.4,0" />
+
+            <!-- Кольцо Tech Blue -->
+            <path
+                android:name="core_ring"
+                android:fillColor="#00000000"
+                android:strokeColor="#2563EB"
+                android:strokeWidth="2.0"
+                android:pathData="M54,33 m-6.0,0 a6.0,6.0 0 1,1 12,0 a6.0,6.0 0 1,1 -12,0" />
+
+            <!-- Ядро Sky Cyan -->
+            <path
+                android:name="core_inner"
+                android:fillColor="#38BDF8"
+                android:pathData="M54,33 m-3.2,0 a3.2,3.2 0 1,1 6.4,0 a3.2,3.2 0 1,1 -6.4,0" />
+
+            <!-- Белая точка в центре -->
+            <path
+                android:name="core_dot"
+                android:fillColor="#FFFFFF"
+                android:pathData="M54,33 m-1.4,0 a1.4,1.4 0 1,1 2.8,0 a1.4,1.4 0 1,1 -2.8,0" />
+        </group>
     </group>
 </vector>

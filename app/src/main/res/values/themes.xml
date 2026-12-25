@@ -8,9 +8,9 @@
     </style>
 
     <style name="Theme.AIDesk.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/ai_desk_window_bg</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_animated</item>
-        <item name="windowSplashScreenAnimationDuration">800</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash</item>
+        <item name="windowSplashScreenAnimationDuration">700</item>
         <item name="postSplashScreenTheme">@style/Theme.AIDesk</item>
     </style>
 </resources>

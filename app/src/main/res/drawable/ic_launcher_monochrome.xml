@@ -4,20 +4,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Монограмма «A» -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.6"
+        android:strokeWidth="6.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M42,30 H66 A12,12 0 0 1 78,42 V54 A12,12 0 0 1 66,66 H48 L38,78 L41,66 H42 A12,12 0 0 1 30,54 V42 A12,12 0 0 1 42,30 Z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.4"
-        android:strokeLineCap="round"
-        android:pathData="M54,38 A19,11 0 0 1 72,45 M36,51 A19,11 0 0 1 54,58" />
+        android:pathData="M54,32 L37,75 M54,32 L71,75 M43,60 H65" />
+
+    <!-- Кольцо AI-узла (evenOdd: внешний и внутренний круг) -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M54,33.5 L57.4,44.6 L68,48 L57.4,51.4 L54,62.5 L50.6,51.4 L40,48 L50.6,44.6 Z" />
+        android:fillType="evenOdd"
+        android:pathData="M54,33 m-6.4,0 a6.4,6.4 0 1,1 12.8,0 a6.4,6.4 0 1,1 -12.8,0 M54,33 m-4.2,0 a4.2,4.2 0 1,1 8.4,0 a4.2,4.2 0 1,1 -8.4,0" />
+
+    <!-- Центральная точка узла -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,33 m-2.0,0 a2.0,2.0 0 1,1 4.0,0 a2.0,2.0 0 1,1 -4.0,0" />
 </vector>
