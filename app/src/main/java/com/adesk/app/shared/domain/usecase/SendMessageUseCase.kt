@@ -250,7 +250,7 @@ class SendMessageUseCase(
                     "Scans are limited to local private networks by default and always require user confirmation. " +
                     "SSH is available as an app command: `ssh user@host \"command\"` using a key imported in the SSH screen; " +
                     "unknown host keys must be confirmed by the user in the SSH screen, passwords are never passed via the terminal. " +
-                    "Do not use the term language for regular code examples. Reply in Russian. $safety"
+                    "Do not use the term language for regular code examples. Reply in Russian. $SHELL_RULES $safety"
             AgentMode.TERMINAL ->
                 "You have access to the Android app terminal (/system/bin/sh, app privileges, no root, " +
                     "app working directory). To run commands, output a fenced code block with language term:\n" +
@@ -263,7 +263,7 @@ class SendMessageUseCase(
                     "Scans are limited to local private networks by default and always require user confirmation. " +
                     "SSH is available as an app command: `ssh user@host \"command\"` using a key imported in the SSH screen; " +
                     "unknown host keys must be confirmed by the user in the SSH screen, passwords are never passed via the terminal. " +
-                    "Do not use the term language for regular code examples. Reply in Russian. $safety"
+                    "Do not use the term language for regular code examples. Reply in Russian. $SHELL_RULES $safety"
         }
     }
 
@@ -296,6 +296,16 @@ class SendMessageUseCase(
         const val DEFAULT_TOKEN_LIMIT = 400_000L
         const val CONTEXT_MESSAGES = 20
         const val DOC_CONTEXT_CHARS = 12_000
+
+        private const val SHELL_RULES =
+            "Android shell rules (/system/bin/sh, Toybox, unprivileged app sandbox, no root): " +
+                "prefer streaming chunk-by-chunk utilities (grep, sed, awk, gzip, sha256sum, cut, tr). " +
+                "Never buffer large data in RAM: do not pipe 100 000+ lines through sort/uniq or shell arrays; " +
+                "use external sort with temp files (sort -T .) or split into parts. " +
+                "Never feed infinite or multi-million sequences (seq, cat /dev/...) into commands that read all input before output. " +
+                "GNU flags may be missing in Toybox (e.g. sort -R, extended find/sed): write POSIX/Toybox-compatible syntax. " +
+                "Free RAM is limited (~50-100 MB per process) and lmkd kills the process on OOM: estimate peak memory " +
+                "before running a command; if it may exceed 50 MB, rewrite the pipeline to streaming or staged with files."
 
         internal fun buildDocumentContext(attachments: List<AttachmentEntity>, limit: Int): String {
             val builder = StringBuilder()

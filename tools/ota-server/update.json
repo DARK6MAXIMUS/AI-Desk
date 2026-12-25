@@ -1,7 +1,7 @@
 ﻿{
-    "versionName":  "0.6.7B",
-    "versionCode":  123,
+    "versionName":  "0.6.8B",
+    "versionCode":  124,
     "apkUrl":  "http://127.0.0.1:8080/aidesk.apk",
-    "releaseNotes":  "Русские строки интерфейса вынесены в strings.xml (AppTopBar, AppSearchField, CodeBlock, MessageContextMenu, EmptyChatState, HelpDialog).",
+    "releaseNotes":  "В инструкцию ИИ-агента терминала добавлены правила Android Shell: потоковая обработка, запрет жадной буферизации в RAM, Toybox/POSIX-совместимость и оценка пикового потребления памяти.",
     "publishedAt":  "2026-12-25"
 }
