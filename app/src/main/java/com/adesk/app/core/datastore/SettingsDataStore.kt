@@ -23,8 +23,16 @@ data class AppSettings(
     val chatTextScale: Float = 1f,
     val bubbleWidth: Float = 0.98f,
     val bubbleRadiusDp: Float = 16f,
-    val bubbleStyle: BubbleStyle = BubbleStyle.FILLED
-)
+    val bubbleStyle: BubbleStyle = BubbleStyle.FILLED,
+    val chatTokenLimit: Int = DEFAULT_CHAT_TOKEN_LIMIT,
+    val agentMode: AgentMode = AgentMode.SAFE
+) {
+    companion object {
+        const val DEFAULT_CHAT_TOKEN_LIMIT = 400_000
+        const val MIN_CHAT_TOKEN_LIMIT = 10_000
+        const val MAX_CHAT_TOKEN_LIMIT = 2_000_000
+    }
+}
 
 private val Context.dataStore by preferencesDataStore(name = "aidesk_settings")
 
@@ -41,6 +49,8 @@ class SettingsDataStore(private val context: Context) {
         val BUBBLE_WIDTH = floatPreferencesKey("bubble_width")
         val BUBBLE_RADIUS = floatPreferencesKey("bubble_radius_dp")
         val BUBBLE_STYLE = stringPreferencesKey("bubble_style")
+        val CHAT_TOKEN_LIMIT = intPreferencesKey("chat_token_limit")
+        val AGENT_MODE = stringPreferencesKey("agent_mode")
         val UPDATE_CHECKED = booleanPreferencesKey("update_checked")
     }
 
@@ -56,7 +66,10 @@ class SettingsDataStore(private val context: Context) {
             chatTextScale = (p[Keys.CHAT_TEXT_SCALE] ?: 1f).coerceIn(0.8f, 1.5f),
             bubbleWidth = (p[Keys.BUBBLE_WIDTH] ?: 0.98f).coerceIn(0.6f, 1f),
             bubbleRadiusDp = (p[Keys.BUBBLE_RADIUS] ?: 16f).coerceIn(4f, 28f),
-            bubbleStyle = BubbleStyle.fromId(p[Keys.BUBBLE_STYLE])
+            bubbleStyle = BubbleStyle.fromId(p[Keys.BUBBLE_STYLE]),
+            chatTokenLimit = (p[Keys.CHAT_TOKEN_LIMIT] ?: AppSettings.DEFAULT_CHAT_TOKEN_LIMIT)
+                .coerceIn(AppSettings.MIN_CHAT_TOKEN_LIMIT, AppSettings.MAX_CHAT_TOKEN_LIMIT),
+            agentMode = AgentMode.fromId(p[Keys.AGENT_MODE])
         )
     }
 
@@ -71,6 +84,13 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setBubbleWidth(v: Float) { context.dataStore.edit { it[Keys.BUBBLE_WIDTH] = v } }
     suspend fun setBubbleRadiusDp(v: Float) { context.dataStore.edit { it[Keys.BUBBLE_RADIUS] = v } }
     suspend fun setBubbleStyle(v: BubbleStyle) { context.dataStore.edit { it[Keys.BUBBLE_STYLE] = v.id } }
+
+    suspend fun setChatTokenLimit(v: Int) {
+        val safe = v.coerceIn(AppSettings.MIN_CHAT_TOKEN_LIMIT, AppSettings.MAX_CHAT_TOKEN_LIMIT)
+        context.dataStore.edit { it[Keys.CHAT_TOKEN_LIMIT] = safe }
+    }
+
+    suspend fun setAgentMode(mode: AgentMode) { context.dataStore.edit { it[Keys.AGENT_MODE] = mode.id } }
 
     suspend fun wasUpdateChecked(): Boolean = context.dataStore.data.first()[Keys.UPDATE_CHECKED] ?: false
     suspend fun markUpdateChecked() { context.dataStore.edit { it[Keys.UPDATE_CHECKED] = true } }

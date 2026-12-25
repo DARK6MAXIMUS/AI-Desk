@@ -13,7 +13,8 @@ internal fun chatViewModelFactory(chatId: Long): ViewModelProvider.Factory = vie
             chatId = chatId,
             repo = ChatRepositoryImpl(
                 c.chatRepository, c.providerRepository, c.sendMessageUseCase,
-                c.importAttachmentUseCase, c.searchInChatUseCase, c.backgroundStore
+                c.importAttachmentUseCase, c.searchInChatUseCase, c.backgroundStore,
+                c.settingsDataStore, c.agentCommandRunner
             ),
             deviceProfile = c.deviceProfile,
             appScope = c.appScope

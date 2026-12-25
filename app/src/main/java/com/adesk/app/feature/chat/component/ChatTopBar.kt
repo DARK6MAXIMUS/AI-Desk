@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.adesk.app.core.design.theme.DesignTokens
+import com.adesk.app.core.util.formatTokens
 import com.adesk.app.feature.chat.ChatUiState
 import com.adesk.app.feature.chat.ChatViewModel
 
@@ -35,6 +36,7 @@ internal fun ChatTopBar(
     ui: ChatUiState,
     title: String,
     tokens: Long,
+    tokenLimit: Long,
     onBack: () -> Unit,
     onOpenInfo: () -> Unit,
     vm: ChatViewModel
@@ -86,7 +88,7 @@ internal fun ChatTopBar(
                         modifier = Modifier.clickable { onOpenInfo() }
                     )
                     Text(
-                        "Токенов: $tokens из 300 000",
+                        "Токенов: ${formatTokens(tokens)} из ${formatTokens(tokenLimit)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

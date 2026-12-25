@@ -53,6 +53,11 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
                 if (c != null) _ui.update { it.copy(tokensTotal = c.tokensTotal) }
             }
         }
+        viewModelScope.launch {
+            repo.observeTokenLimit().collect { limit ->
+                _ui.update { it.copy(tokenLimit = limit) }
+            }
+        }
     }
 
     fun editName(v: String) {
@@ -118,7 +123,13 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
         fun factory(chatId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val c = AppGraph.container
-                ChatInfoViewModel(chatId, ChatInfoRepositoryImpl(c.chatRepository, c.providerRepository, c.promptRepository, c.exportChatUseCase))
+                ChatInfoViewModel(
+                    chatId,
+                    ChatInfoRepositoryImpl(
+                        c.chatRepository, c.providerRepository, c.promptRepository,
+                        c.exportChatUseCase, c.settingsDataStore
+                    )
+                )
             }
         }
     }

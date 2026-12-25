@@ -31,29 +31,26 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.adesk.app.shared.domain.model.MessageEntity
 import com.adesk.app.core.datastore.BubbleStyle
 import com.adesk.app.core.design.component.FogAnimation
 import com.adesk.app.core.design.component.MarkdownContent
 import com.adesk.app.core.design.component.MessageContextMenu
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.design.theme.LocalAppSettings
+import com.adesk.app.shared.domain.model.MessageEntity
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MessageBubble(
     message: MessageEntity,
     onRetry: () -> Unit,
-    isSelecting: Boolean,
     menuExpanded: Boolean,
     menuAnchor: Offset,
     onLongClick: (Offset) -> Unit,
     onTap: () -> Unit,
     onMenuDismiss: () -> Unit,
-    onCopy: () -> Unit,
-    onSelectText: () -> Unit,
-    onShare: () -> Unit,
     highlightQuery: String = "",
     canEdit: Boolean = false,
     onEdit: () -> Unit = {}
@@ -63,27 +60,31 @@ fun MessageBubble(
     val appSettings = LocalAppSettings.current
     val markColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f)
     val pointer = remember { PointerHolder() }
-    val clickModifier = if (isSelecting) {
-        Modifier
-    } else {
-        Modifier
-            .onGloballyPositioned { coordinates ->
-                pointer.origin = coordinates.localToWindow(Offset.Zero)
+
+    if (message.role == "terminal") {
+        TerminalResultCard(message)
+        return
+    }
+
+    val clickModifier = Modifier
+        .onGloballyPositioned { coordinates ->
+            pointer.origin = coordinates.localToWindow(Offset.Zero)
+        }
+        .pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                pointer.down = down.position
             }
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    pointer.down = down.position
-                }
-            }
-            .combinedClickable(
-                onClick = onTap,
-                onLongClick = {
+        }
+        .combinedClickable(
+            onClick = onTap,
+            onLongClick = if (canEdit) {
+                {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onLongClick(pointer.origin + pointer.down)
                 }
-            )
-    }
+            } else null
+        )
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -116,7 +117,7 @@ fun MessageBubble(
                         textColor = textColor,
                         query = highlightQuery,
                         markColor = markColor,
-                        selecting = isSelecting
+                        selecting = false
                     )
                 }
             }
@@ -161,7 +162,7 @@ fun MessageBubble(
                                 textColor = MaterialTheme.colorScheme.onSurface,
                                 query = highlightQuery,
                                 markColor = markColor,
-                                selecting = isSelecting,
+                                selecting = false,
                                 streaming = true
                             )
                             Spacer(Modifier.height(DesignTokens.spaceS))
@@ -180,7 +181,7 @@ fun MessageBubble(
                                 textColor = MaterialTheme.colorScheme.onSurface,
                                 query = highlightQuery,
                                 markColor = markColor,
-                                selecting = isSelecting
+                                selecting = false
                             )
                             Spacer(Modifier.height(DesignTokens.spaceS))
                         }
@@ -198,7 +199,7 @@ fun MessageBubble(
                                 textColor = MaterialTheme.colorScheme.onSurface,
                                 query = highlightQuery,
                                 markColor = markColor,
-                                selecting = isSelecting
+                                selecting = false
                             )
                             Spacer(Modifier.height(DesignTokens.spaceS))
                         }
@@ -214,7 +215,7 @@ fun MessageBubble(
                         textColor = MaterialTheme.colorScheme.onSurface,
                         query = highlightQuery,
                         markColor = markColor,
-                        selecting = isSelecting
+                        selecting = false
                     )
                 }
                 Spacer(Modifier.height(DesignTokens.spaceXs))
@@ -225,12 +226,34 @@ fun MessageBubble(
             expanded = menuExpanded,
             anchor = menuAnchor,
             onDismiss = onMenuDismiss,
-            onCopy = onCopy,
-            onSelectText = onSelectText,
-            onShare = onShare,
             canEdit = canEdit,
             onEdit = onEdit
         )
+    }
+}
+
+@Composable
+private fun TerminalResultCard(message: MessageEntity) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(DesignTokens.radiusS),
+        tonalElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(DesignTokens.spaceM)) {
+            Text(
+                "Терминал",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.height(DesignTokens.spaceXs))
+            Text(
+                text = message.content,
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }
 

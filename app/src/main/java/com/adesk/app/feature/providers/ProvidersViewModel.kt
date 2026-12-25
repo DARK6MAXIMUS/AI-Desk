@@ -53,6 +53,7 @@ class ProvidersViewModel(private val repo: ProvidersRepository) : ViewModel() {
     fun editName(v: String) = _ui.update { s -> s.copy(editor = s.editor?.copy(name = v, error = null)) }
     fun editUrl(v: String) = _ui.update { s -> s.copy(editor = s.editor?.copy(baseUrl = v, error = null)) }
     fun editKey(v: String) = _ui.update { s -> s.copy(editor = s.editor?.copy(key = v, error = null)) }
+    fun toggleKeyVisible() = _ui.update { s -> s.copy(editor = s.editor?.copy(keyVisible = !(s.editor.keyVisible))) }
     fun closeEditor() = _ui.update { it.copy(editor = null) }
 
     fun saveEditor() {
@@ -102,6 +103,30 @@ class ProvidersViewModel(private val repo: ProvidersRepository) : ViewModel() {
                         },
                         onFailure = { e -> e.message ?: "Ошибка соединения" }
                     )
+                )
+            }
+        }
+    }
+
+    fun testAll() {
+        if (_ui.value.testingId != null || _ui.value.testingAll) return
+        val list = providers.value
+        if (list.isEmpty()) return
+        _ui.update { it.copy(testingAll = true, message = "Проверяем сервисы…") }
+        viewModelScope.launch {
+            var ok = 0
+            var failed = 0
+            var models = 0
+            for (provider in list) {
+                repo.testConnection(provider.id).fold(
+                    onSuccess = { ok++; models += it },
+                    onFailure = { failed++ }
+                )
+            }
+            _ui.update {
+                it.copy(
+                    testingAll = false,
+                    message = "Проверено сервисов: $ok, с ошибкой: $failed, доступно моделей: $models"
                 )
             }
         }

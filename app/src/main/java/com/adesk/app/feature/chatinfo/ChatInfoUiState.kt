@@ -11,6 +11,7 @@ data class ChatInfoUiState(
     val model: String = "",
     val promptTitle: String = "",
     val tokensTotal: Long = 0,
+    val tokenLimit: Long = 400_000,
     val userCount: Int = 0,
     val assistantCount: Int = 0,
     val createdAt: Long = 0,

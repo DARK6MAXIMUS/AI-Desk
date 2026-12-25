@@ -22,7 +22,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -48,6 +47,7 @@ import com.adesk.app.feature.home.component.HomeChatMenuDialog
 import com.adesk.app.feature.home.component.HomeCreateChatDialog
 import com.adesk.app.feature.home.component.HomeDeleteDialog
 import com.adesk.app.feature.home.component.HomeRenameDialog
+import com.adesk.app.feature.home.component.HomeSearchPanel
 import com.adesk.app.feature.home.component.HomeTopBar
 import com.adesk.app.core.design.component.EmptyState
 import com.adesk.app.core.design.component.FlushLayoutOnPopupDismiss
@@ -70,6 +70,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenThemes: () -> Unit,
     onOpenUpdate: () -> Unit,
+    onOpenTerminal: () -> Unit,
     onOpenChat: (Long) -> Unit
 ) {
     val app = LocalContext.current.applicationContext as App
@@ -80,6 +81,7 @@ fun HomeScreen(
     val query by vm.searchQuery.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
     val updateState by vm.updateState.collectAsStateWithLifecycle()
+    val tokenLimit by vm.tokenLimit.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var menuExpanded by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
@@ -133,6 +135,7 @@ fun HomeScreen(
                 onOpenThemes = onOpenThemes,
                 onOpenSettings = onOpenSettings,
                 onOpenUpdate = onOpenUpdate,
+                onOpenTerminal = onOpenTerminal,
                 onShowHelp = { showHelp = true },
                 menuExpanded = menuExpanded,
                 onMenuExpandedChange = { menuExpanded = it }
@@ -151,14 +154,15 @@ fun HomeScreen(
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = vm::editQuery,
-                placeholder = { Text("Поиск по названию и сообщениям") },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = DesignTokens.spaceL, vertical = DesignTokens.spaceS)
+            HomeSearchPanel(
+                query = query,
+                onQueryChange = vm::editQuery,
+                chatsCount = chats.size,
+                onOpenTerminal = onOpenTerminal,
+                onOpenProviders = onOpenProviders,
+                onOpenPrompts = onOpenPrompts,
+                onOpenArchive = onOpenArchive,
+                onOpenThemes = onOpenThemes
             )
             updateState.available?.let { update ->
                 Card(
@@ -228,6 +232,7 @@ fun HomeScreen(
                         Box(modifier = itemModifier) {
                             HomeChatCard(
                                 chat = chat,
+                                tokenLimit = tokenLimit,
                                 onOpen = { onOpenChat(chat.id) },
                                 onMenu = { vm.openMenu(chat) }
                             )

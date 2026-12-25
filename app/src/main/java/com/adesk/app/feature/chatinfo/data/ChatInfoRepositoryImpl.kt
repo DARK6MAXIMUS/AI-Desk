@@ -1,5 +1,6 @@
 package com.adesk.app.feature.chatinfo.data
 
+import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.feature.chatinfo.domain.ChatInfoRepository
 import com.adesk.app.shared.data.repository.ChatRepository
 import com.adesk.app.shared.data.repository.PromptRepository
@@ -12,14 +13,17 @@ import com.adesk.app.shared.domain.usecase.ExportFile
 import com.adesk.app.shared.domain.usecase.ExportFormat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 class ChatInfoRepositoryImpl(
     private val chats: ChatRepository,
     private val providers: ProviderRepository,
     private val prompts: PromptRepository,
-    private val exportUseCase: ExportChatUseCase
+    private val exportUseCase: ExportChatUseCase,
+    private val settings: SettingsDataStore
 ) : ChatInfoRepository {
     override fun observeChat(id: Long): Flow<ChatEntity?> = chats.observeChat(id)
+    override fun observeTokenLimit(): Flow<Long> = settings.settings.map { it.chatTokenLimit.toLong() }
     override suspend fun getChat(id: Long): ChatEntity? = chats.observeChat(id).first()
     override suspend fun messageCounts(id: Long): Pair<Int, Int> = chats.messageCounts(id)
     override suspend fun provider(id: Long): ProviderEntity? = providers.getById(id)

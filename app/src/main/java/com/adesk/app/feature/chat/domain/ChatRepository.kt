@@ -1,11 +1,13 @@
 package com.adesk.app.feature.chat.domain
 
 import android.net.Uri
+import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.shared.domain.model.AttachmentEntity
 import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.shared.domain.model.MessageEntity
 import com.adesk.app.shared.domain.model.ProviderEntity
+import com.adesk.app.shared.domain.model.TerminalCommandResult
 import com.adesk.app.shared.data.usecase.ImportedAttachment
 import com.adesk.app.shared.domain.usecase.SearchMatch
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +17,9 @@ interface ChatRepository {
     fun observeRecentMessages(chatId: Long, limit: Int): Flow<List<MessageEntity>>
     fun observeMessageCount(chatId: Long): Flow<Int>
     fun observeAttachments(chatId: Long): Flow<List<AttachmentMeta>>
+    fun observeTokenLimit(): Flow<Long>
+    fun observeAgentMode(): Flow<AgentMode>
+    suspend fun setAgentMode(mode: AgentMode)
     suspend fun getChat(id: Long): ChatEntity?
     suspend fun messageCount(chatId: Long): Int
     suspend fun messagesOnce(chatId: Long): List<MessageEntity>
@@ -23,8 +28,11 @@ interface ChatRepository {
     suspend fun setModel(id: Long, model: String)
     suspend fun setBackground(id: Long, path: String?)
     suspend fun updateMessage(message: MessageEntity)
+    suspend fun addMessage(message: MessageEntity): Long
     suspend fun deleteMessage(id: Long)
     suspend fun recalculateTokens(chatId: Long)
+    suspend fun runTerminalCommands(commands: List<String>): List<TerminalCommandResult>
+    fun cancelTerminalCommands()
     suspend fun addAttachment(attachment: AttachmentEntity): Long
     suspend fun setAttachmentStatus(id: Long, status: String, error: String?)
     suspend fun deleteAttachment(id: Long)

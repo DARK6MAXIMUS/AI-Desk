@@ -3,12 +3,15 @@ package com.adesk.app.feature.chat
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.adesk.app.core.datastore.AgentMode
+import com.adesk.app.core.datastore.AppSettings
 import com.adesk.app.core.design.component.MarkdownCache
 import com.adesk.app.core.util.AppLogger
 import com.adesk.app.core.util.DeviceProfile
 import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.shared.domain.model.MessageEntity
+import com.adesk.app.shared.domain.usecase.TerminalCommandParser
 import com.adesk.app.feature.chat.domain.ChatRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -35,6 +38,14 @@ class ChatViewModel(
 ) : ViewModel() {
 
     val prefetchOlderThreshold: Int = deviceProfile.prefetchOlderThreshold
+
+    val tokenLimit: StateFlow<Long> = repo.observeTokenLimit()
+        .catch { emit(AppSettings.DEFAULT_CHAT_TOKEN_LIMIT.toLong()) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings.DEFAULT_CHAT_TOKEN_LIMIT.toLong())
+
+    val agentMode: StateFlow<AgentMode> = repo.observeAgentMode()
+        .catch { emit(AgentMode.SAFE) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AgentMode.SAFE)
 
     val chat: StateFlow<ChatEntity?> = repo.observeChat(chatId)
         .catch { emit(null) }
@@ -128,12 +139,14 @@ class ChatViewModel(
 
     override fun onCleared() {
         draftJob?.cancel()
+        repo.cancelTerminalCommands()
         val draft = _draft.value
         appScope.launch { repo.saveDraft(chatId, draft) }
         super.onCleared()
     }
 
     fun stop() {
+        repo.cancelTerminalCommands()
         sendJob?.cancel()
     }
 
@@ -173,14 +186,75 @@ class ChatViewModel(
         _ui.update { it.copy(isGenerating = true) }
         sendJob = viewModelScope.launch {
             try {
-                repo.                sendMessage(chatId, text, insertUser).onFailure { e ->
+                repo.sendMessage(chatId, text, insertUser).onFailure { e ->
                     AppLogger.error("Chat", "Ошибка ответа ИИ", e)
                     _ui.update { it.copy(message = ChatUiMapper.sendErrorMessage(e)) }
+                }.onSuccess {
+                    processLastAnswer(0)
                 }
             } finally {
-                _ui.update { it.copy(isGenerating = false) }
+                _ui.update { it.copy(isGenerating = false, agentRunning = false) }
             }
         }
+    }
+
+    private suspend fun processLastAnswer(round: Int) {
+        val msgs = repo.messagesOnce(chatId)
+        val last = msgs.lastOrNull { it.role == "assistant" && it.status == "sent" } ?: return
+        val commands = TerminalCommandParser.extract(last.content)
+        if (commands.isEmpty()) return
+        when (repo.observeAgentMode().first()) {
+            AgentMode.READ -> _ui.update { it.copy(message = "Режим чтения: команды ИИ не выполняются") }
+            AgentMode.SAFE -> _ui.update { it.copy(pendingCommands = commands, pendingCommandsMessageId = last.id) }
+            AgentMode.TERMINAL -> executeAgentCommands(commands, round)
+        }
+    }
+
+    private suspend fun executeAgentCommands(commands: List<String>, round: Int) {
+        _ui.update { it.copy(agentRunning = true) }
+        try {
+            val results = repo.runTerminalCommands(commands)
+            val output = TerminalCommandParser.formatResults(results)
+            repo.addMessage(MessageEntity(chatId = chatId, role = "terminal", content = output, status = "sent"))
+            repo.recalculateTokens(chatId)
+            if (round < MAX_AGENT_ROUNDS) {
+                repo.sendMessage(chatId, "", insertUser = false).onFailure { e ->
+                    AppLogger.error("Chat", "Ошибка ответа ИИ после терминала", e)
+                    _ui.update { it.copy(message = ChatUiMapper.sendErrorMessage(e)) }
+                }.onSuccess {
+                    processLastAnswer(round + 1)
+                }
+            }
+        } finally {
+            _ui.update { it.copy(agentRunning = false) }
+        }
+    }
+
+    fun approveCommands() {
+        val commands = _ui.value.pendingCommands
+        if (commands.isEmpty() || _ui.value.isGenerating) return
+        _ui.update {
+            it.copy(pendingCommands = emptyList(), pendingCommandsMessageId = null, isGenerating = true)
+        }
+        sendJob = viewModelScope.launch {
+            try {
+                executeAgentCommands(commands, 1)
+            } finally {
+                _ui.update { it.copy(isGenerating = false, agentRunning = false) }
+            }
+        }
+    }
+
+    fun denyCommands() = _ui.update {
+        it.copy(pendingCommands = emptyList(), pendingCommandsMessageId = null, message = "Команды ИИ отклонены")
+    }
+
+    fun openAgentModeMenu() = _ui.update { it.copy(showAgentModeMenu = true) }
+    fun closeAgentModeMenu() = _ui.update { it.copy(showAgentModeMenu = false) }
+
+    fun selectAgentMode(mode: AgentMode) {
+        _ui.update { it.copy(showAgentModeMenu = false, message = "Режим ИИ: ${mode.title}") }
+        viewModelScope.launch { repo.setAgentMode(mode) }
     }
 
     fun attachDocument(uri: Uri) = attachmentController.attachDocument(uri)
@@ -193,9 +267,6 @@ class ChatViewModel(
 
     fun openMessageMenu(id: Long) = _ui.update { it.copy(menuMessageId = id) }
     fun closeMessageMenu() = _ui.update { it.copy(menuMessageId = null) }
-    fun enterSelection(id: Long) = _ui.update { it.copy(menuMessageId = null, selectionMessageId = id) }
-    fun exitSelection() = _ui.update { it.copy(selectionMessageId = null) }
-    fun notifyCopied() = _ui.update { it.copy(message = "Текст скопирован") }
 
     fun openTopMenu() = _ui.update { it.copy(showTopMenu = true) }
     fun closeTopMenu() = _ui.update { it.copy(showTopMenu = false) }
@@ -241,5 +312,6 @@ class ChatViewModel(
 
     companion object {
         private const val SEARCH_WINDOW_PAD = 10
+        private const val MAX_AGENT_ROUNDS = 2
     }
 }

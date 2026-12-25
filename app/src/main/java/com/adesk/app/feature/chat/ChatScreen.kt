@@ -14,7 +14,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,23 +24,20 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.ClipboardManager
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adesk.app.App
-import com.adesk.app.shared.domain.model.MessageEntity
-import com.adesk.app.shared.domain.usecase.SendMessageUseCase
 import com.adesk.app.core.design.component.FlushLayoutOnPopupDismiss
-import com.adesk.app.feature.chat.component.ChatInputBar
+import com.adesk.app.feature.chat.component.AgentCommandsDialog
 import com.adesk.app.feature.chat.component.ChatBackgroundDialog
+import com.adesk.app.feature.chat.component.ChatInputBar
 import com.adesk.app.feature.chat.component.ChatMessagesPane
 import com.adesk.app.feature.chat.component.ChatTopBar
 import com.adesk.app.feature.chat.component.EditMessageDialog
 import com.adesk.app.feature.chat.component.rememberChatPickers
+import com.adesk.app.shared.domain.model.MessageEntity
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -62,6 +58,8 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
     val totalMessages by vm.totalMessages.collectAsStateWithLifecycle()
     val attachments by vm.attachments.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val tokenLimit by vm.tokenLimit.collectAsStateWithLifecycle()
+    val agentMode by vm.agentMode.collectAsStateWithLifecycle()
     val msgs = messages ?: emptyList()
     val windowStart = (totalMessages - msgs.size).coerceAtLeast(0)
     val hasOlder = messages != null && msgs.size < totalMessages
@@ -75,27 +73,16 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
     val listState = remember(windowReady) { LazyListState(firstVisibleItemIndex = initialIndex) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val systemClipboard = LocalClipboardManager.current
-    val clipboard = remember(systemClipboard) {
-        object : ClipboardManager by systemClipboard {
-            override fun setText(annotatedString: AnnotatedString) {
-                systemClipboard.setText(annotatedString)
-                vm.notifyCopied()
-            }
-        }
-    }
-
     val tokens = chat?.tokensTotal ?: 0L
-    val limitReached = tokens >= SendMessageUseCase.TOKEN_LIMIT
+    val limitReached = tokens >= tokenLimit
     val restoring = !windowReady
     val modelCaption = ChatUiMapper.modelCaption(ui.providerAvailable, chat?.model)
     val highlightQuery = if (ui.searchActive) ui.searchQuery else ""
     val currentMatchPosition = ui.searchMatches.getOrNull(ui.searchIndex)?.position
     val pickers = rememberChatPickers(vm, context, c.deviceProfile)
 
-    BackHandler(enabled = ui.selectionMessageId != null || ui.menuMessageId != null || ui.searchActive || ui.showTopMenu) {
+    BackHandler(enabled = ui.menuMessageId != null || ui.searchActive || ui.showTopMenu) {
         vm.closeMessageMenu()
-        vm.exitSelection()
         vm.closeTopMenu()
         if (ui.searchActive) vm.closeSearch()
     }
@@ -120,6 +107,7 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
     FlushLayoutOnPopupDismiss(ui.menuMessageId != null)
     FlushLayoutOnPopupDismiss(ui.showModelPicker)
     FlushLayoutOnPopupDismiss(ui.showBackgroundMenu)
+    FlushLayoutOnPopupDismiss(ui.showAgentModeMenu)
 
     val prefetchOlder by rememberUpdatedState(hasOlder)
     LaunchedEffect(listState, windowReady) {
@@ -159,79 +147,86 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
         }
     }
 
-    CompositionLocalProvider(LocalClipboardManager provides clipboard) {
-        Scaffold(
-            topBar = {
-                ChatTopBar(
-                    ui = ui,
-                    title = chat?.title ?: "Чат",
-                    tokens = tokens,
-                    onBack = onBack,
-                    onOpenInfo = { onOpenInfo(chatId) },
-                    vm = vm
-                )
-            },
-            bottomBar = {
-                if (!restoring) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        ChatInputBar(
-                            modifier = Modifier.widthIn(max = 760.dp),
-                            vm = vm,
-                            ui = ui,
-                            attachments = attachments,
-                            modelCaption = modelCaption,
-                            limitReached = limitReached,
-                            currentModel = chat?.model ?: "",
-                            onAttachClick = pickers.pickDocument
-                        )
-                    }
-                }
-            },
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            containerColor = MaterialTheme.colorScheme.background
-        ) { padding ->
-            if (restoring) {
+    Scaffold(
+        topBar = {
+            ChatTopBar(
+                ui = ui,
+                title = chat?.title ?: "Чат",
+                tokens = tokens,
+                tokenLimit = tokenLimit,
+                onBack = onBack,
+                onOpenInfo = { onOpenInfo(chatId) },
+                vm = vm
+            )
+        },
+        bottomBar = {
+            if (!restoring) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
+                    modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
-                ) { CircularProgressIndicator() }
-            } else {
-                ChatMessagesPane(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    vm = vm,
-                    searchActive = ui.searchActive,
-                    searchQuery = ui.searchQuery,
-                    searchMatchesEmpty = ui.searchMatches.isEmpty(),
-                    selectionMessageId = ui.selectionMessageId,
-                    menuMessageId = ui.menuMessageId,
-                    isGenerating = ui.isGenerating,
-                    backgroundUri = chat?.backgroundUri,
-                    tokensTotal = tokens,
-                    msgs = msgs,
-                    listState = listState,
-                    hasOlder = hasOlder,
-                    onLoadOlder = vm::loadOlder,
-                    clipboard = clipboard,
-                    highlightQuery = highlightQuery,
-                    limitReached = limitReached,
-                    menuAnchor = menuAnchor,
-                    onMenuAnchor = { menuAnchor = it },
-                    animateItems = c.deviceProfile.animationsEnabled,
-                    onEditMessage = { editingMessage = it }
-                )
+                ) {
+                    ChatInputBar(
+                        modifier = Modifier.widthIn(max = 760.dp),
+                        vm = vm,
+                        ui = ui,
+                        attachments = attachments,
+                        modelCaption = modelCaption,
+                        limitReached = limitReached,
+                        currentModel = chat?.model ?: "",
+                        agentMode = agentMode,
+                        onAttachClick = pickers.pickDocument
+                    )
+                }
             }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
+        if (restoring) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentAlignment = Alignment.Center
+            ) { CircularProgressIndicator() }
+        } else {
+            ChatMessagesPane(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                vm = vm,
+                searchActive = ui.searchActive,
+                searchQuery = ui.searchQuery,
+                searchMatchesEmpty = ui.searchMatches.isEmpty(),
+                menuMessageId = ui.menuMessageId,
+                isGenerating = ui.isGenerating,
+                backgroundUri = chat?.backgroundUri,
+                tokensTotal = tokens,
+                tokenLimit = tokenLimit,
+                msgs = msgs,
+                listState = listState,
+                hasOlder = hasOlder,
+                onLoadOlder = vm::loadOlder,
+                highlightQuery = highlightQuery,
+                limitReached = limitReached,
+                menuAnchor = menuAnchor,
+                onMenuAnchor = { menuAnchor = it },
+                animateItems = c.deviceProfile.animationsEnabled,
+                onEditMessage = { editingMessage = it }
+            )
         }
     }
 
     if (ui.showBackgroundMenu) {
         ChatBackgroundDialog(vm = vm, chat = chat, pickBackground = pickers.pickBackground)
+    }
+
+    if (ui.pendingCommands.isNotEmpty()) {
+        AgentCommandsDialog(
+            commands = ui.pendingCommands,
+            onApprove = vm::approveCommands,
+            onDeny = vm::denyCommands
+        )
     }
 
     editingMessage?.let { message ->

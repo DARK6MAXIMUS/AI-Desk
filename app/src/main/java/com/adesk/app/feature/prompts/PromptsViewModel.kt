@@ -77,6 +77,14 @@ class PromptsViewModel(private val repo: PromptsRepository) : ViewModel() {
         }
     }
 
+    fun moveUp(id: Long) {
+        viewModelScope.launch { repo.moveUp(id) }
+    }
+
+    fun moveDown(id: Long) {
+        viewModelScope.launch { repo.moveDown(id) }
+    }
+
     fun askDelete(p: PromptEntity) = _ui.update { it.copy(deleteTarget = p) }
     fun cancelDelete() = _ui.update { it.copy(deleteTarget = null) }
 

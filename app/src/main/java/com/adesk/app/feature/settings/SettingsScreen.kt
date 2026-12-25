@@ -1,9 +1,7 @@
 package com.adesk.app.feature.settings
 
-import android.content.Context
 import android.content.Intent
 import android.widget.Toast
-import androidx.core.content.FileProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,9 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -32,9 +28,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,7 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adesk.app.App
 import com.adesk.app.BuildConfig
-import com.adesk.app.core.datastore.AppSettings
+import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.core.datastore.BubbleStyle
 import com.adesk.app.core.design.component.AnimatedAppLogo
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
@@ -52,10 +46,11 @@ import com.adesk.app.core.design.component.screenHorizontalPadding
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.util.AppLogger
 import com.adesk.app.feature.settings.component.ChoiceChips
+import com.adesk.app.feature.settings.component.GenerationSection
 import com.adesk.app.feature.settings.component.SectionCard
 import com.adesk.app.feature.settings.component.SwitchRow
-import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
+import com.adesk.app.feature.settings.component.TokenLimitSection
+import com.adesk.app.feature.settings.component.shareLog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,7 +59,8 @@ fun SettingsScreen(
     onOpenProviders: () -> Unit,
     onOpenPrompts: () -> Unit,
     onOpenThemes: () -> Unit,
-    onOpenUpdate: () -> Unit
+    onOpenUpdate: () -> Unit,
+    onOpenTerminal: () -> Unit
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as App
@@ -168,6 +164,11 @@ fun SettingsScreen(
                     TextButton(onClick = onOpenPrompts) { Text("Открыть инструкции для ИИ") }
                 }
             }
+            item(key = "terminal") {
+                SectionCard("Терминал", "Оболочка Android с правами приложения: ручные команды и журнал команд ИИ.") {
+                    TextButton(onClick = onOpenTerminal) { Text("Открыть терминал") }
+                }
+            }
             item(key = "archive") {
                 SectionCard("Чаты и архив", "В архиве хранятся чаты, которые не поместились в 20 активных.") {
                     SwitchRow(
@@ -184,17 +185,34 @@ fun SettingsScreen(
                 }
             }
             item(key = "tokens") {
-                SectionCard("Трафик и лимиты", "Токен — единица измерения текста. Один чат вмещает до 300 000 токенов — это очень большой текст.") {
-                    Text("Всего использовано: $totalTokens токенов", style = MaterialTheme.typography.bodyLarge)
+                TokenLimitSection(
+                    settings = settings,
+                    totalTokens = totalTokens,
+                    onSetLimit = vm::setChatTokenLimit
+                )
+            }
+            item(key = "agent_mode") {
+                SectionCard("Режим работы ИИ с терминалом", "Режим можно быстро переключить в док-баре прямо в чате.") {
+                    ChoiceChips(
+                        options = AgentMode.values().map { it.title to it },
+                        selected = settings.agentMode,
+                        onSelect = vm::setAgentMode
+                    )
+                    Spacer(Modifier.height(DesignTokens.spaceXs))
                     Text(
-                        "Лимит одного чата: 300 000 токенов",
+                        settings.agentMode.description,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             item(key = "generation") {
-                GenerationSection(settings = settings, vm = vm)
+                GenerationSection(
+                    settings = settings,
+                    onSetStreaming = vm::setStreaming,
+                    onSetTemperature = vm::setTemperature,
+                    onSetMaxTokens = vm::setMaxTokens
+                )
             }
             item(key = "export") {
                 SectionCard("Экспорт", "Что сохранять в файл вместе с перепиской.") {
@@ -262,67 +280,4 @@ fun SettingsScreen(
     }
 }
 
-private fun shareLog(context: Context) {
-    val file = AppLogger.file(context)
-    if (!file.exists() || file.length() == 0L) {
-        Toast.makeText(context, "Лог пока пуст", Toast.LENGTH_SHORT).show()
-        return
-    }
-    runCatching {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        context.startActivity(Intent.createChooser(intent, "Поделиться логом"))
-    }.onFailure {
-        Toast.makeText(context, "Не удалось открыть лог", Toast.LENGTH_SHORT).show()
-    }
-}
 
-@Composable
-private fun GenerationSection(settings: AppSettings, vm: SettingsViewModel) {
-    var temperature by remember(settings.temperature) { mutableStateOf(settings.temperature.toFloat()) }
-    var maxTokensText by remember(settings.maxTokens) { mutableStateOf(settings.maxTokens.toString()) }
-
-    LaunchedEffect(maxTokensText) {
-        val parsed = maxTokensText.toIntOrNull() ?: 0
-        if (parsed != settings.maxTokens) {
-            delay(350)
-            vm.setMaxTokens(parsed)
-        }
-    }
-
-    SectionCard("Генерация", "Настройки ответов ИИ. Если не уверены, оставьте как есть.") {
-        SwitchRow("Показывать ответ по мере появления (стриминг)", settings.streaming, vm::setStreaming)
-        Text(
-            if (settings.streaming) "Текст появляется постепенно. На медленном интернете можно выключить."
-            else "Ответ приходит целиком — надёжнее на медленном интернете.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(DesignTokens.spaceS))
-        Text("Температура: ${"%.1f".format(temperature)}", style = MaterialTheme.typography.bodyLarge)
-        Text(
-            "0 — строго по фактам, 1 — больше творчества.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Slider(
-            value = temperature,
-            onValueChange = { temperature = it },
-            onValueChangeFinished = { vm.setTemperature((temperature * 10).roundToInt() / 10.0) },
-            valueRange = 0f..1f,
-            steps = 9
-        )
-        OutlinedTextField(
-            value = maxTokensText,
-            onValueChange = { maxTokensText = it.filter(Char::isDigit).take(6) },
-            label = { Text("Максимальная длина ответа (0 — без ограничения)") },
-            supportingText = { Text("Измеряется в токенах. Оставьте 0, чтобы не ограничивать.") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}

@@ -27,7 +27,7 @@ import com.adesk.app.shared.domain.model.ProviderEntity
         MessageFtsEntity::class,
         AttachmentEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class AiDeskDatabase : RoomDatabase() {
@@ -87,6 +87,13 @@ abstract class AiDeskDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE prompts ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE prompts SET sortOrder = id")
+            }
+        }
+
         fun get(context: Context): AiDeskDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -94,7 +101,7 @@ abstract class AiDeskDatabase : RoomDatabase() {
                     AiDeskDatabase::class.java,
                     "aidesk.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                     .addCallback(ftsTriggers)
                     .build()

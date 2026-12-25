@@ -1,5 +1,6 @@
 package com.adesk.app.shared.domain.usecase
 
+import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.shared.domain.model.AttachmentEntity
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.shared.domain.model.MessageEntity
@@ -40,7 +41,8 @@ class SendMessageUseCase(
     ): Result<Unit> {
         val chat = chatRepo.observeChat(chatId).first()
             ?: return Result.failure(IllegalStateException("Чат не найден"))
-        if (chat.tokensTotal >= TOKEN_LIMIT) {
+        val settings = settingsRepo.settings.first()
+        if (chat.tokensTotal >= settings.chatTokenLimit.toLong()) {
             return Result.failure(IllegalStateException("Чат заполнен. Создайте новый чат — эта переписка останется здесь."))
         }
         val providerId = chat.providerId
@@ -52,7 +54,6 @@ class SendMessageUseCase(
         if (chat.model.isBlank()) {
             return Result.failure(IllegalStateException("Не выбрана модель ИИ"))
         }
-        val settings = settingsRepo.settings.first()
         val readyAttachments = chatRepo.attachmentsOnce(chatId)
             .filter { it.status == "ready" || it.status == "sending" }
         val imageAttachments = readyAttachments.filter { it.mime.startsWith("image/") && it.text.startsWith("data:image/") }
@@ -78,10 +79,20 @@ class SendMessageUseCase(
             .takeLast(CONTEXT_MESSAGES)
         val messages = buildList {
             prompt?.let { add(ChatMessageDto(role = "system", content = it.body)) }
+            val agentInstruction = agentInstruction(settings.agentMode)
+            if (agentInstruction.isNotBlank()) {
+                add(ChatMessageDto(role = "system", content = agentInstruction))
+            }
             if (docContext.isNotBlank()) {
                 add(ChatMessageDto(role = "system", content = "Документы пользователя (контекст для ответов):\n$docContext"))
             }
-            history.forEach { add(ChatMessageDto(role = it.role, content = it.content)) }
+            history.forEach {
+                if (it.role == "terminal") {
+                    add(ChatMessageDto(role = "user", content = "Результат выполнения команд терминала:\n${it.content}"))
+                } else {
+                    add(ChatMessageDto(role = it.role, content = it.content))
+                }
+            }
             if (imageAttachments.isNotEmpty()) {
                 add(ChatMessageDto(role = "user", content = buildVisionContent(imageAttachments)))
             }
@@ -214,6 +225,24 @@ class SendMessageUseCase(
             )
         }
 
+    private fun agentInstruction(mode: AgentMode): String = when (mode) {
+        AgentMode.READ ->
+            "Терминал отключён (режим чтения). Не предлагай выполнять команды на устройстве."
+        AgentMode.SAFE ->
+            "У тебя есть терминал Android-приложения (shell /system/bin/sh, права приложения без root, " +
+                "рабочая папка приложения). Чтобы выполнить команды, выведи блок кода с языком term:\n" +
+                "```term\nкоманда\n```\n" +
+                "Пользователь подтвердит выполнение, а вывод вернётся следующим сообщением. " +
+                "Не используй язык term для обычных примеров кода."
+        AgentMode.TERMINAL ->
+            "У тебя есть терминал Android-приложения (shell /system/bin/sh, права приложения без root, " +
+                "рабочая папка приложения). Чтобы выполнить команды, выведи блок кода с языком term:\n" +
+                "```term\nкоманда\n```\n" +
+                "Команды выполнятся автоматически, а их вывод вернётся следующим сообщением. " +
+                "Используй терминал, когда задача требует действий на устройстве. " +
+                "Не используй язык term для обычных примеров кода."
+    }
+
     private fun supportsVision(model: String): Boolean {
         val m = model.lowercase()
         return listOf(
@@ -238,7 +267,7 @@ class SendMessageUseCase(
     private fun estimateTokens(chars: Int): Int = max(1, (chars / 2.5).roundToInt())
 
     companion object {
-        const val TOKEN_LIMIT = 300_000L
+        const val DEFAULT_TOKEN_LIMIT = 400_000L
         const val CONTEXT_MESSAGES = 20
         const val DOC_CONTEXT_CHARS = 12_000
 

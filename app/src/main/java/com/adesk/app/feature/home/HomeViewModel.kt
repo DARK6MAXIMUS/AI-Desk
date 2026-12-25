@@ -32,6 +32,10 @@ class HomeViewModel(private val repo: HomeRepository) : ViewModel() {
 
     val updateState = repo.updateState
 
+    val tokenLimit: StateFlow<Long> = repo.observeTokenLimit()
+        .catch { emit(400_000L) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 400_000L)
+
     private val query = MutableStateFlow("")
     val searchQuery: StateFlow<String> = query
 
@@ -156,7 +160,12 @@ class HomeViewModel(private val repo: HomeRepository) : ViewModel() {
         fun factory(): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val c = AppGraph.container
-                HomeViewModel(HomeRepositoryImpl(c.chatRepository, c.providerRepository, c.exportChatUseCase, c.updateRepository))
+                HomeViewModel(
+                    HomeRepositoryImpl(
+                        c.chatRepository, c.providerRepository, c.exportChatUseCase,
+                        c.updateRepository, c.settingsDataStore
+                    )
+                )
             }
         }
     }

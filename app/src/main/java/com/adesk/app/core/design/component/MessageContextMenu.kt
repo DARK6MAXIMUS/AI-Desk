@@ -25,19 +25,18 @@ import kotlin.math.roundToInt
 
 /**
  * Меню сообщения открывается в точке нажатия и не выходит за границы экрана.
+ * Копирование внутри чата запрещено: текст можно изменить в редакторе,
+ * где работают обычные выделение и копирование.
  */
 @Composable
 fun MessageContextMenu(
     expanded: Boolean,
     anchor: Offset,
     onDismiss: () -> Unit,
-    onCopy: () -> Unit,
-    onSelectText: () -> Unit,
-    onShare: () -> Unit,
     canEdit: Boolean = false,
     onEdit: () -> Unit = {}
 ) {
-    if (!expanded) return
+    if (!expanded || !canEdit) return
     FlushLayoutOnPopupDismiss(true)
     val marginPx = with(LocalDensity.current) { 8.dp.toPx() }
     Popup(
@@ -71,33 +70,10 @@ fun MessageContextMenu(
                     .padding(vertical = 4.dp)
             ) {
                 DropdownMenuItem(
-                    text = { Text("Скопировать текст") },
+                    text = { Text("Изменить сообщение") },
                     onClick = {
                         onDismiss()
-                        onCopy()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text("Выделить часть текста") },
-                    onClick = {
-                        onDismiss()
-                        onSelectText()
-                    }
-                )
-                if (canEdit) {
-                    DropdownMenuItem(
-                        text = { Text("Изменить сообщение") },
-                        onClick = {
-                            onDismiss()
-                            onEdit()
-                        }
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text("Поделиться") },
-                    onClick = {
-                        onDismiss()
-                        onShare()
+                        onEdit()
                     }
                 )
             }

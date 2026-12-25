@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.feature.chat.ChatUiState
 import com.adesk.app.feature.chat.ChatViewModel
 import com.adesk.app.shared.domain.model.AttachmentMeta
@@ -19,6 +20,7 @@ internal fun ChatInputBar(
     modelCaption: String,
     limitReached: Boolean,
     currentModel: String,
+    agentMode: AgentMode,
     onAttachClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -48,6 +50,11 @@ internal fun ChatInputBar(
         onModelOpen = vm::openModelPicker,
         onModelDismiss = vm::closeModelPicker,
         onModelFilter = vm::editModelFilter,
-        onModelSelect = vm::selectModel
+        onModelSelect = vm::selectModel,
+        agentMode = agentMode,
+        showAgentModeMenu = ui.showAgentModeMenu,
+        onAgentModeOpen = vm::openAgentModeMenu,
+        onAgentModeDismiss = vm::closeAgentModeMenu,
+        onAgentModeSelect = vm::selectAgentMode
     )
 }

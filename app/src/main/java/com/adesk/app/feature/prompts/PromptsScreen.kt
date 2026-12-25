@@ -11,13 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -108,9 +110,13 @@ fun PromptsScreen(onBack: () -> Unit) {
                 contentPadding = screenContentPadding(),
                 verticalArrangement = Arrangement.spacedBy(DesignTokens.spaceM)
             ) {
-                items(prompts, key = { it.id }) { p ->
+                itemsIndexed(prompts, key = { _, p -> p.id }) { index, p ->
                     PromptCard(
                         prompt = p,
+                        canMoveUp = index > 0,
+                        canMoveDown = index < prompts.lastIndex,
+                        onMoveUp = { vm.moveUp(p.id) },
+                        onMoveDown = { vm.moveDown(p.id) },
                         onActivate = { vm.setActive(p.id) },
                         onEdit = { vm.openEditor(p.id) },
                         onDuplicate = { vm.duplicate(p.id) },
@@ -170,6 +176,10 @@ fun PromptsScreen(onBack: () -> Unit) {
 @Composable
 private fun PromptCard(
     prompt: PromptEntity,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
     onActivate: () -> Unit,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
@@ -181,8 +191,19 @@ private fun PromptCard(
         shape = RoundedCornerShape(DesignTokens.radiusM)
     ) {
         Column(Modifier.padding(DesignTokens.spaceL)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.spaceS)) {
+            Row(
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DesignTokens.spaceXs)
+            ) {
                 Text(prompt.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                IconButton(onClick = onMoveUp, enabled = canMoveUp) {
+                    Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = "Поднять выше")
+                }
+                IconButton(onClick = onMoveDown, enabled = canMoveDown) {
+                    Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Опустить ниже")
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.spaceS)) {
                 if (prompt.isActive) {
                     Text("сейчас используется", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
@@ -208,9 +229,7 @@ private fun PromptCard(
                 }
                 TextButton(onClick = onEdit) { Text("Изменить") }
                 TextButton(onClick = onDuplicate) { Text("Сделать копию") }
-                if (!prompt.isBuiltIn) {
-                    TextButton(onClick = onDelete) { Text("Удалить", color = MaterialTheme.colorScheme.error) }
-                }
+                TextButton(onClick = onDelete) { Text("Удалить", color = MaterialTheme.colorScheme.error) }
             }
         }
     }

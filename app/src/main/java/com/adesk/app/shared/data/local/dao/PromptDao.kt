@@ -10,8 +10,20 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PromptDao {
-    @Query("SELECT * FROM prompts ORDER BY createdAt DESC")
+    @Query("SELECT * FROM prompts ORDER BY sortOrder ASC, id ASC")
     fun observeAll(): Flow<List<PromptEntity>>
+
+    @Query("SELECT * FROM prompts ORDER BY sortOrder ASC, id ASC")
+    suspend fun listAll(): List<PromptEntity>
+
+    @Query("SELECT COUNT(*) FROM prompts")
+    suspend fun count(): Int
+
+    @Query("SELECT COALESCE(MAX(sortOrder), 0) + 1 FROM prompts")
+    suspend fun nextSortOrder(): Int
+
+    @Query("UPDATE prompts SET sortOrder = :order WHERE id = :id")
+    suspend fun setSortOrder(id: Long, order: Int)
 
     @Query("SELECT * FROM prompts WHERE id = :id")
     suspend fun getById(id: Long): PromptEntity?

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -15,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.feature.chat.ChatViewModel
@@ -92,5 +94,41 @@ internal fun EditMessageDialog(
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+    )
+}
+
+@Composable
+internal fun AgentCommandsDialog(
+    commands: List<String>,
+    onApprove: () -> Unit,
+    onDeny: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDeny,
+        title = { Text("ИИ предлагает выполнить команды") },
+        text = {
+            Column {
+                Text(
+                    "Безопасный режим: команды выполнятся в терминале приложения только после подтверждения. Права — обычные права приложения, без root.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(DesignTokens.spaceM))
+                commands.forEach { command ->
+                    Text(
+                        text = "$ $command",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = FontFamily.Monospace,
+                        modifier = Modifier.padding(vertical = DesignTokens.spaceXs)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onApprove) { Text("Выполнить") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDeny) { Text("Отклонить", color = MaterialTheme.colorScheme.error) }
+        }
     )
 }

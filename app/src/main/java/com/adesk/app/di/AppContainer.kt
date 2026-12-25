@@ -13,7 +13,10 @@ import com.adesk.app.shared.data.repository.PromptRepository
 import com.adesk.app.shared.data.repository.ProviderRepository
 import com.adesk.app.shared.data.security.KeyVault
 import com.adesk.app.core.datastore.SettingsDataStore
+import com.adesk.app.shared.data.terminal.TerminalEngine
+import com.adesk.app.shared.data.terminal.TerminalHistoryStore
 import com.adesk.app.shared.data.update.UpdateRepository
+import com.adesk.app.shared.domain.usecase.AgentCommandRunner
 import com.adesk.app.shared.domain.usecase.ExportChatUseCase
 import com.adesk.app.shared.data.usecase.ImportAttachmentUseCase
 import com.adesk.app.shared.domain.usecase.RecoverStaleStateUseCase
@@ -57,4 +60,7 @@ class AppContainer(context: Context) {
     val recoverStaleStateUseCase = RecoverStaleStateUseCase(chatRepository)
     val searchInChatUseCase = SearchInChatUseCase(chatRepository)
     val updateRepository = UpdateRepository(context, json)
+    val terminalEngine = TerminalEngine(context)
+    val terminalHistory = TerminalHistoryStore()
+    val agentCommandRunner = AgentCommandRunner(terminalEngine, terminalHistory)
 }

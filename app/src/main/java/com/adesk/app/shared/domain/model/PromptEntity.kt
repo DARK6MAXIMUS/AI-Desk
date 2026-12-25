@@ -1,5 +1,6 @@
 package com.adesk.app.shared.domain.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -14,5 +15,6 @@ data class PromptEntity(
     val body: String,
     val isActive: Boolean = false,
     val isBuiltIn: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "0") val sortOrder: Int = 0
 )

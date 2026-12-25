@@ -33,6 +33,7 @@ import com.adesk.app.feature.home.HomeScreen
 import com.adesk.app.feature.prompts.PromptsScreen
 import com.adesk.app.feature.providers.ProvidersScreen
 import com.adesk.app.feature.settings.SettingsScreen
+import com.adesk.app.feature.terminal.TerminalScreen
 import com.adesk.app.feature.themes.ThemesScreen
 import com.adesk.app.feature.update.UpdateScreen
 
@@ -83,6 +84,7 @@ private fun NavHostContent() {
                 onOpenSettings = { navController.navigate(SettingsRoute) },
                 onOpenThemes = { navController.navigate(ThemesRoute) },
                 onOpenUpdate = { navController.navigate(UpdateRoute) },
+                onOpenTerminal = { navController.navigate(TerminalRoute) },
                 onOpenChat = { id -> navController.navigate(ChatRoute(id)) }
             )
         }
@@ -95,11 +97,13 @@ private fun NavHostContent() {
                 onOpenProviders = { navController.navigate(ProvidersRoute) },
                 onOpenPrompts = { navController.navigate(PromptsRoute) },
                 onOpenThemes = { navController.navigate(ThemesRoute) },
-                onOpenUpdate = { navController.navigate(UpdateRoute) }
+                onOpenUpdate = { navController.navigate(UpdateRoute) },
+                onOpenTerminal = { navController.navigate(TerminalRoute) }
             )
         }
         composable<ThemesRoute> { ThemesScreen(onBack = { navController.popBackStack() }) }
         composable<UpdateRoute> { UpdateScreen(onBack = { navController.popBackStack() }) }
+        composable<TerminalRoute> { TerminalScreen(onBack = { navController.popBackStack() }) }
         composable<ChatRoute> { entry ->
             val route = entry.toRoute<ChatRoute>()
             ChatScreen(

@@ -14,6 +14,7 @@ interface HomeRepository {
     fun observeActiveChats(): Flow<List<ChatEntity>>
     fun searchActiveChats(query: String): Flow<List<ChatEntity>>
     fun observeProviders(): Flow<List<ProviderEntity>>
+    fun observeTokenLimit(): Flow<Long>
     fun modelsOf(provider: ProviderEntity): List<String>
     suspend fun create(title: String, providerId: Long?, model: String): Result<CreateChatResult>
     suspend fun rename(id: Long, title: String)

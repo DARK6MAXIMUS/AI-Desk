@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -47,7 +45,6 @@ private data class CodeColors(
 
 @Composable
 fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
-    val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     val scale = LocalAppSettings.current.chatTextScale.coerceIn(0.8f, 1.5f)
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -95,17 +92,6 @@ fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(
-                    onClick = { clipboard.setText(AnnotatedString(code)) },
-                    modifier = Modifier.size(DesignTokens.iconSizeM)
-                ) {
-                    Icon(
-                        Icons.Outlined.ContentCopy,
-                        contentDescription = "Копировать код",
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
                 IconButton(
                     onClick = {
                         val ext = extFor(language)

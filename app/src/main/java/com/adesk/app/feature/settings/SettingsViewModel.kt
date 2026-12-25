@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.adesk.app.di.AppGraph
+import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.core.datastore.AppSettings
 import com.adesk.app.core.datastore.AppTheme
 import com.adesk.app.core.datastore.BubbleStyle
@@ -49,6 +50,8 @@ class SettingsViewModel(private val repo: SettingsRepository) : ViewModel() {
     fun setBubbleWidth(v: Float) { viewModelScope.launch { repo.setBubbleWidth(v) } }
     fun setBubbleRadius(v: Float) { viewModelScope.launch { repo.setBubbleRadiusDp(v) } }
     fun setBubbleStyle(v: BubbleStyle) { viewModelScope.launch { repo.setBubbleStyle(v) } }
+    fun setChatTokenLimit(v: Int) { viewModelScope.launch { repo.setChatTokenLimit(v) } }
+    fun setAgentMode(mode: AgentMode) { viewModelScope.launch { repo.setAgentMode(mode) } }
 
     fun cleanupNow() {
         viewModelScope.launch {

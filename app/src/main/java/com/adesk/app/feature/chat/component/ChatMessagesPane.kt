@@ -1,10 +1,7 @@
 package com.adesk.app.feature.chat.component
 
-import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,18 +23,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.ClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
 import coil.compose.AsyncImage
-import com.adesk.app.shared.domain.model.MessageEntity
-import com.adesk.app.shared.domain.usecase.SendMessageUseCase
-import com.adesk.app.feature.chat.component.MessageBubble
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenHorizontalPadding
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.feature.chat.ChatViewModel
+import com.adesk.app.shared.domain.model.MessageEntity
 import java.io.File
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -48,16 +40,15 @@ internal fun ChatMessagesPane(
     searchActive: Boolean,
     searchQuery: String,
     searchMatchesEmpty: Boolean,
-    selectionMessageId: Long?,
     menuMessageId: Long?,
     isGenerating: Boolean,
     backgroundUri: String?,
     tokensTotal: Long,
+    tokenLimit: Long,
     msgs: List<MessageEntity>,
     listState: LazyListState,
     hasOlder: Boolean,
     onLoadOlder: () -> Unit,
-    clipboard: ClipboardManager,
     highlightQuery: String,
     limitReached: Boolean,
     menuAnchor: Offset,
@@ -65,16 +56,12 @@ internal fun ChatMessagesPane(
     animateItems: Boolean,
     onEditMessage: (MessageEntity) -> Unit
 ) {
-    val context = LocalContext.current
     val horizontalPadding = screenHorizontalPadding()
-    val limitNear = tokensTotal >= SendMessageUseCase.TOKEN_LIMIT * 9 / 10
+    val limitNear = tokenLimit > 0 && tokensTotal >= tokenLimit * 9 / 10
 
     Column(modifier = modifier) {
         if (searchActive && searchQuery.isNotBlank() && searchMatchesEmpty) {
             ChatNotice("Ничего не найдено. Попробуйте другое слово или проверьте раскладку клавиатуры.")
-        }
-        if (selectionMessageId != null) {
-            ChatNotice("Выделите нужный текст. Чтобы выйти из режима выделения, нажмите в любом месте переписки.")
         }
         if (limitNear) {
             Surface(
@@ -97,10 +84,6 @@ internal fun ChatMessagesPane(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null
-                ) { vm.exitSelection() }
         ) {
             val bgPath = backgroundUri
             if (bgPath != null) {
@@ -137,30 +120,21 @@ internal fun ChatMessagesPane(
                     } else {
                         Modifier.fillMaxWidth()
                     }
+                    val canEdit = message.role == "user" && !isGenerating
                     Box(modifier = itemModifier) {
                         MessageBubble(
                             message = message,
                             onRetry = vm::regenerate,
-                            isSelecting = selectionMessageId == message.id,
                             menuExpanded = menuMessageId == message.id,
                             menuAnchor = menuAnchor,
                             onLongClick = { position ->
                                 onMenuAnchor(position)
                                 vm.openMessageMenu(message.id)
                             },
-                            onTap = { vm.exitSelection() },
+                            onTap = {},
                             onMenuDismiss = vm::closeMessageMenu,
-                            onCopy = { clipboard.setText(AnnotatedString(message.content)) },
-                            onSelectText = { vm.enterSelection(message.id) },
-                            onShare = {
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, message.content)
-                                }
-                                context.startActivity(Intent.createChooser(intent, "Поделиться"))
-                            },
                             highlightQuery = highlightQuery,
-                            canEdit = message.role == "user" && !isGenerating,
+                            canEdit = canEdit,
                             onEdit = { onEditMessage(message) }
                         )
                     }

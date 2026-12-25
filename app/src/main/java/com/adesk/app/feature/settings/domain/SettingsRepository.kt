@@ -1,5 +1,6 @@
 package com.adesk.app.feature.settings.domain
 
+import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.core.datastore.AppSettings
 import com.adesk.app.core.datastore.AppTheme
 import com.adesk.app.core.datastore.BubbleStyle
@@ -19,5 +20,7 @@ interface SettingsRepository {
     suspend fun setBubbleWidth(v: Float)
     suspend fun setBubbleRadiusDp(v: Float)
     suspend fun setBubbleStyle(v: BubbleStyle)
+    suspend fun setChatTokenLimit(v: Int)
+    suspend fun setAgentMode(mode: AgentMode)
     suspend fun cleanupArchive(): Int
 }

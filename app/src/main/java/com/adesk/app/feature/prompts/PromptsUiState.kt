@@ -26,6 +26,8 @@ sealed interface PromptsEvent {
     data object Save : PromptsEvent
     data class SetActive(val id: Long) : PromptsEvent
     data class Duplicate(val id: Long) : PromptsEvent
+    data class MoveUp(val id: Long) : PromptsEvent
+    data class MoveDown(val id: Long) : PromptsEvent
     data class AskDelete(val prompt: PromptEntity) : PromptsEvent
     data object CancelDelete : PromptsEvent
     data object ConfirmDelete : PromptsEvent

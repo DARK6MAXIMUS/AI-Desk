@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.core.design.component.FlushLayoutOnPopupDismiss
 import com.adesk.app.core.design.component.pressPhysics
@@ -73,9 +74,15 @@ fun InputDock(
     onModelDismiss: () -> Unit,
     onModelFilter: (String) -> Unit,
     onModelSelect: (String) -> Unit,
+    agentMode: AgentMode,
+    showAgentModeMenu: Boolean,
+    onAgentModeOpen: () -> Unit,
+    onAgentModeDismiss: () -> Unit,
+    onAgentModeSelect: (AgentMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
     FlushLayoutOnPopupDismiss(showModelPicker)
+    FlushLayoutOnPopupDismiss(showAgentModeMenu)
     val textScale = LocalAppSettings.current.chatTextScale.coerceIn(0.8f, 1.5f)
     val inputStyle = MaterialTheme.typography.bodyLarge.copy(
         fontSize = MaterialTheme.typography.bodyLarge.fontSize * textScale,
@@ -96,6 +103,13 @@ fun InputDock(
             shadowElevation = 8.dp
         ) {
             Column(Modifier.padding(DesignTokens.dockPadding)) {
+                AgentModeChip(
+                    agentMode = agentMode,
+                    expanded = showAgentModeMenu,
+                    onOpen = onAgentModeOpen,
+                    onDismiss = onAgentModeDismiss,
+                    onSelect = onAgentModeSelect
+                )
                 attachments.forEach { att ->
                     AttachmentChip(
                         attachment = att,

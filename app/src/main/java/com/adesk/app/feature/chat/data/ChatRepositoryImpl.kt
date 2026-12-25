@@ -1,6 +1,8 @@
 package com.adesk.app.feature.chat.data
 
 import android.net.Uri
+import com.adesk.app.core.datastore.AgentMode
+import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.feature.chat.domain.ChatRepository
 import com.adesk.app.shared.data.media.BackgroundStore
 import com.adesk.app.shared.data.repository.ChatRepository as SharedChatRepository
@@ -12,11 +14,14 @@ import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.shared.domain.model.MessageEntity
 import com.adesk.app.shared.domain.model.ProviderEntity
+import com.adesk.app.shared.domain.model.TerminalCommandResult
+import com.adesk.app.shared.domain.usecase.AgentCommandRunner
 import com.adesk.app.shared.domain.usecase.SearchInChatUseCase
 import com.adesk.app.shared.domain.usecase.SearchMatch
 import com.adesk.app.shared.domain.usecase.SendMessageUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 class ChatRepositoryImpl(
     private val chats: SharedChatRepository,
@@ -24,13 +29,18 @@ class ChatRepositoryImpl(
     private val sendMessageUseCase: SendMessageUseCase,
     private val importAttachmentUseCase: ImportAttachmentUseCase,
     private val searchInChatUseCase: SearchInChatUseCase,
-    private val backgroundStore: BackgroundStore
+    private val backgroundStore: BackgroundStore,
+    private val settings: SettingsDataStore,
+    private val agentCommands: AgentCommandRunner
 ) : ChatRepository {
     override fun observeChat(id: Long): Flow<ChatEntity?> = chats.observeChat(id)
     override fun observeRecentMessages(chatId: Long, limit: Int): Flow<List<MessageEntity>> =
         chats.observeRecentMessages(chatId, limit)
     override fun observeMessageCount(chatId: Long): Flow<Int> = chats.observeMessageCount(chatId)
     override fun observeAttachments(chatId: Long): Flow<List<AttachmentMeta>> = chats.observeAttachments(chatId)
+    override fun observeTokenLimit(): Flow<Long> = settings.settings.map { it.chatTokenLimit.toLong() }
+    override fun observeAgentMode(): Flow<AgentMode> = settings.settings.map { it.agentMode }
+    override suspend fun setAgentMode(mode: AgentMode) = settings.setAgentMode(mode)
     override suspend fun getChat(id: Long): ChatEntity? = chats.observeChat(id).first()
     override suspend fun messageCount(chatId: Long): Int = chats.messageCount(chatId)
     override suspend fun messagesOnce(chatId: Long): List<MessageEntity> = chats.messagesOnce(chatId)
@@ -39,8 +49,12 @@ class ChatRepositoryImpl(
     override suspend fun setModel(id: Long, model: String) = chats.setModel(id, model)
     override suspend fun setBackground(id: Long, path: String?) = chats.setBackground(id, path)
     override suspend fun updateMessage(message: MessageEntity) = chats.updateMessage(message)
+    override suspend fun addMessage(message: MessageEntity): Long = chats.addMessage(message)
     override suspend fun deleteMessage(id: Long) = chats.deleteMessage(id)
     override suspend fun recalculateTokens(chatId: Long) = chats.recalculateTokens(chatId)
+    override suspend fun runTerminalCommands(commands: List<String>): List<TerminalCommandResult> =
+        agentCommands.run(commands, "agent")
+    override fun cancelTerminalCommands() = agentCommands.cancel()
     override suspend fun addAttachment(attachment: AttachmentEntity): Long = chats.addAttachment(attachment)
     override suspend fun setAttachmentStatus(id: Long, status: String, error: String?) =
         chats.setAttachmentStatus(id, status, error)

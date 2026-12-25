@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,6 +32,7 @@ internal fun HomeTopBar(
     onOpenThemes: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenUpdate: () -> Unit,
+    onOpenTerminal: () -> Unit,
     onShowHelp: () -> Unit,
     menuExpanded: Boolean,
     onMenuExpandedChange: (Boolean) -> Unit
@@ -56,6 +58,10 @@ internal fun HomeTopBar(
                     MenuEntry("Инструкции для ИИ", Icons.Outlined.Description) {
                         onMenuExpandedChange(false)
                         onOpenPrompts()
+                    }
+                    MenuEntry("Терминал", Icons.Outlined.Terminal) {
+                        onMenuExpandedChange(false)
+                        onOpenTerminal()
                     }
                     MenuEntry("Архив старых чатов", Icons.Outlined.Inventory2) {
                         onMenuExpandedChange(false)

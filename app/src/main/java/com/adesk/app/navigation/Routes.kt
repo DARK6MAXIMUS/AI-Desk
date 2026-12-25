@@ -24,6 +24,9 @@ data object ThemesRoute
 data object UpdateRoute
 
 @Serializable
+data object TerminalRoute
+
+@Serializable
 data class ChatRoute(val chatId: Long)
 
 @Serializable

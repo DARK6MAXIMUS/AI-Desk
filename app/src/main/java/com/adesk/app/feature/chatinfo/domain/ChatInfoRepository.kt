@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface ChatInfoRepository {
     fun observeChat(id: Long): Flow<ChatEntity?>
+    fun observeTokenLimit(): Flow<Long>
     suspend fun getChat(id: Long): ChatEntity?
     suspend fun messageCounts(id: Long): Pair<Int, Int>
     suspend fun provider(id: Long): ProviderEntity?

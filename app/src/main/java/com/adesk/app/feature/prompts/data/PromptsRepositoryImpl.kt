@@ -12,5 +12,7 @@ class PromptsRepositoryImpl(private val repo: PromptRepository) : PromptsReposit
     override suspend fun update(id: Long, title: String, body: String): Result<Unit> = repo.update(id, title, body)
     override suspend fun delete(id: Long): Result<Unit> = repo.delete(id)
     override suspend fun duplicate(id: Long): Result<Long> = repo.duplicate(id)
+    override suspend fun moveUp(id: Long): Boolean = repo.move(id, -1)
+    override suspend fun moveDown(id: Long): Boolean = repo.move(id, 1)
     override suspend fun setActive(id: Long) = repo.setActive(id)
 }

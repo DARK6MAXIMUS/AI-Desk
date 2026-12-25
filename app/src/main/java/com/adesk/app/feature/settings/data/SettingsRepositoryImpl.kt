@@ -1,5 +1,6 @@
 package com.adesk.app.feature.settings.data
 
+import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.core.datastore.AppSettings
 import com.adesk.app.core.datastore.AppTheme
 import com.adesk.app.core.datastore.BubbleStyle
@@ -25,5 +26,7 @@ class SettingsRepositoryImpl(
     override suspend fun setBubbleWidth(v: Float) = store.setBubbleWidth(v)
     override suspend fun setBubbleRadiusDp(v: Float) = store.setBubbleRadiusDp(v)
     override suspend fun setBubbleStyle(v: BubbleStyle) = store.setBubbleStyle(v)
+    override suspend fun setChatTokenLimit(v: Int) = store.setChatTokenLimit(v)
+    override suspend fun setAgentMode(mode: AgentMode) = store.setAgentMode(mode)
     override suspend fun cleanupArchive(): Int = chats.cleanupArchive()
 }
