@@ -36,6 +36,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adesk.app.BuildConfig
 import com.adesk.app.shared.data.update.UpdateState
 import com.adesk.app.core.design.component.MarkdownContent
+import com.adesk.app.core.design.component.AppTopBar
+import com.adesk.app.core.design.component.BackIconButton
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenContentPadding
 import com.adesk.app.core.design.theme.DesignTokens
@@ -54,17 +56,10 @@ fun UpdateScreen(onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Обновления") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
+            AppTopBar(
+                title = "Обновления",
+                subtitle = "Проверка и установка новой версии по воздуху",
+                navigationIcon = { BackIconButton(onBack) }
             )
         },
         containerColor = MaterialTheme.colorScheme.background

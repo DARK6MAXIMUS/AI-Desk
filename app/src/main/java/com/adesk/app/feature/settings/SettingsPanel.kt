@@ -13,8 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,12 +22,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,43 +35,47 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.adesk.app.App
 import com.adesk.app.BuildConfig
 import com.adesk.app.core.datastore.AgentMode
-import com.adesk.app.core.datastore.BubbleStyle
 import com.adesk.app.core.design.component.AnimatedAppLogo
+import com.adesk.app.core.design.component.AppTopBar
+import com.adesk.app.core.design.component.HelpDialog
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenHorizontalPadding
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.util.AppLogger
+import com.adesk.app.feature.settings.component.BubbleSection
 import com.adesk.app.feature.settings.component.ChoiceChips
 import com.adesk.app.feature.settings.component.GenerationSection
 import com.adesk.app.feature.settings.component.SectionCard
 import com.adesk.app.feature.settings.component.SwitchRow
+import com.adesk.app.feature.settings.component.TextScaleSection
 import com.adesk.app.feature.settings.component.TokenLimitSection
 import com.adesk.app.feature.settings.component.shareLog
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Правая панель рабочего пространства: единый список настроек и переходов
+ * во все разделы приложения. Дублирующих меню на других экранах нет.
+ */
 @Composable
-fun SettingsScreen(
-    onBack: () -> Unit,
+fun SettingsPanel(
+    onOpenChatList: () -> Unit,
     onOpenProviders: () -> Unit,
     onOpenPrompts: () -> Unit,
+    onOpenArchive: () -> Unit,
     onOpenThemes: () -> Unit,
     onOpenUpdate: () -> Unit,
     onOpenTerminal: () -> Unit
 ) {
     val context = LocalContext.current
-    val app = context.applicationContext as App
-    val vm: SettingsViewModel = viewModel(
-        factory = SettingsViewModel.factory()
-    )
+    val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory())
     val ui by vm.ui.collectAsStateWithLifecycle()
     val settings = ui.settings
     val totalTokens = ui.totalTokens
     val message = ui.message
     val horizontalPadding = screenHorizontalPadding()
     val snackbarHostState = remember { SnackbarHostState() }
+    var showHelp by remember { mutableStateOf(false) }
 
     LaunchedEffect(message) {
         message?.let {
@@ -83,17 +86,14 @@ fun SettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Настройки") },
+            AppTopBar(
+                title = "Настройки",
+                subtitle = SettingsUiMapper.settingsSubtitle(),
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
+                    IconButton(onClick = onOpenChatList) {
+                        Icon(Icons.Outlined.Forum, contentDescription = "К списку чатов")
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
+                }
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -114,45 +114,15 @@ fun SettingsScreen(
                 }
             }
             item(key = "text") {
-                SectionCard("Текст в чате", "Размер текста сообщений. Меняется сразу, без перезапуска.") {
-                    ChoiceChips(
-                        options = listOf(
-                            "Мелкий" to 0.9f,
-                            "Обычный" to 1f,
-                            "Крупный" to 1.15f,
-                            "Очень крупный" to 1.3f
-                        ),
-                        selected = settings.chatTextScale,
-                        onSelect = vm::setChatTextScale
-                    )
-                }
+                TextScaleSection(settings = settings, onSetChatTextScale = vm::setChatTextScale)
             }
             item(key = "bubbles") {
-                SectionCard("Облачка сообщений", "Настройки облачков применяются к вашим сообщениям. Ответы ИИ показываются без облачка, во всю ширину. Меняется сразу.") {
-                    Text("Ширина", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(DesignTokens.spaceXs))
-                    ChoiceChips(
-                        options = listOf("Узкие" to 0.8f, "Обычные" to 0.9f, "Почти вся ширина" to 0.98f),
-                        selected = settings.bubbleWidth,
-                        onSelect = vm::setBubbleWidth
-                    )
-                    Spacer(Modifier.height(DesignTokens.spaceS))
-                    Text("Скругление", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(DesignTokens.spaceXs))
-                    ChoiceChips(
-                        options = listOf("Малые" to 8f, "Средние" to 16f, "Большие" to 24f),
-                        selected = settings.bubbleRadiusDp,
-                        onSelect = vm::setBubbleRadius
-                    )
-                    Spacer(Modifier.height(DesignTokens.spaceS))
-                    Text("Вид", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(DesignTokens.spaceXs))
-                    ChoiceChips(
-                        options = listOf("Заливка" to BubbleStyle.FILLED, "С обводкой" to BubbleStyle.OUTLINED),
-                        selected = settings.bubbleStyle,
-                        onSelect = vm::setBubbleStyle
-                    )
-                }
+                BubbleSection(
+                    settings = settings,
+                    onSetBubbleWidth = vm::setBubbleWidth,
+                    onSetBubbleRadius = vm::setBubbleRadius,
+                    onSetBubbleStyle = vm::setBubbleStyle
+                )
             }
             item(key = "providers") {
                 SectionCard("Сервисы ИИ", "Подключения к сервисам, ключи доступа и список моделей.") {
@@ -168,29 +138,6 @@ fun SettingsScreen(
                 SectionCard("Терминал", "Оболочка Android с правами приложения: ручные команды и журнал команд ИИ.") {
                     TextButton(onClick = onOpenTerminal) { Text("Открыть терминал") }
                 }
-            }
-            item(key = "archive") {
-                SectionCard("Чаты и архив", "В архиве хранятся чаты, которые не поместились в 20 активных.") {
-                    SwitchRow(
-                        "Автоматически убирать старые чаты в архив, когда активных больше 20",
-                        settings.autoArchive,
-                        vm::setAutoArchive
-                    )
-                    SwitchRow(
-                        "Автоматически удалять чаты из архива через 180 дней",
-                        settings.autoCleanup,
-                        vm::setAutoCleanup
-                    )
-                    TextButton(onClick = vm::cleanupNow) { Text("Удалить просроченные чаты из архива сейчас") }
-                }
-            }
-            item(key = "tokens") {
-                TokenLimitSection(
-                    settings = settings,
-                    totalTokens = totalTokens,
-                    onSetLimit = vm::setChatTokenLimit,
-                    onSetContext = vm::setContextTokens
-                )
             }
             item(key = "agent_mode") {
                 SectionCard("Режим работы ИИ с терминалом", "Режим можно быстро переключить в док-баре прямо в чате.") {
@@ -215,6 +162,30 @@ fun SettingsScreen(
                     onSetMaxTokens = vm::setMaxTokens
                 )
             }
+            item(key = "tokens") {
+                TokenLimitSection(
+                    settings = settings,
+                    totalTokens = totalTokens,
+                    onSetLimit = vm::setChatTokenLimit,
+                    onSetContext = vm::setContextTokens
+                )
+            }
+            item(key = "archive") {
+                SectionCard("Чаты и архив", "В архиве хранятся чаты, которые не поместились в 20 активных.") {
+                    SwitchRow(
+                        "Автоматически убирать старые чаты в архив, когда активных больше 20",
+                        settings.autoArchive,
+                        vm::setAutoArchive
+                    )
+                    SwitchRow(
+                        "Автоматически удалять чаты из архива через 180 дней",
+                        settings.autoCleanup,
+                        vm::setAutoCleanup
+                    )
+                    TextButton(onClick = onOpenArchive) { Text("Открыть архив чатов") }
+                    TextButton(onClick = vm::cleanupNow) { Text("Удалить просроченные чаты из архива сейчас") }
+                }
+            }
             item(key = "export") {
                 SectionCard("Экспорт", "Что сохранять в файл вместе с перепиской.") {
                     SwitchRow(
@@ -238,6 +209,11 @@ fun SettingsScreen(
             item(key = "update") {
                 SectionCard("Обновления", "Проверка обновлений по воздуху и установка новой версии.") {
                     TextButton(onClick = onOpenUpdate) { Text("Открыть обновления") }
+                }
+            }
+            item(key = "help") {
+                SectionCard("Как пользоваться", "Краткая памятка по чатам, вложениям, терминалу, режимам ИИ и ограничениям.") {
+                    TextButton(onClick = { showHelp = true }) { Text("Открыть памятку") }
                 }
             }
             item(key = "about") {
@@ -279,6 +255,8 @@ fun SettingsScreen(
             }
         }
     }
+
+    if (showHelp) {
+        HelpDialog(onDismiss = { showHelp = false })
+    }
 }
-
-

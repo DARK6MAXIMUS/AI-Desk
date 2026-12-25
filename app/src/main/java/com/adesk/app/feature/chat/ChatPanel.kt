@@ -1,7 +1,5 @@
 package com.adesk.app.feature.chat
 
-import android.app.Activity
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +14,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,9 +28,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adesk.app.App
+import com.adesk.app.core.design.component.EmptyChatState
 import com.adesk.app.core.design.component.FlushLayoutOnPopupDismiss
 import com.adesk.app.feature.chat.component.AgentCommandsDialog
 import com.adesk.app.feature.chat.component.ChatBackgroundDialog
@@ -46,22 +49,55 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * Центральная панель рабочего пространства: выбранный чат.
+ * ViewModel живёт ровно столько, сколько выбран этот чат: при переключении
+ * на другой чат хранилище очищается, черновик и позиция прокрутки сохраняются.
+ */
+@Composable
+fun ChatPanel(
+    chatId: Long?,
+    onOpenChatList: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenInfo: (Long) -> Unit,
+    onOpenTerminal: () -> Unit
+) {
+    if (chatId == null) {
+        EmptyChatState(onOpenChats = onOpenChatList, onOpenSettings = onOpenSettings)
+        return
+    }
+    val store = remember(chatId) { ViewModelStore() }
+    DisposableEffect(store) {
+        onDispose { store.clear() }
+    }
+    val owner = remember(store) {
+        object : ViewModelStoreOwner {
+            override val viewModelStore: ViewModelStore = store
+        }
+    }
+    CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+        ChatPanelContent(
+            chatId = chatId,
+            onOpenChatList = onOpenChatList,
+            onOpenSettings = onOpenSettings,
+            onOpenInfo = onOpenInfo,
+            onOpenTerminal = onOpenTerminal
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
-fun ChatScreen(
+private fun ChatPanelContent(
     chatId: Long,
-    onBack: () -> Unit,
+    onOpenChatList: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenInfo: (Long) -> Unit,
     onOpenTerminal: () -> Unit
 ) {
     val app = LocalContext.current.applicationContext as App
     val context = LocalContext.current
     val c = app.container
-    val activity = context as? Activity
-    DisposableEffect(activity) {
-        activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
-    }
     val vm: ChatViewModel = viewModel(
         key = "chat_$chatId",
         factory = chatViewModelFactory(chatId)
@@ -78,6 +114,11 @@ fun ChatScreen(
     val hasOlder = messages != null && msgs.size < totalMessages
     val windowReady = !ui.isRestoring && messages != null &&
         (totalMessages == 0 || (msgs.isNotEmpty() && ui.initialScroll >= windowStart))
+    val restoring = !windowReady
+    if (!restoring && chat == null) {
+        EmptyChatState(onOpenChats = onOpenChatList, onOpenSettings = onOpenSettings)
+        return
+    }
     val initialIndex = if (windowReady && msgs.isNotEmpty()) {
         (ui.initialScroll - windowStart).coerceIn(0, msgs.size - 1)
     } else {
@@ -88,7 +129,6 @@ fun ChatScreen(
 
     val tokens = chat?.tokensTotal ?: 0L
     val limitReached = tokens >= tokenLimit
-    val restoring = !windowReady
     val modelCaption = ChatUiMapper.modelCaption(ui.providerAvailable, chat?.model)
     val highlightQuery = if (ui.searchActive) ui.searchQuery else ""
     val currentMatchPosition = ui.searchMatches.getOrNull(ui.searchIndex)?.position
@@ -167,7 +207,8 @@ fun ChatScreen(
                 title = chat?.title ?: "Чат",
                 tokens = tokens,
                 tokenLimit = tokenLimit,
-                onBack = onBack,
+                onOpenChatList = onOpenChatList,
+                onOpenSettings = onOpenSettings,
                 onOpenInfo = { onOpenInfo(chatId) },
                 onOpenTerminal = onOpenTerminal,
                 vm = vm

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.adesk.app.core.design.component.Monogram
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.util.formatTokens
 import com.adesk.app.feature.chatinfo.ChatInfoUiState
@@ -44,19 +45,12 @@ internal fun ChatHeroCard(ui: ChatInfoUiState, onEditName: (String) -> Unit, onS
     ) {
         Column(Modifier.fillMaxWidth().padding(DesignTokens.spaceL)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = ui.nameDraft.trim().take(1).uppercase().ifBlank { "Ч" },
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Monogram(
+                    text = ui.nameDraft,
+                    size = 52.dp,
+                    fallback = "Ч",
+                    textStyle = MaterialTheme.typography.titleLarge
+                )
                 Spacer(Modifier.size(DesignTokens.spaceM))
                 Column(Modifier.weight(1f)) {
                     Text("Чат", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

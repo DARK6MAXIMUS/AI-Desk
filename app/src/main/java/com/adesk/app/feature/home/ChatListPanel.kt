@@ -1,6 +1,7 @@
 package com.adesk.app.feature.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,33 +37,31 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adesk.app.App
+import com.adesk.app.core.design.component.AppTopBar
+import com.adesk.app.core.design.component.EmptyState
+import com.adesk.app.core.design.component.HelpDialog
+import com.adesk.app.core.design.component.pressPhysics
+import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
+import com.adesk.app.core.design.component.screenContentPadding
+import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.feature.home.component.HomeChatCard
 import com.adesk.app.feature.home.component.HomeChatMenuDialog
 import com.adesk.app.feature.home.component.HomeCreateChatDialog
 import com.adesk.app.feature.home.component.HomeDeleteDialog
 import com.adesk.app.feature.home.component.HomeRenameDialog
 import com.adesk.app.feature.home.component.HomeSearchPanel
-import com.adesk.app.feature.home.component.HomeTopBar
-import com.adesk.app.core.design.component.EmptyState
-import com.adesk.app.core.design.component.FlushLayoutOnPopupDismiss
-import com.adesk.app.core.design.component.HelpDialog
-import com.adesk.app.core.design.component.pressPhysics
-import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
-import com.adesk.app.core.design.component.screenContentPadding
-import com.adesk.app.core.design.theme.DesignTokens
-import androidx.compose.foundation.interaction.MutableInteractionSource
 
+/**
+ * Левая панель рабочего пространства: список чатов, поиск и создание чата.
+ * Настройки и остальные разделы живут в правой панели, поэтому дублирующего меню здесь нет.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HomeScreen(
+fun ChatListPanel(
+    selectedChatId: Long?,
+    onOpenChat: (Long) -> Unit,
     onOpenProviders: () -> Unit,
-    onOpenPrompts: () -> Unit,
-    onOpenArchive: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onOpenThemes: () -> Unit,
-    onOpenUpdate: () -> Unit,
-    onOpenTerminal: () -> Unit,
-    onOpenChat: (Long) -> Unit
+    onOpenUpdate: () -> Unit
 ) {
     val app = LocalContext.current.applicationContext as App
     val vm: HomeViewModel = viewModel(factory = HomeViewModel.factory())
@@ -73,9 +72,7 @@ fun HomeScreen(
     val updateState by vm.updateState.collectAsStateWithLifecycle()
     val tokenLimit by vm.tokenLimit.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var menuExpanded by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
-    FlushLayoutOnPopupDismiss(menuExpanded)
 
     LaunchedEffect(ui.message) {
         ui.message?.let {
@@ -89,17 +86,9 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            HomeTopBar(
-                onOpenProviders = onOpenProviders,
-                onOpenPrompts = onOpenPrompts,
-                onOpenArchive = onOpenArchive,
-                onOpenThemes = onOpenThemes,
-                onOpenSettings = onOpenSettings,
-                onOpenUpdate = onOpenUpdate,
-                onOpenTerminal = onOpenTerminal,
-                onShowHelp = { showHelp = true },
-                menuExpanded = menuExpanded,
-                onMenuExpandedChange = { menuExpanded = it }
+            AppTopBar(
+                title = "AI Desk",
+                subtitle = HomeUiMapper.chatsSubtitle()
             )
         },
         floatingActionButton = {
@@ -118,12 +107,7 @@ fun HomeScreen(
             HomeSearchPanel(
                 query = query,
                 onQueryChange = vm::editQuery,
-                chatsCount = chats.size,
-                onOpenTerminal = onOpenTerminal,
-                onOpenProviders = onOpenProviders,
-                onOpenPrompts = onOpenPrompts,
-                onOpenArchive = onOpenArchive,
-                onOpenThemes = onOpenThemes
+                chatsCount = chats.size
             )
             updateState.available?.let { update ->
                 Card(
@@ -168,15 +152,23 @@ fun HomeScreen(
                 }
                 val emptySubtitle = when {
                     query.isNotBlank() -> "Попробуйте изменить запрос или проверьте раскладку клавиатуры."
-                    providers.isEmpty() -> "Нажмите «Меню» вверху, выберите «Сервисы ИИ» и добавьте подключение. Это займёт около минуты."
+                    providers.isEmpty() -> "Справа в настройках откройте «Сервисы ИИ» и добавьте подключение. Это займёт около минуты."
                     else -> "Нажмите «Новый чат», выберите сервис ИИ и модель — и напишите сообщение, как в мессенджере."
                 }
                 EmptyState(
                     icon = Icons.Outlined.Forum,
                     title = emptyTitle,
                     subtitle = emptySubtitle,
-                    actionLabel = if (query.isBlank()) "Как пользоваться" else null,
-                    onAction = if (query.isBlank()) ({ showHelp = true }) else null
+                    actionLabel = when {
+                        query.isNotBlank() -> null
+                        providers.isEmpty() -> "Открыть сервисы ИИ"
+                        else -> "Как пользоваться"
+                    },
+                    onAction = when {
+                        query.isNotBlank() -> null
+                        providers.isEmpty() -> onOpenProviders
+                        else -> ({ showHelp = true })
+                    }
                 )
             } else {
                 LazyColumn(
@@ -194,6 +186,7 @@ fun HomeScreen(
                             HomeChatCard(
                                 chat = chat,
                                 tokenLimit = tokenLimit,
+                                selected = chat.id == selectedChatId,
                                 onOpen = { onOpenChat(chat.id) },
                                 onMenu = { vm.openMenu(chat) }
                             )
@@ -214,7 +207,6 @@ fun HomeScreen(
             onDelete = { vm.askDelete(chat) }
         )
     }
-
     ui.renameTarget?.let {
         HomeRenameDialog(
             text = ui.renameText,
@@ -223,7 +215,6 @@ fun HomeScreen(
             onConfirm = vm::confirmRename
         )
     }
-
     ui.deleteTarget?.let { target ->
         HomeDeleteDialog(
             title = target.title,
@@ -231,7 +222,6 @@ fun HomeScreen(
             onConfirm = vm::confirmDelete
         )
     }
-
     ui.creation?.let { creation ->
         HomeCreateChatDialog(
             creation = creation,
@@ -244,7 +234,6 @@ fun HomeScreen(
             onCreate = { vm.create(onOpenChat) }
         )
     }
-
     if (showHelp) {
         HelpDialog(onDismiss = { showHelp = false })
     }

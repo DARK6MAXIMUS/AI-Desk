@@ -30,6 +30,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.adesk.app.core.design.component.AppTopBar
+import com.adesk.app.core.design.component.BackIconButton
 import com.adesk.app.core.design.component.EmptyState
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenContentPadding
@@ -54,13 +56,10 @@ fun ProvidersScreen(onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Сервисы ИИ") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
-                    }
-                },
+            AppTopBar(
+                title = "Сервисы ИИ",
+                subtitle = "Ключи хранятся только на этом устройстве",
+                navigationIcon = { BackIconButton(onBack) },
                 actions = {
                     IconButton(
                         onClick = vm::testAll,
@@ -68,11 +67,7 @@ fun ProvidersScreen(onBack: () -> Unit) {
                     ) {
                         Icon(Icons.Outlined.Refresh, contentDescription = "Проверить все сервисы")
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
+                }
             )
         },
         floatingActionButton = {

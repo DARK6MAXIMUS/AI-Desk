@@ -48,6 +48,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adesk.app.App
 import com.adesk.app.shared.domain.model.PromptEntity
+import com.adesk.app.core.design.component.AppTopBar
+import com.adesk.app.core.design.component.BackIconButton
 import com.adesk.app.core.design.component.EmptyState
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenContentPadding
@@ -71,17 +73,10 @@ fun PromptsScreen(onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Инструкции для ИИ") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
+            AppTopBar(
+                title = "Инструкции для ИИ",
+                subtitle = "Правила, которые ИИ получает перед ответом",
+                navigationIcon = { BackIconButton(onBack) }
             )
         },
         floatingActionButton = {

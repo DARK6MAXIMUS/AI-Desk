@@ -41,6 +41,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.adesk.app.core.design.component.AppTopBar
+import com.adesk.app.core.design.component.BackIconButton
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.feature.terminal.component.TerminalEntryCard
 import com.adesk.app.feature.terminal.component.TerminalInputBar
@@ -79,22 +81,15 @@ fun TerminalScreen(onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Терминал", style = MaterialTheme.typography.titleMedium) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
-                    }
-                },
+            AppTopBar(
+                title = "Терминал",
+                subtitle = "Права приложения, без root; журнал команд ИИ",
+                navigationIcon = { BackIconButton(onBack) },
                 actions = {
                     IconButton(onClick = vm::clear) {
                         Icon(Icons.Outlined.DeleteSweep, contentDescription = "Очистить журнал")
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
+                }
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },

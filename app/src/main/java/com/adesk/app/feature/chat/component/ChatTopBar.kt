@@ -1,55 +1,50 @@
 package com.adesk.app.feature.chat.component
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.adesk.app.core.design.component.AppTopBar
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.util.formatTokens
 import com.adesk.app.feature.chat.ChatUiState
 import com.adesk.app.feature.chat.ChatViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ChatTopBar(
     ui: ChatUiState,
     title: String,
     tokens: Long,
     tokenLimit: Long,
-    onBack: () -> Unit,
+    onOpenChatList: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenInfo: () -> Unit,
     onOpenTerminal: () -> Unit,
     vm: ChatViewModel
 ) {
-    val colors = TopAppBarDefaults.topAppBarColors(
-        containerColor = MaterialTheme.colorScheme.surface,
-        titleContentColor = MaterialTheme.colorScheme.onSurface
-    )
     if (ui.searchActive) {
-        TopAppBar(
-            title = {
+        AppTopBar(
+            title = "",
+            titleContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = ui.searchQuery,
@@ -76,46 +71,48 @@ internal fun ChatTopBar(
                 IconButton(onClick = vm::closeSearch) {
                     Icon(Icons.Outlined.Close, contentDescription = "Закрыть поиск")
                 }
-            },
-            colors = colors
+            }
         )
     } else {
-        TopAppBar(
-            title = {
-                Column {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        modifier = Modifier.clickable { onOpenInfo() }
-                    )
-                    Text(
-                        "Токенов: ${formatTokens(tokens)} из ${formatTokens(tokenLimit)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
+        AppTopBar(
+            title = title,
+            subtitle = "Токенов: ${formatTokens(tokens)} из ${formatTokens(tokenLimit)}",
+            onTitleClick = onOpenInfo,
             navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
+                IconButton(onClick = onOpenChatList) {
+                    Icon(Icons.Outlined.Forum, contentDescription = "Список чатов")
                 }
             },
             actions = {
-                IconButton(onClick = vm::openBackgroundMenu) {
-                    Icon(Icons.Outlined.Image, contentDescription = "Фон чата")
+                IconButton(onClick = onOpenSettings) {
+                    Icon(Icons.Outlined.Settings, contentDescription = "Настройки")
                 }
                 Box {
                     IconButton(onClick = vm::openTopMenu) {
                         Icon(Icons.Outlined.MoreVert, contentDescription = "Меню чата")
                     }
                     DropdownMenu(expanded = ui.showTopMenu, onDismissRequest = vm::closeTopMenu) {
-                        DropdownMenuItem(text = { Text("Найти в переписке") }, onClick = vm::openSearch)
+                        DropdownMenuItem(
+                            text = { Text("Найти в переписке") },
+                            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                            onClick = {
+                                vm.closeTopMenu()
+                                vm.openSearch()
+                            }
+                        )
                         DropdownMenuItem(
                             text = { Text("Информация о чате") },
                             onClick = {
                                 vm.closeTopMenu()
                                 onOpenInfo()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Фон чата") },
+                            leadingIcon = { Icon(Icons.Outlined.Image, contentDescription = null) },
+                            onClick = {
+                                vm.closeTopMenu()
+                                vm.openBackgroundMenu()
                             }
                         )
                         DropdownMenuItem(
@@ -128,8 +125,7 @@ internal fun ChatTopBar(
                         )
                     }
                 }
-            },
-            colors = colors
+            }
         )
     }
 }

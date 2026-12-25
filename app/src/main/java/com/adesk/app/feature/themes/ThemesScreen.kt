@@ -42,6 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adesk.app.App
 import com.adesk.app.core.datastore.AppTheme
+import com.adesk.app.core.design.component.AppTopBar
+import com.adesk.app.core.design.component.BackIconButton
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenContentPadding
 import com.adesk.app.core.design.theme.DesignTokens
@@ -60,16 +62,10 @@ fun ThemesScreen(onBack: () -> Unit) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text("Темы") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            AppTopBar(
+                title = "Темы",
+                subtitle = "Выбор применяется ко всему приложению сразу",
+                navigationIcon = { BackIconButton(onBack) }
             )
         }
     ) { padding ->

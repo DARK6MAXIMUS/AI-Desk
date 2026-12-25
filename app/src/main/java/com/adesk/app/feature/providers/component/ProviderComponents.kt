@@ -39,6 +39,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.adesk.app.core.design.component.Monogram
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.feature.providers.ProviderEditor
@@ -59,19 +60,7 @@ internal fun ProviderCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(DesignTokens.spaceL)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        provider.name.trim().take(1).uppercase().ifBlank { "И" },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Monogram(text = provider.name, fallback = "И")
                 Spacer(Modifier.width(DesignTokens.spaceM))
                 Column(Modifier.weight(1f)) {
                     Text(

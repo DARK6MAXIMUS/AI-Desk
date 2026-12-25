@@ -1,17 +1,14 @@
 package com.adesk.app.feature.home.component
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreVert
@@ -28,9 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.adesk.app.core.design.component.Monogram
 import com.adesk.app.core.design.component.pressPhysics
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.util.formatTokens
@@ -44,6 +41,7 @@ import java.util.Locale
 internal fun HomeChatCard(
     chat: ChatEntity,
     tokenLimit: Long,
+    selected: Boolean,
     onOpen: () -> Unit,
     onMenu: () -> Unit
 ) {
@@ -55,25 +53,17 @@ internal fun HomeChatCard(
         onClick = onOpen,
         interactionSource = cardInteraction,
         modifier = Modifier.pressPhysics(cardInteraction).testTag("chat_card"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
+            else MaterialTheme.colorScheme.surface
+        ),
+        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)) else null,
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(DesignTokens.radiusM)
     ) {
         Column(Modifier.fillMaxWidth().padding(DesignTokens.spaceL)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = chat.title.trim().take(1).uppercase().ifBlank { "Ч" },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Monogram(text = chat.title, fallback = "Ч")
                 Spacer(Modifier.width(DesignTokens.spaceM))
                 Column(Modifier.weight(1f)) {
                     Text(

@@ -27,15 +27,13 @@ import com.adesk.app.core.design.theme.AIDeskTheme
 import com.adesk.app.core.design.theme.LocalAppSettings
 import com.adesk.app.di.AppGraph
 import com.adesk.app.feature.archive.ArchiveScreen
-import com.adesk.app.feature.chat.ChatScreen
 import com.adesk.app.feature.chatinfo.ChatInfoScreen
-import com.adesk.app.feature.home.HomeScreen
 import com.adesk.app.feature.prompts.PromptsScreen
 import com.adesk.app.feature.providers.ProvidersScreen
-import com.adesk.app.feature.settings.SettingsScreen
 import com.adesk.app.feature.terminal.TerminalScreen
 import com.adesk.app.feature.themes.ThemesScreen
 import com.adesk.app.feature.update.UpdateScreen
+import com.adesk.app.feature.workspace.WorkspaceScreen
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -62,7 +60,7 @@ private fun NavHostContent() {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = HomeRoute,
+        startDestination = WorkspaceRoute(),
         enterTransition = {
             fadeIn(tween(200)) + slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { it / 10 }
         },
@@ -76,49 +74,36 @@ private fun NavHostContent() {
             fadeOut(tween(150)) + slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 12 }
         }
     ) {
-        composable<HomeRoute> {
-            HomeScreen(
+        composable<WorkspaceRoute> { entry ->
+            val route = entry.toRoute<WorkspaceRoute>()
+            WorkspaceScreen(
+                initialChatId = route.chatId.takeIf { it > 0L },
+                onOpenChatInfo = { id -> navController.navigate(ChatInfoRoute(id)) },
+                onOpenTerminal = { navController.navigate(TerminalRoute) },
                 onOpenProviders = { navController.navigate(ProvidersRoute) },
                 onOpenPrompts = { navController.navigate(PromptsRoute) },
                 onOpenArchive = { navController.navigate(ArchiveRoute) },
-                onOpenSettings = { navController.navigate(SettingsRoute) },
                 onOpenThemes = { navController.navigate(ThemesRoute) },
-                onOpenUpdate = { navController.navigate(UpdateRoute) },
-                onOpenTerminal = { navController.navigate(TerminalRoute) },
-                onOpenChat = { id -> navController.navigate(ChatRoute(id)) }
+                onOpenUpdate = { navController.navigate(UpdateRoute) }
             )
         }
         composable<ProvidersRoute> { ProvidersScreen(onBack = { navController.popBackStack() }) }
         composable<PromptsRoute> { PromptsScreen(onBack = { navController.popBackStack() }) }
         composable<ArchiveRoute> { ArchiveScreen(onBack = { navController.popBackStack() }) }
-        composable<SettingsRoute> {
-            SettingsScreen(
-                onBack = { navController.popBackStack() },
-                onOpenProviders = { navController.navigate(ProvidersRoute) },
-                onOpenPrompts = { navController.navigate(PromptsRoute) },
-                onOpenThemes = { navController.navigate(ThemesRoute) },
-                onOpenUpdate = { navController.navigate(UpdateRoute) },
-                onOpenTerminal = { navController.navigate(TerminalRoute) }
-            )
-        }
         composable<ThemesRoute> { ThemesScreen(onBack = { navController.popBackStack() }) }
         composable<UpdateRoute> { UpdateScreen(onBack = { navController.popBackStack() }) }
         composable<TerminalRoute> { TerminalScreen(onBack = { navController.popBackStack() }) }
-        composable<ChatRoute> { entry ->
-            val route = entry.toRoute<ChatRoute>()
-            ChatScreen(
-                chatId = route.chatId,
-                onBack = { navController.popBackStack() },
-                onOpenInfo = { id -> navController.navigate(ChatInfoRoute(id)) },
-                onOpenTerminal = { navController.navigate(TerminalRoute) }
-            )
-        }
         composable<ChatInfoRoute> { entry ->
             val route = entry.toRoute<ChatInfoRoute>()
             ChatInfoScreen(
                 chatId = route.chatId,
                 onBack = { navController.popBackStack() },
-                onOpenChat = { id -> navController.navigate(ChatRoute(id)) }
+                onOpenChat = { id ->
+                    navController.navigate(WorkspaceRoute(id)) {
+                        popUpTo<WorkspaceRoute> { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
             )
         }
     }

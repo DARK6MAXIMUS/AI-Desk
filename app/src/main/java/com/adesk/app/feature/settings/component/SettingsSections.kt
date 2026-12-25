@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.FileProvider
 import com.adesk.app.core.datastore.AppSettings
+import com.adesk.app.core.datastore.BubbleStyle
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.util.AppLogger
 import com.adesk.app.core.util.formatTokens
@@ -135,6 +136,59 @@ internal fun GenerationSection(
             supportingText = { Text("Измеряется в токенах. Оставьте 0, чтобы не ограничивать.") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+internal fun TextScaleSection(settings: AppSettings, onSetChatTextScale: (Float) -> Unit) {
+    SectionCard("Текст в чате", "Размер текста сообщений. Меняется сразу, без перезапуска.") {
+        ChoiceChips(
+            options = listOf(
+                "Мелкий" to 0.9f,
+                "Обычный" to 1f,
+                "Крупный" to 1.15f,
+                "Очень крупный" to 1.3f
+            ),
+            selected = settings.chatTextScale,
+            onSelect = onSetChatTextScale
+        )
+    }
+}
+
+@Composable
+internal fun BubbleSection(
+    settings: AppSettings,
+    onSetBubbleWidth: (Float) -> Unit,
+    onSetBubbleRadius: (Float) -> Unit,
+    onSetBubbleStyle: (BubbleStyle) -> Unit
+) {
+    SectionCard(
+        "Облачка сообщений",
+        "Настройки облачков применяются к вашим сообщениям. Ответы ИИ показываются без облачка, во всю ширину. Меняется сразу."
+    ) {
+        Text("Ширина", style = MaterialTheme.typography.labelLarge)
+        Spacer(Modifier.height(DesignTokens.spaceXs))
+        ChoiceChips(
+            options = listOf("Узкие" to 0.8f, "Обычные" to 0.9f, "Почти вся ширина" to 0.98f),
+            selected = settings.bubbleWidth,
+            onSelect = onSetBubbleWidth
+        )
+        Spacer(Modifier.height(DesignTokens.spaceS))
+        Text("Скругление", style = MaterialTheme.typography.labelLarge)
+        Spacer(Modifier.height(DesignTokens.spaceXs))
+        ChoiceChips(
+            options = listOf("Малые" to 8f, "Средние" to 16f, "Большие" to 24f),
+            selected = settings.bubbleRadiusDp,
+            onSelect = onSetBubbleRadius
+        )
+        Spacer(Modifier.height(DesignTokens.spaceS))
+        Text("Вид", style = MaterialTheme.typography.labelLarge)
+        Spacer(Modifier.height(DesignTokens.spaceXs))
+        ChoiceChips(
+            options = listOf("Заливка" to BubbleStyle.FILLED, "С обводкой" to BubbleStyle.OUTLINED),
+            selected = settings.bubbleStyle,
+            onSelect = onSetBubbleStyle
         )
     }
 }
