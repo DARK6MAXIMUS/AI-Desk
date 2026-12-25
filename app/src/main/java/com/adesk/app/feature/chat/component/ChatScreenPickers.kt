@@ -38,7 +38,16 @@ internal fun rememberChatPickers(
     return remember(pickBackground, pickDocument) {
         ChatPickers(
             pickBackground = { pickBackground.launch(arrayOf("image/*")) },
-            pickDocument = { pickDocument.launch(arrayOf("text/*")) }
+            pickDocument = {
+                pickDocument.launch(
+                    arrayOf(
+                        "text/*",
+                        "application/pdf",
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        "image/*"
+                    )
+                )
+            }
         )
     }
 }

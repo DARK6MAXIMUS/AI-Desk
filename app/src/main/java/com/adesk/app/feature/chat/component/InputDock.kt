@@ -112,7 +112,7 @@ fun InputDock(
                     ) {
                         Icon(
                             Icons.Outlined.AttachFile,
-                            contentDescription = "Прикрепить текстовый файл",
+                            contentDescription = "Прикрепить файл",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

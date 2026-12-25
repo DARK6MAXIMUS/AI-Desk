@@ -65,8 +65,14 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
     val msgs = messages ?: emptyList()
     val windowStart = (totalMessages - msgs.size).coerceAtLeast(0)
     val hasOlder = messages != null && msgs.size < totalMessages
-
-    val listState = remember(ui.initialScroll) { LazyListState(firstVisibleItemIndex = 0) }
+    val windowReady = !ui.isRestoring && messages != null &&
+        (totalMessages == 0 || (msgs.isNotEmpty() && ui.initialScroll >= windowStart))
+    val initialIndex = if (windowReady && msgs.isNotEmpty()) {
+        (ui.initialScroll - windowStart).coerceIn(0, msgs.size - 1)
+    } else {
+        0
+    }
+    val listState = remember(windowReady) { LazyListState(firstVisibleItemIndex = initialIndex) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     val systemClipboard = LocalClipboardManager.current
@@ -81,7 +87,7 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
 
     val tokens = chat?.tokensTotal ?: 0L
     val limitReached = tokens >= SendMessageUseCase.TOKEN_LIMIT
-    val restoring = ui.isRestoring || messages == null
+    val restoring = !windowReady
     val modelCaption = ChatUiMapper.modelCaption(ui.providerAvailable, chat?.model)
     val highlightQuery = if (ui.searchActive) ui.searchQuery else ""
     val currentMatchPosition = ui.searchMatches.getOrNull(ui.searchIndex)?.position
@@ -101,13 +107,13 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
         }
     }
 
-    LaunchedEffect(listState, windowStart) {
+    LaunchedEffect(listState, windowStart, windowReady) {
+        if (!windowReady) return@LaunchedEffect
         snapshotFlow { listState.firstVisibleItemIndex }
             .debounce(400.milliseconds)
             .collect { vm.saveScroll(windowStart + it) }
     }
 
-    val restored = remember { mutableStateOf(false) }
     var editingMessage by remember { mutableStateOf<MessageEntity?>(null) }
     var menuAnchor by remember { mutableStateOf(Offset.Zero) }
     FlushLayoutOnPopupDismiss(ui.showTopMenu)
@@ -115,25 +121,9 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
     FlushLayoutOnPopupDismiss(ui.showModelPicker)
     FlushLayoutOnPopupDismiss(ui.showBackgroundMenu)
 
-    LaunchedEffect(ui.isRestoring, messages, totalMessages, ui.initialScroll) {
-        if (restored.value || ui.isRestoring || messages == null) return@LaunchedEffect
-        if (totalMessages == 0) {
-            if (msgs.isEmpty()) restored.value = true
-            return@LaunchedEffect
-        }
-        if (msgs.isEmpty()) return@LaunchedEffect
-        val start = (totalMessages - msgs.size).coerceAtLeast(0)
-        val saved = ui.initialScroll
-        if (saved >= start) {
-            val target = (saved - start).coerceIn(0, msgs.size - 1)
-            listState.scrollToItem(target)
-            restored.value = true
-        }
-    }
-
     val prefetchOlder by rememberUpdatedState(hasOlder)
-    LaunchedEffect(listState, restored.value) {
-        if (!restored.value) return@LaunchedEffect
+    LaunchedEffect(listState, windowReady) {
+        if (!windowReady) return@LaunchedEffect
         snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
             .collect { index ->
@@ -143,8 +133,8 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
 
     var autoScrollInitialized by remember { mutableStateOf(false) }
     var lastAutoScrolledId by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(msgs.lastOrNull()?.id, restored.value) {
-        if (!restored.value) return@LaunchedEffect
+    LaunchedEffect(msgs.lastOrNull()?.id, windowReady) {
+        if (!windowReady) return@LaunchedEffect
         val last = msgs.lastOrNull()
         if (!autoScrollInitialized) {
             autoScrollInitialized = true

@@ -15,8 +15,8 @@ android {
         applicationId = "com.adesk.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 108
-        versionName = "0.1.8B"
+        versionCode = 109
+        versionName = "0.1.9B"
         val githubRepo = providers.gradleProperty("GITHUB_REPO").orElse("").get()
         val defaultGithubUrl = if (githubRepo.isNotBlank()) {
             "https://github.com/$githubRepo/releases/latest/download/update.json"
@@ -129,6 +129,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.sse)
     implementation(libs.coil.compose)
+    implementation(libs.pdfbox.android)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))

@@ -9,6 +9,11 @@ import com.adesk.app.shared.data.remote.StreamEvent
 import com.adesk.app.shared.data.remote.dto.ChatMessageDto
 import com.adesk.app.shared.data.remote.dto.toDomain
 import com.adesk.app.shared.domain.model.TokenUsage
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import com.adesk.app.shared.data.repository.ChatRepository
 import com.adesk.app.shared.data.repository.PromptRepository
 import com.adesk.app.shared.data.repository.ProviderRepository
@@ -48,6 +53,14 @@ class SendMessageUseCase(
             return Result.failure(IllegalStateException("Не выбрана модель ИИ"))
         }
         val settings = settingsRepo.settings.first()
+        val readyAttachments = chatRepo.attachmentsOnce(chatId)
+            .filter { it.status == "ready" || it.status == "sending" }
+        val imageAttachments = readyAttachments.filter { it.mime.startsWith("image/") && it.text.startsWith("data:image/") }
+        if (imageAttachments.isNotEmpty() && !supportsVision(chat.model)) {
+            return Result.failure(
+                IllegalStateException("Модель «${chat.model}» не поддерживает изображения. Выберите модель с поддержкой зрения или уберите изображение.")
+            )
+        }
 
         if (insertUserMessage) {
             chatRepo.addMessage(MessageEntity(chatId = chatId, role = "user", content = userText, status = "sent"))
@@ -56,9 +69,10 @@ class SendMessageUseCase(
         val assistantId = chatRepo.addMessage(assistant)
 
         val prompt = promptRepo.resolveForChat(chat.promptId)
-        val docContext = chatRepo.attachmentsOnce(chatId)
-            .filter { it.status == "ready" || it.status == "sending" }
-            .let { buildDocumentContext(it, DOC_CONTEXT_CHARS) }
+        val docContext = buildDocumentContext(
+            readyAttachments.filter { !it.mime.startsWith("image/") },
+            DOC_CONTEXT_CHARS
+        )
         val history = chatRepo.messagesOnce(chatId)
             .filter { it.status == "sent" && it.content.isNotBlank() }
             .takeLast(CONTEXT_MESSAGES)
@@ -68,6 +82,9 @@ class SendMessageUseCase(
                 add(ChatMessageDto(role = "system", content = "Документы пользователя (контекст для ответов):\n$docContext"))
             }
             history.forEach { add(ChatMessageDto(role = it.role, content = it.content)) }
+            if (imageAttachments.isNotEmpty()) {
+                add(ChatMessageDto(role = "user", content = buildVisionContent(imageAttachments)))
+            }
         }
 
         chatRepo.markAttachmentsSending(chatId)
@@ -191,11 +208,32 @@ class SendMessageUseCase(
             Triple(usage.promptTokens, usage.completionTokens, false)
         } else {
             Triple(
-                estimateTokens(messages.sumOf { it.content.length }),
+                estimateTokens(messages.sumOf { it.text.length }),
                 estimateTokens(answer.length),
                 true
             )
         }
+
+    private fun supportsVision(model: String): Boolean {
+        val m = model.lowercase()
+        return listOf(
+            "vision", "gpt-4o", "gpt-4.1", "claude", "gemini", "omni",
+            "llava", "pixtral", "qwen-vl", "qwen2-vl", "internvl", "glm-4v"
+        ).any { m.contains(it) }
+    }
+
+    private fun buildVisionContent(images: List<AttachmentEntity>) = buildJsonArray {
+        addJsonObject {
+            put("type", "text")
+            put("text", "Пользователь прикрепил изображения. Рассмотри их и ответь на сообщение.")
+        }
+        images.forEach { image ->
+            addJsonObject {
+                put("type", "image_url")
+                putJsonObject("image_url") { put("url", image.text) }
+            }
+        }
+    }
 
     private fun estimateTokens(chars: Int): Int = max(1, (chars / 2.5).roundToInt())
 

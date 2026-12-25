@@ -2,7 +2,7 @@
 
 Android-приложение для чатов с OpenAI-совместимыми API. Kotlin, Jetpack Compose, Room, OkHttp, WorkManager.
 
-Текущая версия: **0.1.8B** (versionCode 108).
+Текущая версия: **0.1.9B** (versionCode 109).
 
 ## Сборка и проверки
 

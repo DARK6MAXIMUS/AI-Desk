@@ -4,7 +4,7 @@ import com.adesk.app.shared.domain.model.ChatCompletion
 import com.adesk.app.shared.domain.model.ChatMessage
 import com.adesk.app.shared.domain.model.TokenUsage
 
-fun ChatMessageDto.toDomain(): ChatMessage = ChatMessage(role = role, content = content)
+fun ChatMessageDto.toDomain(): ChatMessage = ChatMessage(role = role, content = text)
 
 fun ChatMessage.toDto(): ChatMessageDto = ChatMessageDto(role = role, content = content)
 
@@ -16,6 +16,6 @@ fun UsageDto.toDomain(): TokenUsage = TokenUsage(
 
 fun ChatResponseDto.toDomain(): ChatCompletion = ChatCompletion(
     model = model,
-    content = choices.firstOrNull()?.message?.content.orEmpty(),
+    content = choices.firstOrNull()?.message?.text.orEmpty(),
     usage = usage?.toDomain()
 )

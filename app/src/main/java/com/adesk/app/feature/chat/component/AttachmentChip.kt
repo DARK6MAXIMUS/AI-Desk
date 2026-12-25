@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,9 +65,15 @@ fun AttachmentChip(
                     modifier = Modifier.size(DesignTokens.iconSizeM)
                 )
                 else -> Icon(
-                    if (attachment.name.endsWith(".md", true) || attachment.name.endsWith(".markdown", true))
-                        Icons.AutoMirrored.Outlined.Article else Icons.Outlined.Description,
-                    contentDescription = "Текстовый файл",
+                    when {
+                        attachment.name.endsWith(".md", true) || attachment.name.endsWith(".markdown", true) ->
+                            Icons.AutoMirrored.Outlined.Article
+                        attachment.name.endsWith(".png", true) || attachment.name.endsWith(".jpg", true) ||
+                            attachment.name.endsWith(".jpeg", true) || attachment.name.endsWith(".webp", true) ->
+                            Icons.Outlined.Image
+                        else -> Icons.Outlined.Description
+                    },
+                    contentDescription = "Файл вложения",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(DesignTokens.iconSizeM)
                 )
@@ -84,7 +91,11 @@ fun AttachmentChip(
                     "reading" -> "Читаем файл…"
                     "sending" -> "Отправляем…"
                     "error" -> attachment.errorText ?: "Не удалось прочитать"
-                    else -> "≈${attachment.tokensEst} токенов, ${formatSize(attachment.sizeBytes)}"
+                    else -> if (attachment.tokensEst > 0) {
+                        "≈${attachment.tokensEst} токенов, ${formatSize(attachment.sizeBytes)}"
+                    } else {
+                        formatSize(attachment.sizeBytes)
+                    }
                 }
                 Text(
                     text = caption,
