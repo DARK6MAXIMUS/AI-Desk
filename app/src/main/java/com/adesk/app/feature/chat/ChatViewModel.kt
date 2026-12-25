@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adesk.app.core.design.component.MarkdownCache
+import com.adesk.app.core.util.AppLogger
 import com.adesk.app.core.util.DeviceProfile
 import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.shared.domain.model.ChatEntity
@@ -101,6 +102,7 @@ class ChatViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                AppLogger.error("Chat", "Не удалось загрузить чат", e)
                 _ui.update { it.copy(isRestoring = false, message = "Не удалось загрузить чат") }
             }
         }
@@ -171,7 +173,8 @@ class ChatViewModel(
         _ui.update { it.copy(isGenerating = true) }
         sendJob = viewModelScope.launch {
             try {
-                repo.sendMessage(chatId, text, insertUser).onFailure { e ->
+                repo.                sendMessage(chatId, text, insertUser).onFailure { e ->
+                    AppLogger.error("Chat", "Ошибка ответа ИИ", e)
                     _ui.update { it.copy(message = ChatUiMapper.sendErrorMessage(e)) }
                 }
             } finally {

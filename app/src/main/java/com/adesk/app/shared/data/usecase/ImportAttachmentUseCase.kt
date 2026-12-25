@@ -3,6 +3,7 @@ package com.adesk.app.shared.data.usecase
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.adesk.app.core.util.AppLogger
 import com.adesk.app.shared.domain.model.AttachmentEntity
 import com.adesk.app.shared.data.repository.ChatRepository
 import com.adesk.app.shared.domain.usecase.AttachmentPolicy
@@ -79,10 +80,12 @@ class ImportAttachmentUseCase(
             }
             Result.success(ImportedAttachment(entity, warning.trim().ifBlank { null }))
         } catch (t: TimeoutCancellationException) {
+            AppLogger.info("Attachment", "Таймаут чтения файла")
             fail(placeholderId, "Файл читается слишком долго. Попробуйте ещё раз.")
         } catch (c: CancellationException) {
             throw c
         } catch (t: Exception) {
+            AppLogger.error("Attachment", "Не удалось прочитать файл", t)
             fail(placeholderId, t.message ?: "Не удалось прочитать файл. Попробуйте ещё раз.")
         }
     }

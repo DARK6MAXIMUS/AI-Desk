@@ -22,7 +22,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Compile app, unit tests and benchmark modules
-        run: ./gradlew :app:compileDebugKotlin :app:compileDebugUnitTestKotlin :baselineprofile:compileDebugKotlin :macrobenchmark:compileBenchmarkKotlin
+        run: ./gradlew :app:compileDebugKotlin :app:compileDebugUnitTestKotlin :baselineprofile:compileBenchmarkReleaseKotlin :macrobenchmark:compileBenchmarkKotlin
 
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest
@@ -32,3 +32,16 @@ jobs:
 
       - name: Assemble debug APK
         run: ./gradlew :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.html

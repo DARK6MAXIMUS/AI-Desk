@@ -129,7 +129,6 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.sse)
     implementation(libs.coil.compose)
-    implementation(libs.commonmark)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))

@@ -3,6 +3,7 @@ package com.adesk.app.feature.chat
 import android.net.Uri
 import com.adesk.app.shared.domain.model.AttachmentEntity
 import com.adesk.app.shared.domain.model.AttachmentMeta
+import com.adesk.app.core.util.AppLogger
 import com.adesk.app.feature.chat.domain.ChatRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -60,6 +61,7 @@ internal class ChatAttachmentController(
                 }
             },
             onFailure = { error ->
+                AppLogger.error("Attachment", "Ошибка импорта вложения", error)
                 updateUi { it.copy(message = error.message ?: "Не удалось прочитать файл. Попробуйте ещё раз.") }
             }
         )
