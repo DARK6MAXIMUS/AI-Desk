@@ -59,7 +59,7 @@ for ($i = 0; $i -lt 20 -and -not $runId; $i++) {
     $raw = & $gh run list --repo $repo --workflow "Release APK" --limit 10 --json databaseId,headBranch 2>$null
     if ($raw) {
         $runs = $raw | ConvertFrom-Json
-        $run = $runs | Where-Object { $_.headBranch -eq $tag } | Select-Object -First 1
+        $run = $runs | Where-Object { $_.headBranch -eq $tag } | Sort-Object databaseId -Descending | Select-Object -First 1
         if ($run) { $runId = $run.databaseId }
     }
     if (-not $runId) { Start-Sleep -Seconds 3 }
