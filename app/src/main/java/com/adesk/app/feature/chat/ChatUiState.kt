@@ -26,19 +26,3 @@ data class ChatUiState(
     val pendingCommands: List<String> = emptyList(),
     val pendingCommandsMessageId: Long? = null
 )
-
-sealed interface ChatEvent {
-    data class DraftChange(val value: String) : ChatEvent
-    data object Send : ChatEvent
-    data object Stop : ChatEvent
-    data object Regenerate : ChatEvent
-    data class AttachDocument(val uri: android.net.Uri) : ChatEvent
-    data class ApplyBackground(val uri: android.net.Uri, val width: Int, val height: Int) : ChatEvent
-    data object RemoveBackground : ChatEvent
-    data class SelectModel(val model: String) : ChatEvent
-    data object LoadOlder : ChatEvent
-    data object ClearMessage : ChatEvent
-    data class SelectAgentMode(val mode: com.adesk.app.core.datastore.AgentMode) : ChatEvent
-    data object ApproveCommands : ChatEvent
-    data object DenyCommands : ChatEvent
-}

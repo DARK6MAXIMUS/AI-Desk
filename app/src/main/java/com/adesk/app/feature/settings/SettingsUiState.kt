@@ -9,8 +9,3 @@ data class SettingsUiState(
     val totalTokens: Long = 0,
     val message: String? = null
 )
-
-sealed interface SettingsEvent {
-    data object CleanupArchive : SettingsEvent
-    data object ClearMessage : SettingsEvent
-}

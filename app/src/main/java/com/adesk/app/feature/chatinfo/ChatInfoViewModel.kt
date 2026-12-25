@@ -29,13 +29,22 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
             val provider = c.providerId?.let { repo.provider(it) }
             val prompt = repo.promptForChat(c.promptId)
             val counts = repo.messageCounts(chatId)
+            val providerList = repo.providers()
+            val promptList = repo.prompts()
+            val models = provider?.let { repo.modelsOf(it) } ?: emptyList()
             _ui.update {
                 it.copy(
                     isLoading = false,
                     nameDraft = c.title,
+                    providerId = c.providerId,
                     providerName = provider?.name ?: "Сервис ИИ недоступен",
                     model = c.model,
-                    promptTitle = prompt?.title ?: "—",
+                    modelDraft = c.model,
+                    promptId = c.promptId,
+                    promptTitle = prompt?.title ?: "Активная по умолчанию",
+                    providers = providerList,
+                    prompts = promptList,
+                    models = models,
                     tokensTotal = c.tokensTotal,
                     tokenLimitOverride = c.tokenLimit,
                     tokenLimit = effectiveLimit(c.tokenLimit),
@@ -134,6 +143,74 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
                     limitDraft = "",
                     limitError = null,
                     message = "Лимит чата сброшен к общему"
+                )
+            }
+        }
+    }
+
+    fun openProviderPicker() = _ui.update { it.copy(showProviderPicker = true) }
+    fun closeProviderPicker() = _ui.update { it.copy(showProviderPicker = false) }
+
+    fun selectProvider(providerId: Long) {
+        val provider = _ui.value.providers.firstOrNull { it.id == providerId } ?: return
+        viewModelScope.launch {
+            val models = repo.modelsOf(provider)
+            val current = _ui.value
+            val model = if (current.model in models) current.model else models.firstOrNull().orEmpty()
+            repo.updateConfig(chatId, providerId, model, current.promptId)
+            _ui.update {
+                it.copy(
+                    showProviderPicker = false,
+                    providerId = providerId,
+                    providerName = provider.name,
+                    models = models,
+                    model = model,
+                    modelDraft = model,
+                    message = "Сервис ИИ: ${provider.name}"
+                )
+            }
+        }
+    }
+
+    fun openModelPicker() = _ui.update { it.copy(showModelPicker = true, modelDraft = it.model) }
+    fun closeModelPicker() = _ui.update { it.copy(showModelPicker = false) }
+    fun editModelDraft(v: String) = _ui.update { it.copy(modelDraft = v) }
+
+    fun selectModel(model: String) {
+        val trimmed = model.trim()
+        if (trimmed.isEmpty()) {
+            _ui.update { it.copy(message = "Укажите название модели") }
+            return
+        }
+        viewModelScope.launch {
+            val state = _ui.value
+            repo.updateConfig(chatId, state.providerId, trimmed, state.promptId)
+            _ui.update {
+                it.copy(
+                    showModelPicker = false,
+                    model = trimmed,
+                    modelDraft = trimmed,
+                    message = "Модель изменена: $trimmed"
+                )
+            }
+        }
+    }
+
+    fun openPromptPicker() = _ui.update { it.copy(showPromptPicker = true) }
+    fun closePromptPicker() = _ui.update { it.copy(showPromptPicker = false) }
+
+    fun selectPrompt(promptId: Long?) {
+        viewModelScope.launch {
+            val state = _ui.value
+            repo.updateConfig(chatId, state.providerId, state.model, promptId)
+            val title = promptId?.let { id -> state.prompts.firstOrNull { it.id == id }?.title }
+                ?: "Активная по умолчанию"
+            _ui.update {
+                it.copy(
+                    showPromptPicker = false,
+                    promptId = promptId,
+                    promptTitle = title,
+                    message = "Инструкция: $title"
                 )
             }
         }

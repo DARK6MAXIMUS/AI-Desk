@@ -1,7 +1,7 @@
 ﻿{
-    "versionName":  "0.6.0B",
-    "versionCode":  116,
+    "versionName":  "0.6.2B",
+    "versionCode":  118,
     "apkUrl":  "http://127.0.0.1:8080/aidesk.apk",
-    "releaseNotes":  "Сканер сети netscan, SSH-клиент (JSch), фильтр заметок, размер шрифта терминала, общий мост команд терминала.",
+    "releaseNotes":  "Смена сервиса/модели/инструкции в чате, свайпы и drag-and-drop, поиск и сброс настроек, планшетная раскладка, AMOLED, SplashScreen, SHA-256 и подпись OTA.",
     "publishedAt":  "2026-12-25"
 }

@@ -7,7 +7,8 @@ data class UpdateInfo(
     val versionCode: Int,
     val apkUrl: String,
     val releaseNotes: String,
-    val publishedAt: String
+    val publishedAt: String,
+    val sha256: String = ""
 )
 
 data class UpdateState(

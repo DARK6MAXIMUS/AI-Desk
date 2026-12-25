@@ -29,5 +29,6 @@ class SettingsRepositoryImpl(
     override suspend fun setContextTokens(v: Int) = store.setContextTokens(v)
     override suspend fun setTerminalFontSize(v: Float) = store.setTerminalFontSize(v)
     override suspend fun setAgentMode(mode: AgentMode) = store.setAgentMode(mode)
+    override suspend fun resetSettings() = store.reset()
     override suspend fun cleanupArchive(): Int = chats.cleanupArchive()
 }

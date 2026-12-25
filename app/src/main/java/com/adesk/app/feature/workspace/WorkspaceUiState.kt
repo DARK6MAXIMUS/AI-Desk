@@ -14,7 +14,3 @@ data class WorkspaceUiState(
         const val PAGE_COUNT = 3
     }
 }
-
-sealed interface WorkspaceEvent {
-    data class SelectChat(val id: Long) : WorkspaceEvent
-}

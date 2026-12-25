@@ -134,6 +134,10 @@ class SettingsDataStore(private val context: Context) {
         context.dataStore.edit { it[Keys.AGENT_MODE] = mode.id }
     }
 
+    suspend fun reset() {
+        context.dataStore.edit { it.clear() }
+    }
+
     suspend fun wasUpdateChecked(): Boolean = context.dataStore.data.first()[Keys.UPDATE_CHECKED] ?: false
     suspend fun markUpdateChecked() {
         context.dataStore.edit { it[Keys.UPDATE_CHECKED] = true }

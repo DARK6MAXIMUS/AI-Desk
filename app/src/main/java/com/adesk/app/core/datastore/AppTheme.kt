@@ -40,6 +40,12 @@ enum class AppTheme(
         title = "Графит",
         description = "Нейтральная тёмно-серая тема без лишних оттенков"
     ),
+    AMOLED(
+        id = "amoled",
+        title = "AMOLED чёрная",
+        description = "Чистый чёрный фон для OLED-экранов",
+        premium = true
+    ),
     OCEAN(
         id = "ocean",
         title = "Тихий океан",

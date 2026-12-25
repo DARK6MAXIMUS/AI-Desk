@@ -13,12 +13,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +61,7 @@ fun SettingsPanel(
     var categoryId by rememberSaveable { mutableStateOf<String?>(null) }
     val category = SettingsCategory.fromId(categoryId)
     var showHelp by rememberSaveable { mutableStateOf(false) }
+    var showResetDialog by rememberSaveable { mutableStateOf(false) }
 
     val nav = SettingsNavigation(
         openChatList = onOpenChatList,
@@ -128,7 +132,8 @@ fun SettingsPanel(
                     totalTokens = ui.totalTokens,
                     vm = vm,
                     nav = nav,
-                    onShowHelp = { showHelp = true }
+                    onShowHelp = { showHelp = true },
+                    onRequestReset = { showResetDialog = true }
                 )
             }
         }
@@ -136,5 +141,28 @@ fun SettingsPanel(
 
     if (showHelp) {
         HelpDialog(onDismiss = { showHelp = false })
+    }
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            title = { Text("Сбросить настройки?") },
+            text = {
+                Text(
+                    "Тема, лимиты, режим ИИ, размер шрифта терминала и остальные параметры вернутся к значениям по умолчанию. " +
+                        "Чаты, сервисы ИИ, ключи и расширения останутся на месте."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetDialog = false
+                        vm.resetSettings()
+                    }
+                ) { Text("Сбросить", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) { Text("Отмена") }
+            }
+        )
     }
 }

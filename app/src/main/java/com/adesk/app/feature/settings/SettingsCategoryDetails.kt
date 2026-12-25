@@ -43,7 +43,8 @@ internal fun SettingsCategoryDetails(
     totalTokens: Long,
     vm: SettingsViewModel,
     nav: SettingsNavigation,
-    onShowHelp: () -> Unit
+    onShowHelp: () -> Unit,
+    onRequestReset: () -> Unit
 ) {
     val context = LocalContext.current
     val horizontalPadding = screenHorizontalPadding()
@@ -58,7 +59,7 @@ internal fun SettingsCategoryDetails(
             SettingsCategory.AI -> aiItems(settings, totalTokens, vm, nav)
             SettingsCategory.TERMINAL -> terminalItems(settings, vm, nav)
             SettingsCategory.CHATS -> chatsItems(settings, vm, nav, context)
-            SettingsCategory.APP -> appItems(nav, onShowHelp, context)
+            SettingsCategory.APP -> appItems(nav, onShowHelp, onRequestReset, context)
         }
     }
 }
@@ -185,6 +186,7 @@ private fun LazyListScope.chatsItems(
 private fun LazyListScope.appItems(
     nav: SettingsNavigation,
     onShowHelp: () -> Unit,
+    onRequestReset: () -> Unit,
     context: Context
 ) {
     item(key = "update") {
@@ -201,6 +203,18 @@ private fun LazyListScope.appItems(
                 "Пошаговая памятка для новичка: чаты, вложения, инструкции, терминал, расширения, режимы ИИ, обновления."
             ) {
                 TextButton(onClick = onShowHelp) { Text("Открыть памятку") }
+            }
+        }
+    }
+    item(key = "reset") {
+        Box(Modifier.animateItem()) {
+            SectionCard(
+                "Сброс настроек",
+                "Вернуть тему, лимиты, режим ИИ, размер шрифта терминала и остальные параметры к значениям по умолчанию. Чаты, сервисы и ключи не удаляются."
+            ) {
+                TextButton(onClick = onRequestReset) {
+                    Text("Сбросить настройки", color = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }

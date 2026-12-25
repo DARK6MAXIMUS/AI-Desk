@@ -8,5 +8,6 @@ data class UpdateManifestDto(
     val versionCode: Int = 0,
     val apkUrl: String = "",
     val releaseNotes: String = "",
-    val publishedAt: String = ""
+    val publishedAt: String = "",
+    val sha256: String = ""
 )

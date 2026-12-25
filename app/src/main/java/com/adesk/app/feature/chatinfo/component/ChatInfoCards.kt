@@ -9,8 +9,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -152,16 +156,21 @@ internal fun TokenUsageCard(
 }
 
 @Composable
-internal fun ChatFactsCard(ui: ChatInfoUiState) {
+internal fun ChatFactsCard(
+    ui: ChatInfoUiState,
+    onPickProvider: () -> Unit,
+    onPickModel: () -> Unit,
+    onPickPrompt: () -> Unit
+) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(DesignTokens.radiusM)
     ) {
         Column(Modifier.fillMaxWidth().padding(DesignTokens.spaceL)) {
-            FactRow("Сервис ИИ", ui.providerName.ifBlank { "не выбран" })
-            FactRow("Модель ИИ", ui.model.ifBlank { "не выбрана" })
-            FactRow("Инструкция для ИИ", ui.promptTitle.ifBlank { "не выбрана" })
+            FactRow("Сервис ИИ", ui.providerName.ifBlank { "не выбран" }, onPickProvider)
+            FactRow("Модель ИИ", ui.model.ifBlank { "не выбрана" }, onPickModel)
+            FactRow("Инструкция для ИИ", ui.promptTitle.ifBlank { "не выбрана" }, onPickPrompt)
             FactRow("Ваших сообщений", ui.userCount.toString())
             FactRow("Ответов ИИ", ui.assistantCount.toString())
             FactRow("Заметка", if (ui.isNote) "да" else "нет")
@@ -174,7 +183,7 @@ internal fun ChatFactsCard(ui: ChatInfoUiState) {
 }
 
 @Composable
-private fun FactRow(label: String, value: String) {
+private fun FactRow(label: String, value: String, onEdit: (() -> Unit)? = null) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = DesignTokens.spaceXs),
         verticalAlignment = Alignment.CenterVertically
@@ -188,11 +197,21 @@ private fun FactRow(label: String, value: String) {
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = if (onEdit != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1.2f)
         )
+        if (onEdit != null) {
+            IconButton(onClick = onEdit, modifier = Modifier.size(DesignTokens.iconSizeM)) {
+                Icon(
+                    Icons.Outlined.Edit,
+                    contentDescription = "Изменить: $label",
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
     }
 }
 

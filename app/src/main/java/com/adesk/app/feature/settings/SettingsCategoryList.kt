@@ -23,11 +23,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.adesk.app.core.design.component.AppSearchField
 import com.adesk.app.core.design.component.pressPhysics
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenContentPadding
@@ -35,14 +40,38 @@ import com.adesk.app.core.design.theme.DesignTokens
 
 @Composable
 internal fun SettingsCategoryList(onSelect: (SettingsCategory) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val normalized = query.trim().lowercase()
+    val categories = SettingsCategory.values().filter { category ->
+        normalized.isBlank() || category.title.lowercase().contains(normalized) ||
+            category.subtitle.lowercase().contains(normalized) || category.keywords.contains(normalized)
+    }
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = screenContentPadding(),
         verticalArrangement = Arrangement.spacedBy(DesignTokens.spaceM),
         flingBehavior = rememberSmoothFlingBehavior()
     ) {
-        items(SettingsCategory.values().toList(), key = { it.id }, contentType = { "settings_category" }) { category ->
-            SettingsCategoryCard(category = category, onClick = { onSelect(category) }, modifier = Modifier.animateItem())
+        item(key = "search") {
+            AppSearchField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = "Поиск по настройкам",
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (categories.isEmpty()) {
+            item(key = "empty") {
+                Text(
+                    "Ничего не найдено. Попробуйте другое слово: тема, токены, терминал, ssh, архив.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            items(categories, key = { it.id }, contentType = { "settings_category" }) { category ->
+                SettingsCategoryCard(category = category, onClick = { onSelect(category) }, modifier = Modifier.animateItem())
+            }
         }
     }
 }

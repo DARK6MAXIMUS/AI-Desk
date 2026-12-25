@@ -81,6 +81,13 @@ class SettingsViewModel(private val repo: SettingsRepository) : ViewModel() {
         viewModelScope.launch { repo.setAgentMode(mode) }
     }
 
+    fun resetSettings() {
+        viewModelScope.launch {
+            repo.resetSettings()
+            _message.value = "Настройки сброшены к значениям по умолчанию"
+        }
+    }
+
     fun cleanupNow() {
         viewModelScope.launch {
             val n = repo.cleanupArchive()

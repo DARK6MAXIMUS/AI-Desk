@@ -21,7 +21,7 @@
             android:resizeableActivity="true"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode"
-            android:theme="@style/Theme.AIDesk">
+            android:theme="@style/Theme.AIDesk.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

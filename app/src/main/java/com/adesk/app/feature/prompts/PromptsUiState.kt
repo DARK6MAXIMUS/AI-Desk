@@ -17,19 +17,3 @@ data class PromptsUiState(
     val deleteTarget: PromptEntity? = null,
     val message: String? = null
 )
-
-sealed interface PromptsEvent {
-    data class OpenEditor(val id: Long?) : PromptsEvent
-    data class EditTitle(val value: String) : PromptsEvent
-    data class EditBody(val value: String) : PromptsEvent
-    data object CloseEditor : PromptsEvent
-    data object Save : PromptsEvent
-    data class SetActive(val id: Long) : PromptsEvent
-    data class Duplicate(val id: Long) : PromptsEvent
-    data class MoveUp(val id: Long) : PromptsEvent
-    data class MoveDown(val id: Long) : PromptsEvent
-    data class AskDelete(val prompt: PromptEntity) : PromptsEvent
-    data object CancelDelete : PromptsEvent
-    data object ConfirmDelete : PromptsEvent
-    data object ClearMessage : PromptsEvent
-}

@@ -99,6 +99,12 @@ class ChatRepository(
 
     suspend fun setNote(id: Long, isNote: Boolean) = chatDao.setNote(id, isNote)
 
+    suspend fun updateConfig(id: Long, providerId: Long?, model: String, promptId: Long?) {
+        chatDao.getById(id)?.let {
+            chatDao.update(it.copy(providerId = providerId, model = model, promptId = promptId))
+        }
+    }
+
     suspend fun delete(id: Long) {
         attachmentDao.cachedPathsByChat(id).forEach { deleteCached(it) }
         BackgroundStore.deleteAll(context, id)

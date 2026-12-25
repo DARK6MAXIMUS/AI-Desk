@@ -24,6 +24,11 @@ class ChatInfoRepositoryImpl(
     override suspend fun messageCounts(id: Long): Pair<Int, Int> = chats.messageCounts(id)
     override suspend fun provider(id: Long): ProviderEntity? = providers.getById(id)
     override suspend fun promptForChat(promptId: Long?): PromptEntity? = prompts.resolveForChat(promptId)
+    override suspend fun providers(): List<ProviderEntity> = providers.observeAll().first()
+    override suspend fun prompts(): List<PromptEntity> = prompts.observeAll().first()
+    override suspend fun modelsOf(provider: ProviderEntity): List<String> = providers.modelsOf(provider)
+    override suspend fun updateConfig(chatId: Long, providerId: Long?, model: String, promptId: Long?) =
+        chats.updateConfig(chatId, providerId, model, promptId)
     override suspend fun rename(id: Long, title: String) = chats.rename(id, title)
     override suspend fun duplicate(id: Long): Result<Long> = chats.duplicate(id)
     override suspend fun delete(id: Long) = chats.delete(id)

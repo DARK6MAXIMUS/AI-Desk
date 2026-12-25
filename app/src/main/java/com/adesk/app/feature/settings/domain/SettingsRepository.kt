@@ -23,5 +23,6 @@ interface SettingsRepository {
     suspend fun setContextTokens(v: Int)
     suspend fun setTerminalFontSize(v: Float)
     suspend fun setAgentMode(mode: AgentMode)
+    suspend fun resetSettings()
     suspend fun cleanupArchive(): Int
 }

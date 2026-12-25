@@ -27,9 +27,3 @@ data class TerminalUiState(
     val extensionsError: String? = null,
     val pkgResult: String? = null
 )
-
-sealed interface TerminalEvent {
-    data object ToggleJournal : TerminalEvent
-    data object ToggleExtensions : TerminalEvent
-    data object RestartSession : TerminalEvent
-}

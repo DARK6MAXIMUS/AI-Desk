@@ -32,6 +32,9 @@ import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.feature.chatinfo.component.ChatActionsCard
 import com.adesk.app.feature.chatinfo.component.ChatFactsCard
 import com.adesk.app.feature.chatinfo.component.ChatHeroCard
+import com.adesk.app.feature.chatinfo.component.ModelPickerDialog
+import com.adesk.app.feature.chatinfo.component.PromptPickerDialog
+import com.adesk.app.feature.chatinfo.component.ProviderPickerDialog
 import com.adesk.app.feature.chatinfo.component.TokenUsageCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,7 +94,12 @@ fun ChatInfoScreen(
                     onSaveLimit = vm::saveLimit,
                     onResetLimit = vm::resetLimit
                 )
-                ChatFactsCard(ui = ui)
+                ChatFactsCard(
+                    ui = ui,
+                    onPickProvider = vm::openProviderPicker,
+                    onPickModel = vm::openModelPicker,
+                    onPickPrompt = vm::openPromptPicker
+                )
                 ChatActionsCard(
                     isNote = ui.isNote,
                     onToggleNote = vm::toggleNote,
@@ -101,6 +109,33 @@ fun ChatInfoScreen(
                 )
             }
         }
+    }
+
+    if (ui.showProviderPicker) {
+        ProviderPickerDialog(
+            providers = ui.providers,
+            selectedId = ui.providerId,
+            onSelect = vm::selectProvider,
+            onDismiss = vm::closeProviderPicker
+        )
+    }
+    if (ui.showModelPicker) {
+        ModelPickerDialog(
+            models = ui.models,
+            selectedModel = ui.model,
+            draft = ui.modelDraft,
+            onDraftChange = vm::editModelDraft,
+            onSelect = vm::selectModel,
+            onDismiss = vm::closeModelPicker
+        )
+    }
+    if (ui.showPromptPicker) {
+        PromptPickerDialog(
+            prompts = ui.prompts,
+            selectedId = ui.promptId,
+            onSelect = vm::selectPrompt,
+            onDismiss = vm::closePromptPicker
+        )
     }
 
     if (ui.confirmDelete) {

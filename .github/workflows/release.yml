@@ -53,13 +53,15 @@ jobs:
           VERSION_CODE=$(grep -m1 'versionCode =' app/build.gradle.kts | sed -E 's/.*= *([0-9]+).*/\1/')
           mkdir -p release-assets
           cp app/build/outputs/apk/release/app-release.apk release-assets/aidesk.apk
+          SHA256=$(sha256sum release-assets/aidesk.apk | awk '{print $1}')
           cat > release-assets/update.json <<EOF
           {
             "versionName": "$VERSION_NAME",
             "versionCode": $VERSION_CODE,
             "apkUrl": "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/aidesk.apk",
             "releaseNotes": "AI Desk $VERSION_NAME",
-            "publishedAt": "$(date +%F)"
+            "publishedAt": "$(date +%F)",
+            "sha256": "$SHA256"
           }
           EOF
 

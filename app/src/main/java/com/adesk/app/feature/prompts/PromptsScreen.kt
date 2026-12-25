@@ -1,5 +1,6 @@
 package com.adesk.app.feature.prompts
 
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.DragHandle
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
@@ -37,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -194,6 +198,28 @@ private fun PromptCard(
                 horizontalArrangement = Arrangement.spacedBy(DesignTokens.spaceXs)
             ) {
                 Text(prompt.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Icon(
+                    Icons.Outlined.DragHandle,
+                    contentDescription = "Перетащить инструкцию",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(DesignTokens.iconSizeM)
+                        .pointerInput(prompt.id, canMoveUp, canMoveDown) {
+                            var accumulated = 0f
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                accumulated += dragAmount.y
+                                val threshold = 44.dp.toPx()
+                                if (accumulated > threshold && canMoveDown) {
+                                    onMoveDown()
+                                    accumulated = 0f
+                                } else if (accumulated < -threshold && canMoveUp) {
+                                    onMoveUp()
+                                    accumulated = 0f
+                                }
+                            }
+                        }
+                )
                 IconButton(onClick = onMoveUp, enabled = canMoveUp) {
                     Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = "Поднять выше")
                 }

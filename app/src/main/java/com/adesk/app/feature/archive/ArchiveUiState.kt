@@ -8,11 +8,3 @@ data class ArchiveUiState(
     val deleteTarget: ChatEntity? = null,
     val message: String? = null
 )
-
-sealed interface ArchiveEvent {
-    data class Restore(val id: Long) : ArchiveEvent
-    data class AskDelete(val chat: ChatEntity) : ArchiveEvent
-    data object CancelDelete : ArchiveEvent
-    data object ConfirmDelete : ArchiveEvent
-    data object ClearMessage : ArchiveEvent
-}

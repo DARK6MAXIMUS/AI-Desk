@@ -235,7 +235,7 @@ data class ThemeSwatch(
 fun isDarkTheme(theme: AppTheme, systemDark: Boolean): Boolean = when (theme) {
     AppTheme.SYSTEM -> systemDark
     AppTheme.LIGHT, AppTheme.WARM, AppTheme.IVORY, AppTheme.SAGE, AppTheme.PLATINUM -> false
-    AppTheme.DARK, AppTheme.MIDNIGHT, AppTheme.GRAPHITE, AppTheme.OCEAN, AppTheme.BORDEAUX -> true
+    AppTheme.DARK, AppTheme.MIDNIGHT, AppTheme.GRAPHITE, AppTheme.AMOLED, AppTheme.OCEAN, AppTheme.BORDEAUX -> true
 }
 
 private fun colorSchemeFor(theme: AppTheme, systemDark: Boolean): ColorScheme = when (theme) {
@@ -245,6 +245,7 @@ private fun colorSchemeFor(theme: AppTheme, systemDark: Boolean): ColorScheme = 
     AppTheme.WARM -> WarmColors
     AppTheme.MIDNIGHT -> MidnightColors
     AppTheme.GRAPHITE -> GraphiteColors
+    AppTheme.AMOLED -> AmoledColors
     AppTheme.OCEAN -> OceanColors
     AppTheme.IVORY -> IvoryColors
     AppTheme.BORDEAUX -> BordeauxColors
@@ -259,6 +260,7 @@ fun themeSwatch(theme: AppTheme, systemDark: Boolean): ThemeSwatch = when (theme
     AppTheme.WARM -> ThemeSwatch(WarmBackground, WarmSurface, WarmPrimary)
     AppTheme.MIDNIGHT -> ThemeSwatch(MidnightBackground, MidnightSurface, MidnightPrimary)
     AppTheme.GRAPHITE -> ThemeSwatch(GraphiteBackground, GraphiteSurface, GraphitePrimary)
+    AppTheme.AMOLED -> ThemeSwatch(AmoledBackground, AmoledSurface, AmoledPrimary)
     AppTheme.OCEAN -> ThemeSwatch(OceanBackground, OceanSurface, OceanPrimary)
     AppTheme.IVORY -> ThemeSwatch(IvoryBackground, IvorySurface, IvoryPrimary)
     AppTheme.BORDEAUX -> ThemeSwatch(BordeauxBackground, BordeauxSurface, BordeauxPrimary)

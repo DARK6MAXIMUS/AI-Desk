@@ -86,7 +86,8 @@ class UpdateRepository(
                     versionCode = manifest.versionCode,
                     apkUrl = manifest.apkUrl,
                     releaseNotes = manifest.releaseNotes,
-                    publishedAt = manifest.publishedAt
+                    publishedAt = manifest.publishedAt,
+                    sha256 = manifest.sha256.trim().lowercase()
                 )
             } else {
                 null
@@ -153,6 +154,16 @@ class UpdateRepository(
                     if (total > 0 && out.length() != total) throw IOException("Файл скачан не полностью")
                 }
             }
+            val actualSha = sha256Of(out)
+            if (info.sha256.isNotBlank()) {
+                if (!actualSha.equals(info.sha256, ignoreCase = true)) {
+                    out.delete()
+                    throw IOException("Контрольная сумма APK не совпадает с манифестом")
+                }
+            } else if (!BuildConfig.DEBUG) {
+                out.delete()
+                throw IOException("В манифесте обновления нет SHA-256")
+            }
             _state.update { it.copy(downloading = false, downloadedFile = out, downloadProgress = 1f) }
             AppLogger.info("OTA", "Обновление ${info.versionName} скачано")
         } catch (c: CancellationException) {
@@ -170,6 +181,11 @@ class UpdateRepository(
             ?: return Result.failure(IllegalStateException("Обновление ещё не скачано"))
         if (!file.exists()) {
             return Result.failure(IllegalStateException("Файл обновления не найден. Скачайте его заново."))
+        }
+        if (!verifyApkSignature(file)) {
+            return Result.failure(
+                IllegalStateException("Подпись APK не совпадает с установленным приложением. Установка отменена.")
+            )
         }
         if (!context.packageManager.canRequestPackageInstalls()) {
             return try {
@@ -193,6 +209,55 @@ class UpdateRepository(
         } catch (t: Exception) {
             Result.failure(IllegalStateException("Не удалось запустить установку обновления."))
         }
+    }
+
+    private fun sha256Of(file: File): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun verifyApkSignature(file: File): Boolean = runCatching {
+        val pm = context.packageManager
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            val flags = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+            val archive = pm.getPackageArchiveInfo(file.absolutePath, flags) ?: return false
+            if (archive.packageName != context.packageName) return false
+            val installed = pm.getPackageInfo(context.packageName, flags)
+            val archiveDigests = signingDigests(archive.signingInfo)
+            val installedDigests = signingDigests(installed.signingInfo)
+            archiveDigests.isNotEmpty() && archiveDigests.all { it in installedDigests }
+        } else {
+            val flags = android.content.pm.PackageManager.GET_SIGNATURES
+            val archive = pm.getPackageArchiveInfo(file.absolutePath, flags) ?: return false
+            if (archive.packageName != context.packageName) return false
+            val installed = pm.getPackageInfo(context.packageName, flags)
+            val archiveDigests = archive.signatures?.map { digestHex(it.toByteArray()) }?.toSet().orEmpty()
+            val installedDigests = installed.signatures?.map { digestHex(it.toByteArray()) }?.toSet().orEmpty()
+            archiveDigests.isNotEmpty() && archiveDigests.all { it in installedDigests }
+        }
+    }.getOrDefault(false)
+
+    @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.P)
+    private fun signingDigests(info: android.content.pm.SigningInfo?): Set<String> {
+        if (info == null) return emptySet()
+        val signers = info.apkContentsSigners?.toList()
+            ?: info.signingCertificateHistory?.toList()
+            ?: emptyList()
+        return signers.map { digestHex(it.toByteArray()) }.toSet()
+    }
+
+    private fun digestHex(bytes: ByteArray): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+        return digest.joinToString("") { "%02x".format(it) }
     }
 
     private fun isAllowedUrl(url: String): Boolean =

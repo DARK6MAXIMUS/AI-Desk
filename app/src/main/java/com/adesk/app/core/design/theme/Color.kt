@@ -57,6 +57,17 @@ val GraphiteTextSecondary = Color(0xFFB0B0B0)
 val GraphiteOutline = Color(0xFF3D3D3D)
 val GraphiteError = Color(0xFFF2B8B5)
 
+// AMOLED — чистый чёрный для OLED
+val AmoledBackground = Color(0xFF000000)
+val AmoledSurface = Color(0xFF0A0A0A)
+val AmoledSurfaceVariant = Color(0xFF161616)
+val AmoledPrimary = Color(0xFF9CC2F0)
+val AmoledOnPrimary = Color(0xFF06111F)
+val AmoledText = Color(0xFFEDEDED)
+val AmoledTextSecondary = Color(0xFFA8A8A8)
+val AmoledOutline = Color(0xFF2E2E2E)
+val AmoledError = Color(0xFFF2B8B5)
+
 // Тихий океан — премиальная тёмная сине-зелёная тема
 val OceanBackground = Color(0xFF0B1B22)
 val OceanSurface = Color(0xFF11262E)

@@ -1,9 +1,9 @@
 package com.adesk.app.feature.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,12 +44,12 @@ import com.adesk.app.core.design.component.pressPhysics
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenContentPadding
 import com.adesk.app.core.design.theme.DesignTokens
-import com.adesk.app.feature.home.component.HomeChatCard
 import com.adesk.app.feature.home.component.HomeChatMenuDialog
 import com.adesk.app.feature.home.component.HomeCreateChatDialog
 import com.adesk.app.feature.home.component.HomeDeleteDialog
 import com.adesk.app.feature.home.component.HomeRenameDialog
 import com.adesk.app.feature.home.component.HomeSearchPanel
+import com.adesk.app.feature.home.component.SwipeableChatCard
 
 /**
  * Левая панель рабочего пространства: список чатов, поиск и создание чата.
@@ -185,15 +185,16 @@ fun ChatListPanel(
                         } else {
                             Modifier.fillMaxWidth()
                         }
-                        Box(modifier = itemModifier) {
-                            HomeChatCard(
-                                chat = chat,
-                                tokenLimit = tokenLimit,
-                                selected = chat.id == selectedChatId,
-                                onOpen = { onOpenChat(chat.id) },
-                                onMenu = { vm.openMenu(chat) }
-                            )
-                        }
+                        SwipeableChatCard(
+                            chat = chat,
+                            tokenLimit = tokenLimit,
+                            selected = chat.id == selectedChatId,
+                            onOpen = { onOpenChat(chat.id) },
+                            onMenu = { vm.openMenu(chat) },
+                            onToggleNote = { vm.toggleNote(chat) },
+                            onArchive = { vm.archive(chat) },
+                            modifier = itemModifier
+                        )
                     }
                 }
             }
