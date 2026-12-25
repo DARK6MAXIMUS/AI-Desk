@@ -15,8 +15,8 @@ android {
         applicationId = "com.adesk.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 107
-        versionName = "0.1.7B"
+        versionCode = 108
+        versionName = "0.1.8B"
         val githubRepo = providers.gradleProperty("GITHUB_REPO").orElse("").get()
         val defaultGithubUrl = if (githubRepo.isNotBlank()) {
             "https://github.com/$githubRepo/releases/latest/download/update.json"
