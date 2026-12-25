@@ -1,21 +1,21 @@
 package com.adesk.app.shared.data.repository
 
 import android.content.Context
+import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.shared.data.local.AiDeskDatabase
+import com.adesk.app.shared.data.media.BackgroundStore
 import com.adesk.app.shared.domain.model.AttachmentEntity
 import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.shared.domain.model.CreateChatResult
 import com.adesk.app.shared.domain.model.MessageEntity
-import com.adesk.app.shared.data.media.BackgroundStore
-import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.shared.domain.usecase.StaleStateSource
-import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.io.File
 
 class ChatRepository(
     private val db: AiDeskDatabase,

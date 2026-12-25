@@ -59,7 +59,9 @@ internal fun AgentModeChip(
                         },
                         trailingIcon = if (mode == agentMode) {
                             { Icon(Icons.Outlined.Check, contentDescription = "Текущий режим") }
-                        } else null,
+                        } else {
+                            null
+                        },
                         onClick = { onSelect(mode) }
                     )
                 }

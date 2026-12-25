@@ -1,9 +1,7 @@
 package com.adesk.app.feature.providers.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -33,7 +30,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -86,9 +82,12 @@ internal fun ProviderCard(
             }
             Spacer(Modifier.height(DesignTokens.spaceM))
             Text(
-                text = if (provider.models.isEmpty()) "Модели ещё не загружены — нажмите «Проверить связь»."
-                else "Моделей: ${provider.models.size}. " + provider.models.take(3).joinToString(", ") +
-                        if (provider.models.size > 3) " и ещё ${provider.models.size - 3}" else "",
+                text = if (provider.models.isEmpty()) {
+                    "Модели ещё не загружены — нажмите «Проверить связь»."
+                } else {
+                    "Моделей: ${provider.models.size}. " + provider.models.take(3).joinToString(", ") +
+                        if (provider.models.size > 3) " и ещё ${provider.models.size - 3}" else ""
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -157,13 +156,19 @@ internal fun ProviderEditorDialog(
                     label = { Text(if (editor.id == null) "Ключ доступа (API-ключ)" else "Новый ключ доступа") },
                     supportingText = {
                         Text(
-                            if (editor.id == null) "Ключ хранится только на этом устройстве."
-                            else "Оставьте поле пустым, чтобы не менять сохранённый ключ."
+                            if (editor.id == null) {
+                                "Ключ хранится только на этом устройстве."
+                            } else {
+                                "Оставьте поле пустым, чтобы не менять сохранённый ключ."
+                            }
                         )
                     },
                     singleLine = true,
-                    visualTransformation = if (editor.keyVisible) VisualTransformation.None
-                    else PasswordVisualTransformation(),
+                    visualTransformation = if (editor.keyVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
                     trailingIcon = {
                         IconButton(onClick = onToggleKey) {
                             Icon(

@@ -33,17 +33,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.adesk.app.core.datastore.AgentMode
-import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.core.design.component.FlushLayoutOnPopupDismiss
 import com.adesk.app.core.design.component.pressPhysics
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.design.theme.LocalAppSettings
+import com.adesk.app.shared.domain.model.AttachmentMeta
 
 /**
  * Единый блок ввода: контейнер со скруглением, скрепка слева,
@@ -148,8 +148,11 @@ fun InputDock(
                             Box(Modifier.fillMaxWidth()) {
                                 if (draft.isEmpty()) {
                                     Text(
-                                        if (!inputEnabled) "Чат заполнен. Создайте новый чат."
-                                        else "Напишите сообщение…",
+                                        if (!inputEnabled) {
+                                            "Чат заполнен. Создайте новый чат."
+                                        } else {
+                                            "Напишите сообщение…"
+                                        },
                                         style = inputStyle,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -186,8 +189,11 @@ fun InputDock(
                             Icon(
                                 Icons.AutoMirrored.Outlined.Send,
                                 contentDescription = "Отправить сообщение",
-                                tint = if (sendEnabled) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                tint = if (sendEnabled) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                }
                             )
                         }
                     }
@@ -226,8 +232,11 @@ fun InputDock(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(DesignTokens.spaceS))
-                    val filtered = if (modelFilter.isBlank()) models
-                    else models.filter { it.contains(modelFilter, ignoreCase = true) }
+                    val filtered = if (modelFilter.isBlank()) {
+                        models
+                    } else {
+                        models.filter { it.contains(modelFilter, ignoreCase = true) }
+                    }
                     Text(
                         "Найдено моделей: ${filtered.size}" + if (filtered.size > 50) " (показаны первые 50)" else "",
                         style = MaterialTheme.typography.bodyMedium,
@@ -240,7 +249,9 @@ fun InputDock(
                                 onClick = { onModelSelect(m) },
                                 trailingIcon = if (m == currentModel) {
                                     { Icon(Icons.Outlined.Check, contentDescription = "Текущая модель") }
-                                } else null
+                                } else {
+                                    null
+                                }
                             )
                         }
                     }

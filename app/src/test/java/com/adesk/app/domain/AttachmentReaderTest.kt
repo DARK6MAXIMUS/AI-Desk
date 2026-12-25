@@ -6,7 +6,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AttachmentReaderTest {
-
     @Test
     fun readsShortUtf8TextAndCountsBytes() {
         val read = readAttachmentStream("привет".byteInputStream(), maxChars = 10, maxBytes = 100)

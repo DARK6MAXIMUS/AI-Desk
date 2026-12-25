@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.map
 data class AppSettings(
     val autoArchive: Boolean = true,
     val autoCleanup: Boolean = true,
-    val exportMetadata: Boolean = true,
     val temperature: Double = 0.3,
     val maxTokens: Int = 0,
     val streaming: Boolean = false,
@@ -44,7 +43,6 @@ class SettingsDataStore(private val context: Context) {
     private object Keys {
         val AUTO_ARCHIVE = booleanPreferencesKey("auto_archive")
         val AUTO_CLEANUP = booleanPreferencesKey("auto_cleanup")
-        val EXPORT_METADATA = booleanPreferencesKey("export_metadata")
         val TEMPERATURE = doublePreferencesKey("temperature")
         val MAX_TOKENS = intPreferencesKey("max_tokens")
         val STREAMING = booleanPreferencesKey("streaming")
@@ -63,7 +61,6 @@ class SettingsDataStore(private val context: Context) {
         AppSettings(
             autoArchive = p[Keys.AUTO_ARCHIVE] ?: true,
             autoCleanup = p[Keys.AUTO_CLEANUP] ?: true,
-            exportMetadata = p[Keys.EXPORT_METADATA] ?: true,
             temperature = p[Keys.TEMPERATURE] ?: 0.3,
             maxTokens = p[Keys.MAX_TOKENS] ?: 0,
             streaming = p[Keys.STREAMING] ?: false,
@@ -80,17 +77,36 @@ class SettingsDataStore(private val context: Context) {
         )
     }
 
-    suspend fun setAutoArchive(v: Boolean) { context.dataStore.edit { it[Keys.AUTO_ARCHIVE] = v } }
-    suspend fun setAutoCleanup(v: Boolean) { context.dataStore.edit { it[Keys.AUTO_CLEANUP] = v } }
-    suspend fun setExportMetadata(v: Boolean) { context.dataStore.edit { it[Keys.EXPORT_METADATA] = v } }
-    suspend fun setTemperature(v: Double) { context.dataStore.edit { it[Keys.TEMPERATURE] = v } }
-    suspend fun setMaxTokens(v: Int) { context.dataStore.edit { it[Keys.MAX_TOKENS] = v } }
-    suspend fun setStreaming(v: Boolean) { context.dataStore.edit { it[Keys.STREAMING] = v } }
-    suspend fun setTheme(theme: AppTheme) { context.dataStore.edit { it[Keys.THEME] = theme.id } }
-    suspend fun setChatTextScale(v: Float) { context.dataStore.edit { it[Keys.CHAT_TEXT_SCALE] = v } }
-    suspend fun setBubbleWidth(v: Float) { context.dataStore.edit { it[Keys.BUBBLE_WIDTH] = v } }
-    suspend fun setBubbleRadiusDp(v: Float) { context.dataStore.edit { it[Keys.BUBBLE_RADIUS] = v } }
-    suspend fun setBubbleStyle(v: BubbleStyle) { context.dataStore.edit { it[Keys.BUBBLE_STYLE] = v.id } }
+    suspend fun setAutoArchive(v: Boolean) {
+        context.dataStore.edit { it[Keys.AUTO_ARCHIVE] = v }
+    }
+    suspend fun setAutoCleanup(v: Boolean) {
+        context.dataStore.edit { it[Keys.AUTO_CLEANUP] = v }
+    }
+    suspend fun setTemperature(v: Double) {
+        context.dataStore.edit { it[Keys.TEMPERATURE] = v }
+    }
+    suspend fun setMaxTokens(v: Int) {
+        context.dataStore.edit { it[Keys.MAX_TOKENS] = v }
+    }
+    suspend fun setStreaming(v: Boolean) {
+        context.dataStore.edit { it[Keys.STREAMING] = v }
+    }
+    suspend fun setTheme(theme: AppTheme) {
+        context.dataStore.edit { it[Keys.THEME] = theme.id }
+    }
+    suspend fun setChatTextScale(v: Float) {
+        context.dataStore.edit { it[Keys.CHAT_TEXT_SCALE] = v }
+    }
+    suspend fun setBubbleWidth(v: Float) {
+        context.dataStore.edit { it[Keys.BUBBLE_WIDTH] = v }
+    }
+    suspend fun setBubbleRadiusDp(v: Float) {
+        context.dataStore.edit { it[Keys.BUBBLE_RADIUS] = v }
+    }
+    suspend fun setBubbleStyle(v: BubbleStyle) {
+        context.dataStore.edit { it[Keys.BUBBLE_STYLE] = v.id }
+    }
 
     suspend fun setChatTokenLimit(v: Int) {
         val safe = v.coerceIn(AppSettings.MIN_CHAT_TOKEN_LIMIT, AppSettings.MAX_CHAT_TOKEN_LIMIT)
@@ -102,8 +118,12 @@ class SettingsDataStore(private val context: Context) {
         context.dataStore.edit { it[Keys.CONTEXT_TOKENS] = safe }
     }
 
-    suspend fun setAgentMode(mode: AgentMode) { context.dataStore.edit { it[Keys.AGENT_MODE] = mode.id } }
+    suspend fun setAgentMode(mode: AgentMode) {
+        context.dataStore.edit { it[Keys.AGENT_MODE] = mode.id }
+    }
 
     suspend fun wasUpdateChecked(): Boolean = context.dataStore.data.first()[Keys.UPDATE_CHECKED] ?: false
-    suspend fun markUpdateChecked() { context.dataStore.edit { it[Keys.UPDATE_CHECKED] = true } }
+    suspend fun markUpdateChecked() {
+        context.dataStore.edit { it[Keys.UPDATE_CHECKED] = true }
+    }
 }

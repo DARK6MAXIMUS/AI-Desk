@@ -34,12 +34,18 @@ internal class ChatSearchController(
     }
 
     fun nextMatch() = updateUi { state ->
-        if (state.searchMatches.isEmpty()) state
-        else state.copy(searchIndex = (state.searchIndex + 1) % state.searchMatches.size)
+        if (state.searchMatches.isEmpty()) {
+            state
+        } else {
+            state.copy(searchIndex = (state.searchIndex + 1) % state.searchMatches.size)
+        }
     }
 
     fun prevMatch() = updateUi { state ->
-        if (state.searchMatches.isEmpty()) state
-        else state.copy(searchIndex = (state.searchIndex - 1 + state.searchMatches.size) % state.searchMatches.size)
+        if (state.searchMatches.isEmpty()) {
+            state
+        } else {
+            state.copy(searchIndex = (state.searchIndex - 1 + state.searchMatches.size) % state.searchMatches.size)
+        }
     }
 }

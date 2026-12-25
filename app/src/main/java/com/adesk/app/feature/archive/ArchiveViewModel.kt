@@ -1,16 +1,14 @@
 package com.adesk.app.feature.archive
 
-import androidx.compose.runtime.Immutable
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.di.AppGraph
 import com.adesk.app.feature.archive.data.ArchiveRepositoryImpl
 import com.adesk.app.feature.archive.domain.ArchiveRepository
+import com.adesk.app.shared.domain.model.ChatEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +21,6 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ArchiveViewModel(private val repo: ArchiveRepository) : ViewModel() {
-
     private val query = MutableStateFlow("")
     val searchQuery: StateFlow<String> = query
 
@@ -35,7 +32,9 @@ class ArchiveViewModel(private val repo: ArchiveRepository) : ViewModel() {
     private val _ui = MutableStateFlow(ArchiveUiState())
     val ui: StateFlow<ArchiveUiState> = _ui
 
-    fun editQuery(v: String) { query.value = v }
+    fun editQuery(v: String) {
+        query.value = v
+    }
 
     fun restore(id: Long) {
         viewModelScope.launch {

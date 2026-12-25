@@ -2,8 +2,8 @@ package com.adesk.app.feature.update.data
 
 import com.adesk.app.feature.update.domain.UpdateRepository
 import com.adesk.app.shared.data.update.UpdateState
-import com.adesk.app.shared.data.update.UpdateRepository as SharedUpdateRepository
 import kotlinx.coroutines.flow.StateFlow
+import com.adesk.app.shared.data.update.UpdateRepository as SharedUpdateRepository
 
 class UpdateRepositoryImpl(private val repo: SharedUpdateRepository) : UpdateRepository {
     override val state: StateFlow<UpdateState> = repo.state

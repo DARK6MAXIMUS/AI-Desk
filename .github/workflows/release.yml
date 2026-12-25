@@ -29,10 +29,10 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 --decode > release.keystore
           fi
 
-      - name: Run tests and lint
+      - name: Run tests, lint and static analysis
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest :app:lintDebug --console=plain
+          ./gradlew :app:testDebugUnitTest :app:lintDebug :app:ktlintCheck :app:detekt --console=plain
 
       - name: Build release APK
         env:

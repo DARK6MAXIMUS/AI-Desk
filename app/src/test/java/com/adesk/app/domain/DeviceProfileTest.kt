@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DeviceProfileTest {
-
     @Test
     fun lowEndDeviceDetectedByRam() {
         assertEquals(DeviceTier.LOW, DeviceProfile.tierFor(2048L, 256, 8, false))

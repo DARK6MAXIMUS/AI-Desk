@@ -8,7 +8,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MarkdownParserTest {
-
     @Test
     fun parsesHeadingAndParagraph() {
         val blocks = parseMarkdown("# Заголовок\n\nОбычный текст")

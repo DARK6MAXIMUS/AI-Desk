@@ -24,8 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.adesk.app.shared.domain.model.MessageEntity
 import com.adesk.app.core.design.theme.DesignTokens
+import com.adesk.app.shared.domain.model.MessageEntity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

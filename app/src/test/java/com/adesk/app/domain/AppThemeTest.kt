@@ -5,7 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AppThemeTest {
-
     @Test
     fun knownIdResolves() {
         assertEquals(AppTheme.WARM, AppTheme.fromId("warm"))

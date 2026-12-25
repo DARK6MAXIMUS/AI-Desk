@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class UpdateViewModel(private val repo: UpdateRepository) : ViewModel() {
-
     val ui: StateFlow<UpdateUiState> = repo.state
         .map { UpdateUiMapper.toUi(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, UpdateUiState())

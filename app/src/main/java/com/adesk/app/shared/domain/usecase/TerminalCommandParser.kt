@@ -46,11 +46,17 @@ object TerminalCommandParser {
                 append("]\n\n")
             }
         }.trimEnd()
-        return if (text.length <= maxTotalChars) text
-        else text.take(maxTotalChars) + "\n…[вывод обрезан: всего ${text.length} символов]"
+        return if (text.length <= maxTotalChars) {
+            text
+        } else {
+            text.take(maxTotalChars) + "\n…[вывод обрезан: всего ${text.length} символов]"
+        }
     }
 
     private fun capOutput(text: String, limit: Int): String =
-        if (text.length <= limit) text
-        else text.take(limit) + "\n…[обрезано ${text.length - limit} символов]\n"
+        if (text.length <= limit) {
+            text
+        } else {
+            text.take(limit) + "\n…[обрезано ${text.length - limit} символов]\n"
+        }
 }

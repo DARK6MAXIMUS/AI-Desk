@@ -32,10 +32,13 @@ class TerminalEngine(context: Context) {
 
     @Volatile
     private var process: Process? = null
+
     @Volatile
     private var writer: BufferedWriter? = null
+
     @Volatile
     private var queue: LinkedBlockingQueue<String?>? = null
+
     @Volatile
     private var stopped: Boolean = false
 
@@ -95,6 +98,7 @@ class TerminalEngine(context: Context) {
         env["PWD"] = dir.absolutePath
         env["TMPDIR"] = appContext.cacheDir.absolutePath
         env["TERM"] = "dumb"
+        env["ENV"] = File(workDir, "env.sh").absolutePath
         val started = pb.start()
         val lines = LinkedBlockingQueue<String?>()
         Thread({
@@ -134,6 +138,7 @@ class TerminalEngine(context: Context) {
             append("__ai_cmd=$(cat <<'").append(marker).append("_CMD'\n")
             append(command).append('\n')
             append(marker).append("_CMD\n)\n")
+            append("if [ -f \"\$HOME/env.sh\" ]; then . \"\$HOME/env.sh\" 2>/dev/null; fi\n")
             append("eval \"\$__ai_cmd\" 2>&1\n")
             append("__ai_ec=\$?\n")
             append("printf '\\n%s\\t%s\\t%s\\n' '").append(marker).append("' \"\$__ai_ec\" \"\$PWD\"\n")

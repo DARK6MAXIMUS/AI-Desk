@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ContextBudgetTest {
-
     private fun message(id: Long, role: String, content: String) = MessageEntity(
         id = id,
         chatId = 1,

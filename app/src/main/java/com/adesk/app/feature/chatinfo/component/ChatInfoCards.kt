@@ -1,8 +1,6 @@
 package com.adesk.app.feature.chatinfo.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -121,9 +118,13 @@ internal fun TokenUsageCard(
             )
             Spacer(Modifier.height(DesignTokens.spaceS))
             Text(
-                if (ratio >= 0.9f) "Чат почти заполнен. Поднимите лимит ниже или создайте новый чат."
-                else if (ui.tokenLimitOverride != null) "Действует свой лимит для этого чата."
-                else "Действует общий лимит из настроек.",
+                if (ratio >= 0.9f) {
+                    "Чат почти заполнен. Поднимите лимит ниже или создайте новый чат."
+                } else if (ui.tokenLimitOverride != null) {
+                    "Действует свой лимит для этого чата."
+                } else {
+                    "Действует общий лимит из настроек."
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

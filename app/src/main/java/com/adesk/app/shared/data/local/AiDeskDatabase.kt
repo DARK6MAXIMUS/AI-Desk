@@ -56,13 +56,13 @@ abstract class AiDeskDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `attachments` (" +
-                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                            "`chatId` INTEGER NOT NULL, " +
-                            "`name` TEXT NOT NULL, " +
-                            "`text` TEXT NOT NULL, " +
-                            "`tokensEst` INTEGER NOT NULL, " +
-                            "`createdAt` INTEGER NOT NULL, " +
-                            "FOREIGN KEY(`chatId`) REFERENCES `chats`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)"
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`chatId` INTEGER NOT NULL, " +
+                        "`name` TEXT NOT NULL, " +
+                        "`text` TEXT NOT NULL, " +
+                        "`tokensEst` INTEGER NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`chatId`) REFERENCES `chats`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)"
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_attachments_chatId` ON `attachments` (`chatId`)")
             }
@@ -124,16 +124,16 @@ abstract class AiDeskDatabase : RoomDatabase() {
                 db.execSQL("DROP TRIGGER IF EXISTS messages_fts_au")
                 db.execSQL(
                     "CREATE TRIGGER messages_fts_ai AFTER INSERT ON messages WHEN new.status = 'sent' BEGIN " +
-                            "INSERT INTO messages_fts(rowid, content) VALUES (new.id, new.content); END;"
+                        "INSERT INTO messages_fts(rowid, content) VALUES (new.id, new.content); END;"
                 )
                 db.execSQL(
                     "CREATE TRIGGER messages_fts_ad AFTER DELETE ON messages BEGIN " +
-                            "DELETE FROM messages_fts WHERE rowid = old.id; END;"
+                        "DELETE FROM messages_fts WHERE rowid = old.id; END;"
                 )
                 db.execSQL(
                     "CREATE TRIGGER messages_fts_au AFTER UPDATE OF content, status ON messages BEGIN " +
-                            "DELETE FROM messages_fts WHERE rowid = old.id; " +
-                            "INSERT INTO messages_fts(rowid, content) SELECT new.id, new.content WHERE new.status = 'sent'; END;"
+                        "DELETE FROM messages_fts WHERE rowid = old.id; " +
+                        "INSERT INTO messages_fts(rowid, content) SELECT new.id, new.content WHERE new.status = 'sent'; END;"
                 )
             }
         }

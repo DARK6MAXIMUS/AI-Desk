@@ -29,7 +29,10 @@ import java.util.concurrent.TimeUnit
  */
 class UpdateRepository(
     private val context: Context,
-    private val json: Json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val json: Json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
 ) {
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -84,7 +87,9 @@ class UpdateRepository(
                     releaseNotes = manifest.releaseNotes,
                     publishedAt = manifest.publishedAt
                 )
-            } else null
+            } else {
+                null
+            }
             _state.update {
                 it.copy(
                     checking = false,
@@ -197,8 +202,11 @@ class UpdateRepository(
         is SerializationException -> "Сервер обновлений вернул непонятный ответ."
         is IOException -> {
             val msg = t.message.orEmpty()
-            if (msg.startsWith("HTTP ")) "Сервер обновлений ответил ошибкой ($msg)."
-            else "Нет связи с сервером обновлений. Проверьте интернет и повторите."
+            if (msg.startsWith("HTTP ")) {
+                "Сервер обновлений ответил ошибкой ($msg)."
+            } else {
+                "Нет связи с сервером обновлений. Проверьте интернет и повторите."
+            }
         }
         else -> "Не удалось проверить обновления. Попробуйте ещё раз."
     }

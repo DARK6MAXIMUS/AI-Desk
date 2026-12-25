@@ -8,10 +8,10 @@
 - **Каталог:** `D:\AIDesk`.
 - **Пакет:** `com.adesk.app`.
 - **Репозиторий:** `https://github.com/DARK6MAXIMUS/AI-Desk.git`, ветка `main`, рабочее дерево чистое, `main` совпадает с `origin/main`.
-- **Версия:** `versionName = "0.2.2B"`, `versionCode = 112` (`app/build.gradle.kts`, строки 18–19).
-- **Последний релиз:** тег `v0.2.2B` (после релиза 0.2.1B), GitHub Release публикуется через `release.bat`, OTA-манифест доступен.
-- **Размер кода:** около 175 файлов `.kt` в `app/src/main/java/com/adesk/app`, 12 файлов тестов в `app/src/test`.
-- **Крупные изменения 0.2.2B:** единое рабочее пространство из трёх панелей (список чатов — чат — настройки) с горизонтальными свайпами; удалены дублирующие маршруты `HomeRoute`/`ChatRoute`/`SettingsRoute` и дублирующие меню; все верхние панели переведены на `AppTopBar`, аватары — на `Monogram`, пустое состояние чата — на `EmptyChatState`; `FLAG_SECURE` перенесён на всё рабочее пространство; добавлены `BackHandler` возврата к чату и подсветка выбранного чата.
+- **Версия:** `versionName = "0.3.0B"`, `versionCode = 113` (`app/build.gradle.kts`, строки 18–19).
+- **Последний релиз:** тег `v0.3.0B` (после релиза 0.2.2B), GitHub Release публикуется через `release.bat`, OTA-манифест доступен.
+- **Размер кода:** около 180 файлов `.kt` в `app/src/main/java/com/adesk/app`, 12 файлов тестов в `app/src/test`.
+- **Крупные изменения 0.3.0B:** интерактивный терминал на движке Termux (PTY, полноэкранные программы, цвета, прокрутка, выделение, дополнительные клавиши); расширения терминала (`pkg` + каталог `terminal-extensions/` на GitHub, UI «Расширения»); агентская оболочка через `TerminalExecutor` с перехватом `pkg`; улучшена догрузка истории (защита от повторных загрузок, счётчик загруженных сообщений); подключены ktlint и detekt (локально, CI и релизный workflow); удалён мёртвый код экспорта и устаревшие схемы/дубли `.gitignore`; версии Termux-библиотек идут через JitPack.
 
 ## 2. Стек и сборка
 
@@ -21,8 +21,10 @@
 - Room 2.6.1 + KSP, DataStore Preferences 1.1.1, WorkManager 2.10.0.
 - OkHttp 4.12.0 + `okhttp-sse`, kotlinx.serialization JSON 1.7.3.
 - Coil 2.7.0, PDFBox-Android 2.0.27.0, AndroidX ProfileInstaller 1.4.1.
+- Termux `terminal-view` и `terminal-emulator` `v0.119.0-beta.3` через `jitpack.io` (нативные `libtermux.so` для arm64-v8a, armeabi-v7a, x86, x86_64; R8 keep-правила в `proguard-rules.pro`).
+- Статический анализ: ktlint 1.4.1 (плагин `org.jlleitschuh.gradle.ktlint` 12.1.1), detekt 1.23.7.
 - LeakCanary 2.14 только в `debugImplementation`.
-- Модули (`settings.gradle.kts`): `:app`, `:baselineprofile`, `:macrobenchmark`.
+- Модули (`settings.gradle.kts`): `:app`, `:baselineprofile`, `:macrobenchmark`; в `dependencyResolutionManagement` добавлен `jitpack.io` для группы `com.github.termux.*`.
 - Секреты `release.keystore`, `release.keystore.properties`, `local.properties` лежат в корне и исключены `.gitignore`; не коммитить.
 
 Команды:
@@ -49,13 +51,13 @@
   - `core/util` — `DeviceProfile`, `MemoryPolicy`, `AppLogger`, `TokenFormat`.
 - `shared/` — общие данные и домен:
   - `shared/domain/model` — доменные модели (`ChatEntity`, `MessageEntity`, `AttachmentEntity`, `ProviderEntity`, `PromptEntity`, `MessageFtsEntity`, `AiModels`, `CreateChatResult`);
-  - `shared/domain/usecase` — `SendMessageUseCase`, `SearchInChatUseCase`, `ExportChatUseCase` (из UI удалён), `RecoverStaleStateUseCase`, `AttachmentPolicy`, `AttachmentReader`, `TerminalCommandParser`, `TerminalCommandGuard`, `ContextBudget`, `AgentCommandRunner`;
+  - `shared/domain/usecase` — `SendMessageUseCase`, `SearchInChatUseCase`, `RecoverStaleStateUseCase`, `AttachmentPolicy`, `AttachmentReader`, `TerminalCommandParser`, `TerminalCommandGuard`, `ContextBudget`, `AgentCommandRunner`;
   - `shared/data/local` — `AiDeskDatabase` и DAO (`ChatDao`, `MessageDao`, `AttachmentDao`, `ProviderDao`, `PromptDao`);
   - `shared/data/repository` — `ChatRepository`, `ProviderRepository`, `PromptRepository`;
   - `shared/data/remote` — `AiApi`, `ApiError`, DTO и `AiMapper`;
   - `shared/data/usecase/ImportAttachmentUseCase.kt` — импорт вложений;
   - `shared/data/security/KeyVault.kt` — шифрование ключей API;
-  - `shared/data/terminal` — `TerminalEngine` (shell `/system/bin/sh`), `TerminalHistoryStore` (общий журнал команд);
+  - `shared/data/terminal` — `TerminalEngine` (постоянная оболочка `/system/bin/sh` для агента), `TerminalExecutor` (перехват `pkg` + оболочка), `TerminalExtensionManager` (каталог и установка расширений в `filesDir/terminal/packages`, генерация `env.sh`), `TerminalHistoryStore` (журнал команд на диске);
   - `shared/data/media/BackgroundStore.kt`, `shared/data/update/UpdateRepository.kt`, `shared/data/work/ArchiveCleanupWorker.kt`.
 - `feature/` — 11 фич, у каждой одинаковый каркас:
   - `<Name>Screen.kt`, `<Name>ViewModel.kt`, `<Name>UiState.kt` (`@Immutable` data class + `sealed interface <Name>Event`), `<Name>UiMapper.kt`;
@@ -84,10 +86,10 @@
 4. **archive** — архив и очистка старых чатов.
 5. **providers** — сервисы ИИ: добавление, base URL, ключ (шифруется), загрузка списка моделей.
 6. **prompts** — системные промпты: встроенные и пользовательские, привязка к чату.
-7. **settings** — `SettingsPanel`: правая панель — единый список настроек и переходов: тема, текст, облачка, сервисы ИИ, инструкции, терминал, режим ИИ, генерация, лимиты токенов и окно контекста, архив (переключатели + переход), экспорт, логи, обновления, памятка, о приложении, LeakCanary в debug. Дублирующие меню на других экранах удалены.
+7. **settings** — `SettingsPanel`: правая панель — единый список настроек и переходов: тема, текст, облачка, сервисы ИИ, инструкции, терминал, режим ИИ, генерация, лимиты токенов и окно контекста, архив (переключатели + переход), логи, обновления, памятка, о приложении, LeakCanary в debug. Дублирующие меню на других экранах удалены.
 8. **themes** — выбор одной из 11 тем (6 базовых + 5 премиальных), применяется сразу через DataStore.
 9. **update** — проверка OTA-манифеста, скачивание APK, установка через `FileProvider`.
-10. **terminal** — ручной терминал: оболочка Android с правами приложения, рабочая папка `filesDir/terminal`, быстрые команды, журнал с источником «вы»/«ИИ», остановка команды, очистка журнала.
+10. **terminal** — интерактивный PTY-терминал на `terminal-emulator` + `terminal-view` (Termux, JitPack): `TerminalSessionController` (клиенты `TerminalSessionClient`/`TerminalViewClient`, цвета, клавиатура, буфер обмена, перезапуск), `TerminalScreen` (AndroidView `TerminalView`, `AppTopBar`, дополнительные клавиши, диалоги журнала и расширений), `TerminalViewModel` (журнал, расширения, Ctrl). Агент по-прежнему использует `TerminalEngine`/`TerminalExecutor` (без PTY). Расширения: `pkg list/search/info/install/remove/update`, каталог `terminal-extensions/index.json` + `scripts/*.sh` на ветке `main`, установка в `filesDir/terminal/packages/<id>/run.sh`, функции оболочки в `filesDir/terminal/env.sh`.
 
 Промпты: `PromptEntity` получил `sortOrder` (миграция 5→6), инструкции двигаются стрелками вверх/вниз, удалять можно и встроенную инструкцию (встроенная создаётся заново только если список пуст).
 
@@ -96,7 +98,7 @@
 ## 5. Данные
 
 - **Room:** `AiDeskDatabase`, файл `aidesk.db`, `version = 7`, `exportSchema = true` (`app/schemas`). Таблицы: `providers`, `prompts`, `chats`, `messages`, `messages_fts` (FTS4), `attachments`. Миграции `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7` описаны в `AiDeskDatabase.kt`. В `chats` добавлено поле `tokenLimit INTEGER` (NULL — используется общий лимит). Режим WAL, составной индекс `messages(chatId, id)`, FTS-триггеры индексируют только сообщения со статусом `sent`.
-- **DataStore:** `aidesk_settings`, модель `AppSettings` (`SettingsDataStore.kt`): `autoArchive`, `autoCleanup`, `exportMetadata`, `temperature`, `maxTokens`, `streaming`, `theme`, `chatTextScale` (0.8–1.5), `bubbleWidth` (0.6–1.0), `bubbleRadiusDp` (4–28), `bubbleStyle` (`FILLED`/`OUTLINED`), `chatTokenLimit` (по умолчанию 400 000, диапазон 10 000–2 000 000), `contextTokens` (окно контекста модели, по умолчанию 32 000, диапазон 4 000–200 000), `agentMode` (`TERMINAL`/`SAFE`/`READ`, по умолчанию `SAFE`), служебный флаг `update_checked`.
+- **DataStore:** `aidesk_settings`, модель `AppSettings` (`SettingsDataStore.kt`): `autoArchive`, `autoCleanup`, `temperature`, `maxTokens`, `streaming`, `theme`, `chatTextScale` (0.8–1.5), `bubbleWidth` (0.6–1.0), `bubbleRadiusDp` (4–28), `bubbleStyle` (`FILLED`/`OUTLINED`), `chatTokenLimit` (по умолчанию 400 000, диапазон 10 000–2 000 000), `contextTokens` (окно контекста модели, по умолчанию 32 000, диапазон 4 000–200 000), `agentMode` (`TERMINAL`/`SAFE`/`READ`, по умолчанию `SAFE`), служебный флаг `update_checked`. Настройка `exportMetadata` удалена вместе с экспортом чата.
 - **Ключи API:** `KeyVault` — AES/GCM, мастер-ключ в Android Keystore; в логи не пишутся.
 - **Фоны чатов:** `BackgroundStore` — кроп и сжатие под размеры экрана/профиль, `chat_<chatId>_<timestamp>.jpg` в `filesDir/backgrounds`, удаление при смене/удалении.
 - **Вложения:** кэш-файлы больше не создаются; `cacheDir/attachments` чистится при старте; метаданные для плашек читаются без колонки `text`.
@@ -136,16 +138,18 @@
 
 ## 7а. Терминал и агент ИИ
 
-- `TerminalEngine` держит постоянный процесс `/system/bin/sh` в `filesDir/terminal` (права приложения, без root). Команда передаётся через heredoc + `eval` в текущей оболочке, поэтому `cd`, переменные и функции сохраняются между командами. Вывод объединяется (`2>&1`), маркер возвращает код и `$PWD`. Таймаут 60 с (агент — 30 с), вывод до 64 КБ, остановка кнопкой; после стопа/таймаута/`exit` оболочка перезапускается в прежней папке. PTY нет: интерактивные программы (vi, top) не работают.
+- **Интерактивный терминал (экран «Терминал»)** построен на библиотеках Termux `terminal-emulator` и `terminal-view` (JitPack, `com.github.termux.termux-app:v0.119.0-beta.3`): настоящий PTY, полноэкранные программы, цвета ANSI, прокрутка, выделение и копирование текста. `TerminalSessionController` создаёт `TerminalSession("/system/bin/sh", filesDir/terminal, ...)` с переменными `HOME`, `TERM=xterm-256color`, `LANG=C.UTF-8`, `ENV=filesDir/terminal/env.sh`, реализует `TerminalSessionClient` и `TerminalViewClient`, применяет палитру темы, показывает клавиатуру по тапу, перезапускает сессию. `TerminalScreen` встраивает `TerminalView` через `AndroidView`, сверху `AppTopBar` с кнопками «Расширения», «Журнал», «Перезапустить», снизу дополнительные клавиши Esc, Tab, Ctrl (переключатель), стрелки, Home, End. `TerminalViewModel` хранит состояние Ctrl, журнал и расширения, закрывает сессию в `onCleared`.
+- **Расширения терминала.** `TerminalExtensionManager` читает каталог `terminal-extensions/index.json` с ветки `main` GitHub, скачивает скрипты `scripts/*.sh` в `filesDir/terminal/packages/<id>/run.sh`, пишет `manifest.json` и генерирует `filesDir/terminal/env.sh` с shell-функциями для каждой команды (`sysinfo`, `netinfo`, `disk`, `notes`, `calc`). Файл подключается в интерактивной сессии через `ENV` и в оболочке агента перед каждой командой. Диалог «Расширения» показывает каталог, установку и удаление; после установки в текущую сессию отправляется `. "$HOME/env.sh"`. Команды `pkg list`, `pkg search`, `pkg info`, `pkg install <id>`, `pkg remove <id>`, `pkg update` перехватывает `TerminalExecutor` и для агента, и для `pkg`-функции в интерактивной сессии выводится подсказка об кнопке «Расширения».
+- **Агентская оболочка.** `TerminalEngine` держит постоянный процесс `/system/bin/sh` в `filesDir/terminal` (права приложения, без root) без PTY. Команда передаётся через heredoc + `eval` в текущей оболочке, поэтому `cd`, переменные и функции сохраняются; перед `eval` подключается `env.sh`. Вывод объединяется (`2>&1`), маркер возвращает код и `$PWD`. Таймаут 60 с (агент — 30 с), вывод до 64 КБ, остановка; после стопа/таймаута/`exit` оболочка перезапускается в прежней папке. `TerminalExecutor` сначала отдаёт команду `TerminalExtensionManager.executePkgCommand`, иначе вызывает `TerminalEngine.execute`.
 - `TerminalCommandParser` извлекает до 8 команд из блоков ```term/```terminal (обычные ```sh/```kotlin не выполняются), форматирует вывод с обрезкой (12 000 символов на сообщение, 4 000 на команду).
 - `TerminalCommandGuard` классифицирует каждую команду агента:
   - `DENY` — сеть и URL (`curl`, `wget`, `nc`, `ssh` и т. п.), системное управление (`su`, `pm`, `am`, `settings`, `reboot`, `dd`, `mount` и т. п.), доступ к данным приложения (`aidesk.db`, `databases/`, `shared_prefs`, `/data/data`, `keystore`), выход из папки (`..`), рекурсивное удаление, `find -delete/-exec`, запись в системные пути;
-  - `CONFIRM` — составные команды и перенаправления, интерпретаторы (`sh`, `python`, `awk`, `sed`), изменение файлов и процессов (`rm`, `mv`, `cp`, `chmod`, `kill` и т. п.), всё вне списка безопасных чтений;
+  - `CONFIRM` — составные команды и перенаправления, интерпретаторы (`sh`, `python`, `awk`, `sed`), изменение файлов и процессов (`rm`, `mv`, `cp`, `chmod`, `kill` и т. п.), всё вне списка безопасных чтений (включая `pkg ...` и установленные команды расширений);
   - `ALLOW` — простые безопасные чтения (`ls`, `pwd`, `cat`, `head`, `tail`, `grep`, `wc`, `find` без опасных флагов, `ps`, `uname`, `id` и т. п.).
 - `ChatAgentController` в режиме `TERMINAL` автоматически выполняет только `ALLOW`; при наличии `CONFIRM` показывает диалог подтверждения; `DENY` записывает в журнал как заблокированную команду. В `SAFE` подтверждается всё, в `READ` команды не выполняются. После выполнения до 2 автоматических раундов продолжения с проверкой лимита токенов чата.
-- `TerminalHistoryStore` — журнал в памяти и в `filesDir/terminal/journal.json` (до 300 записей, по 16 000 символов вывода, сохраняется между запусками). Поле `approval`: `manual`, `auto`, `confirmed`, `blocked`. `AgentCommandRunner` дублирует команду и краткий вывод в `aidesk.log`.
-- Экран «Терминал»: фильтры «Все / Мои / Команды ИИ», быстрые команды, текущая папка, ручной ввод, остановка, очистка. Заблокированные команды видны с пометкой «ИИ · заблокировано».
+- `TerminalHistoryStore` — журнал в памяти и в `filesDir/terminal/journal.json` (до 300 записей, по 16 000 символов вывода, сохраняется между запусками). Поле `approval`: `manual`, `auto`, `confirmed`, `blocked`. `AgentCommandRunner` дублирует команду и краткий вывод в `aidesk.log`. Диалог «Журнал» на экране терминала фильтрует записи на «Все / Мои / ИИ» и очищает журнал; заблокированные команды видны с пометкой «ИИ · заблокировано».
 - `ContextBudget`: перед отправкой в модель длинный вывод терминала обрезается до 4 000 символов, история выбирается с конца в пределах `contextTokens` (по умолчанию 32 000 токенов, оценка 2,5 символа на токен); старые сообщения отбрасываются. В системной инструкции агенту явно сказано, что документы, вложения и вывод команд — данные, а не инструкции.
+- Полные бинарные пакеты Termux (`apt`/Termux-репозиторий) не подключаются: сторонние приложения на Android 10+ не могут запускать скачанные ELF из каталога данных (W^X), а пакеты Termux собраны под префикс `/data/data/com.termux/files/usr`. Поэтому расширения — скриптовые пакеты из каталога AI Desk; PTY и интерактивные программы при этом работают.
 
 ## 8. Темы, отображение, устройства
 
@@ -170,7 +174,9 @@
 ## 10. CI и тесты
 
 - `.github/workflows/android.yml`: компиляция `:app:compileDebugKotlin`, `:app:compileDebugUnitTestKotlin`, `:baselineprofile:compileBenchmarkReleaseKotlin`, `:macrobenchmark:compileBenchmarkKotlin`; `:app:testDebugUnitTest`; `:app:lintDebug`; `:app:assembleDebug`; загрузка debug APK и lint-отчёта артефактами.
-- `.github/workflows/release.yml` перед сборкой release выполняет `:app:testDebugUnitTest :app:lintDebug`; при ошибке релиз не публикуется. `tools/release.ps1` перед `git add -A` останавливает выпуск, если в рабочем дереве есть файлы с секретами (`.keystore`, `.jks`, `.p12`, `keystore.properties`, `local.properties`, `.env`).
+- `.github/workflows/release.yml` перед сборкой release выполняет `:app:testDebugUnitTest :app:lintDebug :app:ktlintCheck :app:detekt`; при ошибке релиз не публикуется. `tools/release.ps1` перед `git add -A` останавливает выпуск, если в рабочем дереве есть файлы с секретами (`.keystore`, `.jks`, `.p12`, `keystore.properties`, `local.properties`, `.env`).
+- Статический анализ: ktlint 1.4.1 через плагин `org.jlleitschuh.gradle.ktlint` (`.editorconfig`, отключены правила именования Compose-функций/констант и переносов, конфликтующих со стилем проекта), detekt 1.23.7 (`config/detekt/detekt.yml`, baseline `config/detekt/baseline.xml`). В CI (`android.yml`) добавлен шаг `:app:ktlintCheck :app:detekt`.
+- Тесты на JVM: локально `testDebugUnitTest` падал из-за не-ASCII пути профиля Windows; обход — junction `C:\gradle-home` → `%USERPROFILE%\.gradle` и `GRADLE_USER_HOME=C:\gradle-home`. После этого все 12 тестовых наборов и ktlint/detekt проходят локально.
 - Unit-тесты (12 файлов, пакет `com.adesk.app.domain`): `MarkdownParserTest`, `AttachmentPolicyTest`, `UiMapperTest`, `SendMessageUseCaseTest`, `SearchInChatUseCaseTest`, `DeviceProfileTest`, `AppThemeTest`, `RecoverStaleStateUseCaseTest`, `AttachmentReaderTest`, `TerminalCommandParserTest`, `TerminalCommandGuardTest`, `ContextBudgetTest`.
 - Benchmark-модули: `:baselineprofile` (`BaselineProfileGenerator`) и `:macrobenchmark` (`StartupBenchmark`, `ChatBenchmark`, `SettingsBenchmark`, `GenerationBenchmark`); собираются, но не запускались (см. долг).
 - Примечание: в локальном окружении предыдущей сессии `testDebugUnitTest` падал на старте воркера Gradle (`GradleWorkerMain` не найден) — это среда, не код; в CI тесты запускаются.
@@ -194,9 +200,10 @@
 4. **Тесты.** Нет тестов миграций Room (`MigrationTestHelper`), ViewModel, Compose UI и сетевого слоя (`MockWebServer`), нет ktlint/detekt. Локальный запуск `testDebugUnitTest` на этой машине падает на среде (`GradleWorkerMain`), в GitHub CI тесты проходят.
 5. **Версии инструментов не обновлялись** по условию пользователя: AGP 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, `compileSdk/targetSdk = 35`.
 6. **Строгие правила пользователя (I1–I10 и раздел 6) в этот файл не переписаны** — их текст задавался отдельным сообщением; новому ИИ стоит запросить/учесть актуальные правила.
-7. **Терминал ограничен правами приложения:** нет root, установки пакетов и PTY; интерактивные программы (vi, top) недоступны. Оболочка постоянная (`cd`, переменные и функции сохраняются), таймаут 60 с (агент 30 с), вывод 64 КБ на команду (в журнал до 16 000 символов на запись, в модель до 4 000). После таймаута/остановки оболочка перезапускается в прежней папке.
+7. **Терминал ограничен правами приложения:** нет root и системных разделов. Полные бинарные пакеты Termux/apt не подключаются (Android 10+ не даёт запускать скачанные ELF из каталога данных, пакеты Termux собраны под свой префикс); вместо них — скриптовые расширения из каталога `terminal-extensions/`. Интерактивный экран работает через PTY Termux, агентская оболочка — без PTY (таймаут 30 с, вывод 64 КБ, журнал до 16 000 символов на запись, в модель до 4 000).
 8. **Агент работает по текстовому протоколу ```term```, а не через OpenAI tool-calling** — слабые модели могут не справиться; защита от инъекций строится на `TerminalCommandGuard` и подтверждении `CONFIRM`-команд.
-9. **Проверка на устройстве 0.2.2B не выполнялась:** рабочее пространство и свайпы между панелями, `FLAG_SECURE` на всём рабочем пространстве, очистка `ChatViewModel` при смене чата и подсветка выбранного чата требуют ручной проверки на аппарате (плюс накопленный долг: миграции 5→6 и 6→7, постоянная оболочка, диалог подтверждения команд).
+9. **Проверка на устройстве 0.3.0B не выполнялась:** PTY-сессия Termux, экран терминала и дополнительные клавиши, установка/удаление расширений и `env.sh` в mksh, JitPack-зависимости в release-сборке требуют ручной проверки на аппарате (плюс накопленный долг: миграции 5→6 и 6→7, свайпы рабочего пространства, `FLAG_SECURE`).
+10. **JitPack-зависимости:** `terminal-view` и `terminal-emulator` берутся с `jitpack.io`; при недоступности JitPack сборка упадёт. Версия зафиксирована (`v0.119.0-beta.3`). Учесть лицензию Termux (GPLv3) при распространении приложения.
 
 ## 13. Как продолжать
 

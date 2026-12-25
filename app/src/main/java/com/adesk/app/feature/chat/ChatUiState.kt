@@ -1,7 +1,6 @@
 package com.adesk.app.feature.chat
 
 import androidx.compose.runtime.Immutable
-
 import com.adesk.app.shared.domain.usecase.SearchMatch
 
 @Immutable

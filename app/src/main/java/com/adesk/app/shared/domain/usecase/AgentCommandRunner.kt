@@ -1,7 +1,7 @@
 package com.adesk.app.shared.domain.usecase
 
 import com.adesk.app.core.util.AppLogger
-import com.adesk.app.shared.data.terminal.TerminalEngine
+import com.adesk.app.shared.data.terminal.TerminalExecutor
 import com.adesk.app.shared.data.terminal.TerminalHistoryStore
 import com.adesk.app.shared.domain.model.TerminalCommandResult
 
@@ -10,10 +10,10 @@ import com.adesk.app.shared.domain.model.TerminalCommandResult
  * терминала (с пометкой, как команда разрешена) и в aidesk.log.
  */
 class AgentCommandRunner(
-    private val engine: TerminalEngine,
+    private val executor: TerminalExecutor,
     private val history: TerminalHistoryStore
 ) {
-    fun cancel() = engine.cancel()
+    fun cancel() = executor.cancel()
 
     suspend fun run(
         commands: List<String>,
@@ -23,7 +23,7 @@ class AgentCommandRunner(
         val results = mutableListOf<TerminalCommandResult>()
         for (command in commands) {
             if (command.isBlank()) continue
-            val result = engine.execute(command, AGENT_TIMEOUT_MS)
+            val result = executor.execute(command, AGENT_TIMEOUT_MS)
             history.append(command, result, source, approval)
             AppLogger.info(
                 "Terminal",
@@ -43,7 +43,7 @@ class AgentCommandRunner(
             stderr = "Заблокировано политикой безопасности: $reason",
             exitCode = BLOCKED_EXIT,
             durationMs = 0,
-            workingDir = engine.currentDir
+            workingDir = executor.currentDir
         )
         history.append(command, result, "agent", "blocked")
         AppLogger.info("Terminal", "Команда заблокирована (agent): ${command.take(200)} | причина: $reason")

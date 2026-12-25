@@ -9,7 +9,6 @@ build/
 .externalNativeBuild
 .cxx
 local.properties
-/local.properties
 
 # OTA и подпись release
 /dist/

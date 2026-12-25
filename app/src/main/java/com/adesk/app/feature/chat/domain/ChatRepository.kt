@@ -2,13 +2,13 @@ package com.adesk.app.feature.chat.domain
 
 import android.net.Uri
 import com.adesk.app.core.datastore.AgentMode
+import com.adesk.app.shared.data.usecase.ImportedAttachment
 import com.adesk.app.shared.domain.model.AttachmentEntity
 import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.shared.domain.model.MessageEntity
 import com.adesk.app.shared.domain.model.ProviderEntity
 import com.adesk.app.shared.domain.model.TerminalCommandResult
-import com.adesk.app.shared.data.usecase.ImportedAttachment
 import com.adesk.app.shared.domain.usecase.SearchMatch
 import kotlinx.coroutines.flow.Flow
 

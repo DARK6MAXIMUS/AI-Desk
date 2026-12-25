@@ -1,19 +1,15 @@
 package com.adesk.app.feature.home
 
-import androidx.compose.runtime.Immutable
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.adesk.app.shared.domain.model.ChatEntity
-import com.adesk.app.shared.domain.model.ProviderEntity
 import com.adesk.app.di.AppGraph
-import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.feature.home.data.HomeRepositoryImpl
 import com.adesk.app.feature.home.domain.HomeRepository
-
+import com.adesk.app.shared.domain.model.ChatEntity
+import com.adesk.app.shared.domain.model.ProviderEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +24,6 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class HomeViewModel(private val repo: HomeRepository) : ViewModel() {
-
     val updateState = repo.updateState
 
     val tokenLimit: StateFlow<Long> = repo.observeTokenLimit()
@@ -51,7 +46,9 @@ class HomeViewModel(private val repo: HomeRepository) : ViewModel() {
     private val _ui = MutableStateFlow(HomeUiState())
     val ui: StateFlow<HomeUiState> = _ui
 
-    fun editQuery(v: String) { query.value = v }
+    fun editQuery(v: String) {
+        query.value = v
+    }
 
     fun openCreation() {
         _ui.update { it.copy(creation = ChatCreation("", providers.value.firstOrNull()?.id, "", null)) }

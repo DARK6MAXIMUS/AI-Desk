@@ -1,16 +1,14 @@
 package com.adesk.app.feature.prompts
 
-import androidx.compose.runtime.Immutable
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.adesk.app.di.AppGraph
-import com.adesk.app.shared.domain.model.PromptEntity
 import com.adesk.app.feature.prompts.data.PromptsRepositoryImpl
 import com.adesk.app.feature.prompts.domain.PromptsRepository
+import com.adesk.app.shared.domain.model.PromptEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +17,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PromptsViewModel(private val repo: PromptsRepository) : ViewModel() {
-
     val prompts: StateFlow<List<PromptEntity>> = repo.observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

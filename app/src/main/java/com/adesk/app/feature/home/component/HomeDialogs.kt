@@ -23,12 +23,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.adesk.app.shared.domain.model.ChatEntity
-import com.adesk.app.shared.domain.model.ProviderEntity
 import com.adesk.app.core.design.component.FlushLayoutOnPopupDismiss
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.feature.home.ChatCreation
+import com.adesk.app.shared.domain.model.ChatEntity
+import com.adesk.app.shared.domain.model.ProviderEntity
 
 @Composable
 internal fun HomeChatMenuDialog(
@@ -125,8 +125,11 @@ internal fun HomeCreateChatDialog(
     var providerExpanded by remember { mutableStateOf(false) }
     FlushLayoutOnPopupDismiss(providerExpanded)
     val selectedProvider = providers.find { it.id == creation.providerId }
-    val filtered = if (creation.modelQuery.isBlank()) models
-    else models.filter { it.contains(creation.modelQuery, ignoreCase = true) }
+    val filtered = if (creation.modelQuery.isBlank()) {
+        models
+    } else {
+        models.filter { it.contains(creation.modelQuery, ignoreCase = true) }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,

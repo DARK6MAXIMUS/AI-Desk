@@ -30,6 +30,9 @@ jobs:
       - name: Lint
         run: ./gradlew :app:lintDebug
 
+      - name: Static analysis (ktlint + detekt)
+        run: ./gradlew :app:ktlintCheck :app:detekt
+
       - name: Assemble debug APK
         run: ./gradlew :app:assembleDebug
 

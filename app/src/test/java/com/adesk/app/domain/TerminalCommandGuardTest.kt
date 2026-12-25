@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TerminalCommandGuardTest {
-
     @Test
     fun readOnlyCommandsAreAllowed() {
         val allowed = listOf(
@@ -38,7 +37,10 @@ class TerminalCommandGuardTest {
             "cp a.txt b.txt",
             "chmod +x run.sh",
             "mkdir newdir",
-            "echo hi; ls"
+            "echo hi; ls",
+            "pkg list",
+            "pkg install sysinfo",
+            "sysinfo"
         )
         confirm.forEach { command ->
             assertEquals("Ожидалось CONFIRM: $command", GuardVerdict.CONFIRM, TerminalCommandGuard.classify(command).verdict)

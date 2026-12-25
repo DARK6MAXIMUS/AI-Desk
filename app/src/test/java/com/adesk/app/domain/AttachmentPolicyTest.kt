@@ -1,13 +1,11 @@
 package com.adesk.app.shared.domain.usecase
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AttachmentPolicyTest {
-
     @Test
     fun txtAccepted() {
         assertNull(AttachmentPolicy.validate("notes.txt", "text/plain", 1024))

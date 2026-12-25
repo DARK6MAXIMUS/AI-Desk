@@ -54,8 +54,11 @@ internal fun HomeChatCard(
         interactionSource = cardInteraction,
         modifier = Modifier.pressPhysics(cardInteraction).testTag("chat_card"),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
-            else MaterialTheme.colorScheme.surface
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            } else {
+                MaterialTheme.colorScheme.surface
+            }
         ),
         border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)) else null,
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),

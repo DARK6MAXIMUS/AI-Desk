@@ -27,8 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.core.design.theme.DesignTokens
+import com.adesk.app.shared.domain.model.AttachmentMeta
 
 /**
  * Плашка вложения внутри InputDock: reading | ready | sending | error.
@@ -100,8 +100,11 @@ fun AttachmentChip(
                 Text(
                     text = caption,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (attachment.status == "error") MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (attachment.status == "error") {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -121,7 +124,7 @@ fun AttachmentChip(
                     onClick = onRemove,
                     modifier = Modifier.size(DesignTokens.buttonHeight)
                 ) {
-                    Icon(Icons.Outlined.Close,                     contentDescription = "Убрать файл", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Outlined.Close, contentDescription = "Убрать файл", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

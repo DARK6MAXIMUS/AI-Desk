@@ -110,8 +110,11 @@ internal fun GenerationSection(
     SectionCard("Генерация", "Настройки ответов ИИ. Если не уверены, оставьте как есть.") {
         SwitchRow("Показывать ответ по мере появления (стриминг)", settings.streaming, onSetStreaming)
         Text(
-            if (settings.streaming) "Текст появляется постепенно. На медленном интернете можно выключить."
-            else "Ответ приходит целиком — надёжнее на медленном интернете.",
+            if (settings.streaming) {
+                "Текст появляется постепенно. На медленном интернете можно выключить."
+            } else {
+                "Ответ приходит целиком — надёжнее на медленном интернете."
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

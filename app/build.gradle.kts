@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
 }
 
 android {
@@ -15,8 +17,8 @@ android {
         applicationId = "com.adesk.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 112
-        versionName = "0.2.2B"
+        versionCode = 113
+        versionName = "0.3.0B"
         val githubRepo = providers.gradleProperty("GITHUB_REPO").orElse("").get()
         val defaultGithubUrl = if (githubRepo.isNotBlank()) {
             "https://github.com/$githubRepo/releases/latest/download/update.json"
@@ -132,6 +134,8 @@ dependencies {
     implementation(libs.pdfbox.android)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.profileinstaller)
+    implementation("com.github.termux.termux-app:terminal-view:v0.119.0-beta.3")
+    implementation("com.github.termux.termux-app:terminal-emulator:v0.119.0-beta.3")
     baselineProfile(project(":baselineprofile"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -145,5 +149,35 @@ tasks.withType<Test>().configureEach {
     testLogging {
         events("passed", "failed", "skipped")
         showStandardStreams = true
+    }
+}
+
+ktlint {
+    version.set(libs.versions.ktlint.get())
+    android.set(true)
+    outputToConsole.set(true)
+    ignoreFailures.set(false)
+    filter {
+        exclude { element -> element.file.path.contains(project.layout.buildDirectory.get().asFile.path) }
+    }
+}
+
+detekt {
+    toolVersion = libs.versions.detekt.get()
+    buildUponDefaultConfig = true
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    baseline = file("$rootDir/config/detekt/baseline.xml")
+    source.setFrom(files("src/main/java", "src/test/java"))
+    parallel = true
+}
+
+tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+    jvmTarget = "17"
+    reports {
+        html.required.set(true)
+        xml.required.set(false)
+        txt.required.set(false)
+        sarif.required.set(false)
+        md.required.set(false)
     }
 }

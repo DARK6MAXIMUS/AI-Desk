@@ -5,3 +5,7 @@
 
 # PDFBox ссылается на опциональный JPEG2000-декодер, которого нет в проекте.
 -dontwarn com.gemalto.jp2.**
+
+# Termux terminal-emulator и terminal-view: JNI-методы libtermux.so и View-клиенты.
+-keep class com.termux.terminal.** { *; }
+-keep class com.termux.view.** { *; }

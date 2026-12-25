@@ -1,6 +1,5 @@
 package com.adesk.app.feature.chatinfo
 
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -16,7 +15,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepository) : ViewModel() {
-
     private val _ui = MutableStateFlow(ChatInfoUiState())
     val ui: StateFlow<ChatInfoUiState> = _ui
     private var globalLimit: Int = AppSettings.DEFAULT_CHAT_TOKEN_LIMIT
@@ -118,7 +116,7 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
                     tokenLimit = value.toLong(),
                     limitDraft = value.toString(),
                     limitError = null,
-                    message = "Лимит чата: ${value} токенов"
+                    message = "Лимит чата: $value токенов"
                 )
             }
         }

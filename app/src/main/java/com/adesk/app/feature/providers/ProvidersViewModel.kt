@@ -1,7 +1,5 @@
 package com.adesk.app.feature.providers
 
-import androidx.compose.runtime.Immutable
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -20,7 +18,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ProvidersViewModel(private val repo: ProvidersRepository) : ViewModel() {
-
     val providers: StateFlow<List<ProviderUi>> = repo.observeAll()
         .map { list ->
             list.map { p ->
@@ -98,8 +95,11 @@ class ProvidersViewModel(private val repo: ProvidersRepository) : ViewModel() {
                     testingId = null,
                     message = result.fold(
                         onSuccess = { n ->
-                            if (n > 0) "Связь есть. Доступно моделей: $n"
-                            else "Связь есть, но список моделей пуст. Название модели можно ввести вручную при создании чата"
+                            if (n > 0) {
+                                "Связь есть. Доступно моделей: $n"
+                            } else {
+                                "Связь есть, но список моделей пуст. Название модели можно ввести вручную при создании чата"
+                            }
                         },
                         onFailure = { e -> e.message ?: "Ошибка соединения" }
                     )
@@ -119,7 +119,10 @@ class ProvidersViewModel(private val repo: ProvidersRepository) : ViewModel() {
             var models = 0
             for (provider in list) {
                 repo.testConnection(provider.id).fold(
-                    onSuccess = { ok++; models += it },
+                    onSuccess = {
+                        ok++
+                        models += it
+                    },
                     onFailure = { failed++ }
                 )
             }

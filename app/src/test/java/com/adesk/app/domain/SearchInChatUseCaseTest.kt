@@ -6,7 +6,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SearchInChatUseCaseTest {
-
     private fun msg(id: Long, content: String) =
         MessageEntity(chatId = 1, role = "user", content = content, id = id)
 

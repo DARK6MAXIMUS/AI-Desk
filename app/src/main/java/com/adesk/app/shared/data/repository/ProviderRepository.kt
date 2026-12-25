@@ -1,9 +1,9 @@
 package com.adesk.app.shared.data.repository
 
 import com.adesk.app.shared.data.local.AiDeskDatabase
-import com.adesk.app.shared.domain.model.ProviderEntity
 import com.adesk.app.shared.data.remote.AiApi
 import com.adesk.app.shared.data.security.KeyVault
+import com.adesk.app.shared.domain.model.ProviderEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext

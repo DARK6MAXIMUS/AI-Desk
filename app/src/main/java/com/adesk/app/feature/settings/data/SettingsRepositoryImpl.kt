@@ -20,7 +20,6 @@ class SettingsRepositoryImpl(
     override suspend fun setTemperature(v: Double) = store.setTemperature(v)
     override suspend fun setMaxTokens(v: Int) = store.setMaxTokens(v)
     override suspend fun setStreaming(v: Boolean) = store.setStreaming(v)
-    override suspend fun setExportMetadata(v: Boolean) = store.setExportMetadata(v)
     override suspend fun setTheme(theme: AppTheme) = store.setTheme(theme)
     override suspend fun setChatTextScale(v: Float) = store.setChatTextScale(v)
     override suspend fun setBubbleWidth(v: Float) = store.setBubbleWidth(v)

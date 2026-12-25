@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SendMessageUseCaseTest {
-
     private fun attachment(name: String, text: String) =
         AttachmentEntity(chatId = 1, name = name, text = text, tokensEst = 1)
 

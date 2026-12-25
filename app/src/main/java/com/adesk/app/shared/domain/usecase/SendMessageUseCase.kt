@@ -1,28 +1,27 @@
 package com.adesk.app.shared.domain.usecase
 
 import com.adesk.app.core.datastore.AgentMode
-import com.adesk.app.shared.domain.model.AttachmentEntity
-import com.adesk.app.shared.domain.model.ChatEntity
-import com.adesk.app.shared.domain.model.MessageEntity
-import com.adesk.app.shared.domain.model.ProviderEntity
+import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.shared.data.remote.AiApi
 import com.adesk.app.shared.data.remote.StreamEvent
 import com.adesk.app.shared.data.remote.dto.ChatMessageDto
 import com.adesk.app.shared.data.remote.dto.toDomain
-import com.adesk.app.shared.domain.model.TokenUsage
-import kotlinx.serialization.json.addJsonObject
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
 import com.adesk.app.shared.data.repository.ChatRepository
 import com.adesk.app.shared.data.repository.PromptRepository
 import com.adesk.app.shared.data.repository.ProviderRepository
-import com.adesk.app.core.datastore.SettingsDataStore
+import com.adesk.app.shared.domain.model.AttachmentEntity
+import com.adesk.app.shared.domain.model.ChatEntity
+import com.adesk.app.shared.domain.model.MessageEntity
+import com.adesk.app.shared.domain.model.ProviderEntity
+import com.adesk.app.shared.domain.model.TokenUsage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -169,7 +168,7 @@ class SendMessageUseCase(
         val builder = StringBuilder()
         var lastFlush = 0L
         var receivedAny = false
-            var usage: TokenUsage? = null
+        var usage: TokenUsage? = null
         var modelSeen: String? = null
 
         return try {

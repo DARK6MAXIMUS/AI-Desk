@@ -5,12 +5,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RecoverStaleStateUseCaseTest {
-
     private class FakeSource : StaleStateSource {
         var messagesCalls = 0
         var attachmentsCalls = 0
-        override suspend fun recoverStaleMessages(): Int { messagesCalls++; return 3 }
-        override suspend fun recoverStaleAttachments(): Int { attachmentsCalls++; return 2 }
+        override suspend fun recoverStaleMessages(): Int {
+            messagesCalls++
+            return 3
+        }
+        override suspend fun recoverStaleAttachments(): Int {
+            attachmentsCalls++
+            return 2
+        }
     }
 
     @Test

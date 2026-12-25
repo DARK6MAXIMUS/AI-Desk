@@ -1,7 +1,7 @@
 ﻿{
-    "versionName":  "0.1.5B",
-    "versionCode":  105,
+    "versionName":  "0.3.0B",
+    "versionCode":  113,
     "apkUrl":  "http://127.0.0.1:8080/aidesk.apk",
-    "releaseNotes":  "Исправления стабильности, плавности и обновления по воздуху.",
+    "releaseNotes":  "Терминал на движке Termux (PTY), расширения терминала, ktlint и detekt.",
     "publishedAt":  "2026-12-25"
 }

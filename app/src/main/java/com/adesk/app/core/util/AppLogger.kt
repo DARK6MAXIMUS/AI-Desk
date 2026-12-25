@@ -26,6 +26,10 @@ object AppLogger {
 
     fun info(tag: String, message: String) = write("I", tag, message, null)
 
+    fun warn(tag: String, message: String) = write("W", tag, message, null)
+
+    fun debug(tag: String, message: String) = write("D", tag, message, null)
+
     fun error(tag: String, message: String, throwable: Throwable? = null) =
         write("E", tag, message, throwable)
 

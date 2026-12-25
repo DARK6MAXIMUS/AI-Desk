@@ -17,7 +17,6 @@ import java.io.FileOutputStream
  * Центральный кроп под экран + даунсемпл. Хранение в приватной папке.
  */
 class BackgroundStore(private val context: Context) {
-
     suspend fun importAndCrop(chatId: Long, source: Uri, screenW: Int, screenH: Int): Result<String> =
         withContext(Dispatchers.IO) {
             try {
@@ -61,19 +60,17 @@ class BackgroundStore(private val context: Context) {
             }
         }
 
-    private fun decode(uri: Uri, screenW: Int, screenH: Int): Bitmap? {
-        return if (Build.VERSION.SDK_INT >= 28) {
-            try {
-                val source = ImageDecoder.createSource(context.contentResolver, uri)
-                ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-                    decoder.setTargetSampleSize(sampleSize(info.size.width, info.size.height, screenW, screenH))
-                }
-            } catch (e: Exception) {
-                legacyDecode(uri, screenW, screenH)
+    private fun decode(uri: Uri, screenW: Int, screenH: Int): Bitmap? = if (Build.VERSION.SDK_INT >= 28) {
+        try {
+            val source = ImageDecoder.createSource(context.contentResolver, uri)
+            ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                decoder.setTargetSampleSize(sampleSize(info.size.width, info.size.height, screenW, screenH))
             }
-        } else {
+        } catch (e: Exception) {
             legacyDecode(uri, screenW, screenH)
         }
+    } else {
+        legacyDecode(uri, screenW, screenH)
     }
 
     private fun legacyDecode(uri: Uri, screenW: Int, screenH: Int): Bitmap? {

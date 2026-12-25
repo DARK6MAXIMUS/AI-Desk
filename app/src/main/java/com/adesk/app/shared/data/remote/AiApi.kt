@@ -42,7 +42,6 @@ sealed interface StreamEvent {
  * Поток: без ретраев — частичный текст нельзя дублировать.
  */
 class AiApi(private val json: Json) {
-
     private val client = createHttpClient()
 
     suspend fun fetchModels(baseUrl: String, apiKey: String): Result<List<String>> =

@@ -12,7 +12,6 @@ enum class GuardVerdict { ALLOW, CONFIRM, DENY }
 data class GuardDecision(val verdict: GuardVerdict, val reason: String? = null)
 
 object TerminalCommandGuard {
-
     private val denyRules: List<Pair<Regex, String>> = listOf(
         Regex(
             """(?i)(^|[;&|(\s])(curl|wget|nc|ncat|netcat|socat|telnet|ssh|scp|sftp|ftp|rsync|ping|traceroute|nslookup|dig)(\s|$)"""
@@ -25,14 +24,14 @@ object TerminalCommandGuard {
             """(?i)(^|[;&|(\s])(pm|am|cmd|settings|svc|content|monkey|input|wm)(\s|$)"""
         ) to "управление системой и приложениями запрещено агенту",
         Regex("""(?i)(^|[;&|(\s])rm\s+(-[A-Za-z]*[rR][A-Za-z]*|--recursive)(\s|$)""") to
-                "рекурсивное удаление запрещено агенту",
+            "рекурсивное удаление запрещено агенту",
         Regex("""(?i)(^|[;&|(\s])find\b[^\n]*\s-(delete|exec|execdir|ok|okdir)(\s|$)""") to
-                "удаление или запуск команд через find запрещены агенту",
+            "удаление или запуск команд через find запрещены агенту",
         Regex("""(?i)(aidesk\.db|aidesk_settings|shared_prefs|databases/|datastore/|keystore|/data/data|/data/user|/data/app|/data/misc)""") to
-                "доступ к защищённым данным приложения запрещён агенту",
+            "доступ к защищённым данным приложения запрещён агенту",
         Regex("""(^|[\s/'"=])\.\.(/|$|[\s'"])""") to "выход за пределы рабочей папки запрещён агенту",
         Regex("""(?i)>\s*/(system|data|vendor|etc|proc|dev|sdcard|storage)""") to
-                "запись в системные пути запрещена агенту"
+            "запись в системные пути запрещена агенту"
     )
 
     private val confirmRules: List<Pair<Regex, String>> = listOf(

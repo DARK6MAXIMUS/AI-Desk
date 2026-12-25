@@ -50,10 +50,10 @@ interface MessageDao {
 
     @Query(
         "SELECT m.chatId FROM messages m " +
-                "JOIN messages_fts f ON m.id = f.rowid " +
-                "WHERE messages_fts MATCH :query " +
-                "AND m.chatId IN (SELECT id FROM chats WHERE isArchived = :archived) " +
-                "GROUP BY m.chatId ORDER BY MAX(m.id) DESC LIMIT 200"
+            "JOIN messages_fts f ON m.id = f.rowid " +
+            "WHERE messages_fts MATCH :query " +
+            "AND m.chatId IN (SELECT id FROM chats WHERE isArchived = :archived) " +
+            "GROUP BY m.chatId ORDER BY MAX(m.id) DESC LIMIT 200"
     )
     fun searchFullTextChatIds(query: String, archived: Boolean): Flow<List<Long>>
 

@@ -135,7 +135,7 @@ fun SettingsPanel(
                 }
             }
             item(key = "terminal") {
-                SectionCard("Терминал", "Оболочка Android с правами приложения: ручные команды и журнал команд ИИ.") {
+                SectionCard("Терминал", "Интерактивный PTY-терминал на движке Termux, расширения (пакеты) и журнал команд ИИ.") {
                     TextButton(onClick = onOpenTerminal) { Text("Открыть терминал") }
                 }
             }
@@ -184,15 +184,6 @@ fun SettingsPanel(
                     )
                     TextButton(onClick = onOpenArchive) { Text("Открыть архив чатов") }
                     TextButton(onClick = vm::cleanupNow) { Text("Удалить просроченные чаты из архива сейчас") }
-                }
-            }
-            item(key = "export") {
-                SectionCard("Экспорт", "Что сохранять в файл вместе с перепиской.") {
-                    SwitchRow(
-                        "Добавлять служебные данные (модель, даты, токены)",
-                        settings.exportMetadata,
-                        vm::setExportMetadata
-                    )
                 }
             }
             item(key = "logs") {

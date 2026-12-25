@@ -8,10 +8,10 @@ import com.adesk.app.core.datastore.AppSettings
 import com.adesk.app.core.design.component.MarkdownCache
 import com.adesk.app.core.util.AppLogger
 import com.adesk.app.core.util.DeviceProfile
+import com.adesk.app.feature.chat.domain.ChatRepository
 import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.shared.domain.model.MessageEntity
-import com.adesk.app.feature.chat.domain.ChatRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -35,7 +34,6 @@ class ChatViewModel(
     private val deviceProfile: DeviceProfile,
     private val appScope: CoroutineScope
 ) : ViewModel() {
-
     val prefetchOlderThreshold: Int = deviceProfile.prefetchOlderThreshold
 
     val tokenLimit: StateFlow<Long> = repo.observeChatTokenLimit(chatId)
@@ -81,6 +79,7 @@ class ChatViewModel(
 
     private var sendJob: Job? = null
     private var draftJob: Job? = null
+    private var lastOlderLoadAt = 0L
 
     init {
         viewModelScope.launch(Dispatchers.Default) {
@@ -263,6 +262,9 @@ class ChatViewModel(
     fun loadOlder() {
         val total = totalMessages.value
         if (total > 0 && windowLimit.value >= total) return
+        val now = System.currentTimeMillis()
+        if (now - lastOlderLoadAt < OLDER_LOAD_THROTTLE_MS) return
+        lastOlderLoadAt = now
         windowLimit.update { it + deviceProfile.messageWindowPage }
     }
 
@@ -281,5 +283,6 @@ class ChatViewModel(
 
     companion object {
         private const val SEARCH_WINDOW_PAD = 10
+        private const val OLDER_LOAD_THROTTLE_MS = 350L
     }
 }

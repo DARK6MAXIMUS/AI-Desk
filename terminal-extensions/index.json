@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "packages": [
+    {
+      "id": "sysinfo",
+      "name": "Система",
+      "version": "1.0",
+      "description": "Показывает модель устройства, версию Android, ядро, память, хранилище и время работы.",
+      "script": "scripts/sysinfo.sh",
+      "commands": ["sysinfo"]
+    },
+    {
+      "id": "netinfo",
+      "name": "Сеть",
+      "version": "1.0",
+      "description": "Выводит сетевые свойства устройства, DNS и список интерфейсов.",
+      "script": "scripts/netinfo.sh",
+      "commands": ["netinfo"]
+    },
+    {
+      "id": "disk",
+      "name": "Диск",
+      "version": "1.0",
+      "description": "Показывает занятое место на разделах и размер рабочей папки терминала.",
+      "script": "scripts/disk.sh",
+      "commands": ["disk"]
+    },
+    {
+      "id": "notes",
+      "name": "Заметки",
+      "version": "1.0",
+      "description": "Быстрые заметки в терминале: notes add текст, notes list, notes clear.",
+      "script": "scripts/notes.sh",
+      "commands": ["notes"]
+    },
+    {
+      "id": "calc",
+      "name": "Калькулятор",
+      "version": "1.0",
+      "description": "Целочисленная арифметика: calc 2+2*2, поддержка скобок и процентов.",
+      "script": "scripts/calc.sh",
+      "commands": ["calc"]
+    }
+  ]
+}

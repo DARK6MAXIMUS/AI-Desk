@@ -17,9 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.feature.chat.ChatViewModel
+import com.adesk.app.shared.domain.model.ChatEntity
 
 @Composable
 internal fun ChatBackgroundDialog(

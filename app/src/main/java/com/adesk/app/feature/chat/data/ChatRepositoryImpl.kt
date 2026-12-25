@@ -5,7 +5,6 @@ import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.feature.chat.domain.ChatRepository
 import com.adesk.app.shared.data.media.BackgroundStore
-import com.adesk.app.shared.data.repository.ChatRepository as SharedChatRepository
 import com.adesk.app.shared.data.repository.ProviderRepository
 import com.adesk.app.shared.data.usecase.ImportAttachmentUseCase
 import com.adesk.app.shared.data.usecase.ImportedAttachment
@@ -23,6 +22,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import com.adesk.app.shared.data.repository.ChatRepository as SharedChatRepository
 
 class ChatRepositoryImpl(
     private val chats: SharedChatRepository,

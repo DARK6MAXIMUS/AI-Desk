@@ -2,6 +2,7 @@ package com.adesk.app.di
 
 import android.content.Context
 import android.util.Log
+import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.core.util.AppLogger
 import com.adesk.app.core.util.DeviceProfile
 import com.adesk.app.core.util.MemoryPolicy
@@ -12,13 +13,13 @@ import com.adesk.app.shared.data.repository.ChatRepository
 import com.adesk.app.shared.data.repository.PromptRepository
 import com.adesk.app.shared.data.repository.ProviderRepository
 import com.adesk.app.shared.data.security.KeyVault
-import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.shared.data.terminal.TerminalEngine
+import com.adesk.app.shared.data.terminal.TerminalExecutor
+import com.adesk.app.shared.data.terminal.TerminalExtensionManager
 import com.adesk.app.shared.data.terminal.TerminalHistoryStore
 import com.adesk.app.shared.data.update.UpdateRepository
-import com.adesk.app.shared.domain.usecase.AgentCommandRunner
-import com.adesk.app.shared.domain.usecase.ExportChatUseCase
 import com.adesk.app.shared.data.usecase.ImportAttachmentUseCase
+import com.adesk.app.shared.domain.usecase.AgentCommandRunner
 import com.adesk.app.shared.domain.usecase.RecoverStaleStateUseCase
 import com.adesk.app.shared.domain.usecase.SearchInChatUseCase
 import com.adesk.app.shared.domain.usecase.SendMessageUseCase
@@ -26,6 +27,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
 class AppContainer(context: Context) {
@@ -55,12 +57,18 @@ class AppContainer(context: Context) {
         chatRepository, providerRepository, promptRepository, apiClient, settingsDataStore,
         deviceProfile.streamFlushMillis
     )
-    val exportChatUseCase = ExportChatUseCase(chatRepository, settingsDataStore)
     val importAttachmentUseCase = ImportAttachmentUseCase(context, chatRepository)
     val recoverStaleStateUseCase = RecoverStaleStateUseCase(chatRepository)
     val searchInChatUseCase = SearchInChatUseCase(chatRepository)
     val updateRepository = UpdateRepository(context, json)
+    val appContext: Context = context.applicationContext
     val terminalEngine = TerminalEngine(context)
     val terminalHistory = TerminalHistoryStore(java.io.File(context.filesDir, "terminal/journal.json"))
-    val agentCommandRunner = AgentCommandRunner(terminalEngine, terminalHistory)
+    val terminalExtensions = TerminalExtensionManager(context, json)
+    val terminalExecutor = TerminalExecutor(terminalEngine, terminalExtensions)
+    val agentCommandRunner = AgentCommandRunner(terminalExecutor, terminalHistory)
+
+    init {
+        appScope.launch { terminalExtensions.ensureEnv() }
+    }
 }

@@ -14,7 +14,6 @@ interface SettingsRepository {
     suspend fun setTemperature(v: Double)
     suspend fun setMaxTokens(v: Int)
     suspend fun setStreaming(v: Boolean)
-    suspend fun setExportMetadata(v: Boolean)
     suspend fun setTheme(theme: AppTheme)
     suspend fun setChatTextScale(v: Float)
     suspend fun setBubbleWidth(v: Float)

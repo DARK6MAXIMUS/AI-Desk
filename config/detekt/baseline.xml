@@ -1,0 +1,36 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ComplexCondition:ChatPanel.kt$last != null &amp;&amp; last.id != lastAutoScrolledId &amp;&amp; (ui.isGenerating || last.role == "user")</ID>
+    <ID>CyclomaticComplexMethod:ChatPanel.kt$@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class) @Composable private fun ChatPanelContent( chatId: Long, onOpenChatList: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenInfo: (Long) -&gt; Unit, onOpenTerminal: () -&gt; Unit )</ID>
+    <ID>CyclomaticComplexMethod:MarkdownParser.kt$internal fun parseMarkdown(text: String): List&lt;MdBlock&gt;</ID>
+    <ID>InvalidPackageDeclaration:AppThemeTest.kt$package com.adesk.app.shared.domain.usecase</ID>
+    <ID>InvalidPackageDeclaration:AttachmentPolicyTest.kt$package com.adesk.app.shared.domain.usecase</ID>
+    <ID>InvalidPackageDeclaration:AttachmentReaderTest.kt$package com.adesk.app.shared.domain.usecase</ID>
+    <ID>InvalidPackageDeclaration:DeviceProfileTest.kt$package com.adesk.app.shared.domain.usecase</ID>
+    <ID>InvalidPackageDeclaration:MarkdownParserTest.kt$package com.adesk.app.shared.domain.usecase</ID>
+    <ID>InvalidPackageDeclaration:RecoverStaleStateUseCaseTest.kt$package com.adesk.app.shared.domain.usecase</ID>
+    <ID>InvalidPackageDeclaration:SearchInChatUseCaseTest.kt$package com.adesk.app.shared.domain.usecase</ID>
+    <ID>InvalidPackageDeclaration:SendMessageUseCaseTest.kt$package com.adesk.app.shared.domain.usecase</ID>
+    <ID>LongMethod:ChatListPanel.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun ChatListPanel( selectedChatId: Long?, onOpenChat: (Long) -&gt; Unit, onOpenProviders: () -&gt; Unit, onOpenUpdate: () -&gt; Unit )</ID>
+    <ID>LongMethod:ChatPanel.kt$@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class) @Composable private fun ChatPanelContent( chatId: Long, onOpenChatList: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenInfo: (Long) -&gt; Unit, onOpenTerminal: () -&gt; Unit )</ID>
+    <ID>LongMethod:InputDock.kt$@Composable fun InputDock( draft: String, onDraftChange: (String) -&gt; Unit, onSend: () -&gt; Unit, onStop: () -&gt; Unit, isGenerating: Boolean, sendEnabled: Boolean, inputEnabled: Boolean, attachments: List&lt;AttachmentMeta&gt;, onAttachClick: () -&gt; Unit, onAttachmentRetry: (AttachmentMeta) -&gt; Unit, onAttachmentRemove: (AttachmentMeta) -&gt; Unit, onAttachmentCancel: (AttachmentMeta) -&gt; Unit, modelCaption: String, modelSwitchEnabled: Boolean, showModelPicker: Boolean, modelFilter: String, models: List&lt;String&gt;, currentModel: String, onModelOpen: () -&gt; Unit, onModelDismiss: () -&gt; Unit, onModelFilter: (String) -&gt; Unit, onModelSelect: (String) -&gt; Unit, agentMode: AgentMode, showAgentModeMenu: Boolean, onAgentModeOpen: () -&gt; Unit, onAgentModeDismiss: () -&gt; Unit, onAgentModeSelect: (AgentMode) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:MessageBubble.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun MessageBubble( message: MessageEntity, onRetry: () -&gt; Unit, menuExpanded: Boolean, menuAnchor: Offset, onLongClick: (Offset) -&gt; Unit, onTap: () -&gt; Unit, onMenuDismiss: () -&gt; Unit, highlightQuery: String = "", canEdit: Boolean = false, onEdit: () -&gt; Unit = {} )</ID>
+    <ID>LongMethod:SettingsPanel.kt$@Composable fun SettingsPanel( onOpenChatList: () -&gt; Unit, onOpenProviders: () -&gt; Unit, onOpenPrompts: () -&gt; Unit, onOpenArchive: () -&gt; Unit, onOpenThemes: () -&gt; Unit, onOpenUpdate: () -&gt; Unit, onOpenTerminal: () -&gt; Unit )</ID>
+    <ID>LongParameterList:ChatMessagesPane.kt$( modifier: Modifier, vm: ChatViewModel, searchActive: Boolean, searchQuery: String, searchMatchesEmpty: Boolean, menuMessageId: Long?, isGenerating: Boolean, backgroundUri: String?, tokensTotal: Long, tokenLimit: Long, msgs: List&lt;MessageEntity&gt;, totalMessages: Int, listState: LazyListState, hasOlder: Boolean, onLoadOlder: () -&gt; Unit, highlightQuery: String, limitReached: Boolean, menuAnchor: Offset, onMenuAnchor: (Offset) -&gt; Unit, animateItems: Boolean, onEditMessage: (MessageEntity) -&gt; Unit )</ID>
+    <ID>LongParameterList:InputDock.kt$( draft: String, onDraftChange: (String) -&gt; Unit, onSend: () -&gt; Unit, onStop: () -&gt; Unit, isGenerating: Boolean, sendEnabled: Boolean, inputEnabled: Boolean, attachments: List&lt;AttachmentMeta&gt;, onAttachClick: () -&gt; Unit, onAttachmentRetry: (AttachmentMeta) -&gt; Unit, onAttachmentRemove: (AttachmentMeta) -&gt; Unit, onAttachmentCancel: (AttachmentMeta) -&gt; Unit, modelCaption: String, modelSwitchEnabled: Boolean, showModelPicker: Boolean, modelFilter: String, models: List&lt;String&gt;, currentModel: String, onModelOpen: () -&gt; Unit, onModelDismiss: () -&gt; Unit, onModelFilter: (String) -&gt; Unit, onModelSelect: (String) -&gt; Unit, agentMode: AgentMode, showAgentModeMenu: Boolean, onAgentModeOpen: () -&gt; Unit, onAgentModeDismiss: () -&gt; Unit, onAgentModeSelect: (AgentMode) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LoopWithTooManyJumpStatements:AiApi.kt$AiApi$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ImportAttachmentUseCase.kt$ImportAttachmentUseCase$while</ID>
+    <ID>LoopWithTooManyJumpStatements:MarkdownParser.kt$while</ID>
+    <ID>LoopWithTooManyJumpStatements:TerminalEngine.kt$TerminalEngine$while</ID>
+    <ID>ThrowsCount:AiApi.kt$AiApi$private suspend fun &lt;T&gt; withRetry(block: suspend () -&gt; T): T</ID>
+    <ID>ThrowsCount:UpdateRepository.kt$UpdateRepository$suspend fun downloadUpdate()</ID>
+    <ID>TooManyFunctions:ChatRepository.kt$ChatRepository</ID>
+    <ID>TooManyFunctions:ChatRepository.kt$ChatRepository : StaleStateSource</ID>
+    <ID>TooManyFunctions:ChatViewModel.kt$ChatViewModel : ViewModel</ID>
+    <ID>UnusedPrivateProperty:ArchiveScreen.kt$val app = LocalContext.current.applicationContext as App</ID>
+    <ID>UnusedPrivateProperty:PromptsScreen.kt$val app = LocalContext.current.applicationContext as App</ID>
+    <ID>UseCheckOrError:ChatRepository.kt$ChatRepository$throw IllegalStateException("Лимит 20 чатов достигнут, автоархивация выключена. Удалите или архивируйте чат вручную, либо включите автоархивацию в настройках.")</ID>
+  </CurrentIssues>
+</SmellBaseline>

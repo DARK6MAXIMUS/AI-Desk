@@ -35,7 +35,9 @@ internal fun HomeSearchPanel(
                         Icon(Icons.Outlined.Close, contentDescription = "Очистить поиск")
                     }
                 }
-            } else null,
+            } else {
+                null
+            },
             singleLine = true,
             shape = RoundedCornerShape(DesignTokens.radiusM),
             modifier = Modifier

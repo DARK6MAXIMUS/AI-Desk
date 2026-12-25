@@ -83,7 +83,9 @@ fun MessageBubble(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onLongClick(pointer.origin + pointer.down)
                 }
-            } else null
+            } else {
+                null
+            }
         )
 
     Column(

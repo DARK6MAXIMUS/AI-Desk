@@ -17,7 +17,6 @@ class WorkspaceViewModel(
     private val initialChatId: Long?,
     private val repo: WorkspaceRepository
 ) : ViewModel() {
-
     private val _ui = MutableStateFlow(WorkspaceUiState())
     val ui: StateFlow<WorkspaceUiState> = _ui
 

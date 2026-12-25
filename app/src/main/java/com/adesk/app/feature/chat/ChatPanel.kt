@@ -259,6 +259,7 @@ private fun ChatPanelContent(
                 tokensTotal = tokens,
                 tokenLimit = tokenLimit,
                 msgs = msgs,
+                totalMessages = totalMessages,
                 listState = listState,
                 hasOlder = hasOlder,
                 onLoadOlder = vm::loadOlder,

@@ -25,7 +25,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UiMapperTest {
-
     @Test
     fun chatMapperBuildsReadableCaption() {
         assertTrue(ChatUiMapper.modelCaption(true, "gpt-4o").contains("gpt-4o"))

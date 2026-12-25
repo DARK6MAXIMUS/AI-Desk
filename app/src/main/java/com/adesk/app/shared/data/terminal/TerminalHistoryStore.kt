@@ -33,7 +33,9 @@ class TerminalHistoryStore(private val file: File) {
     init {
         scope.launch {
             val loaded = runCatching {
-                if (!file.exists()) emptyList() else {
+                if (!file.exists()) {
+                    emptyList()
+                } else {
                     json.decodeFromString(ListSerializer(TerminalEntry.serializer()), file.readText())
                 }
             }.getOrDefault(emptyList())

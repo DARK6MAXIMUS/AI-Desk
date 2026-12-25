@@ -46,6 +46,7 @@ internal fun ChatMessagesPane(
     tokensTotal: Long,
     tokenLimit: Long,
     msgs: List<MessageEntity>,
+    totalMessages: Int,
     listState: LazyListState,
     hasOlder: Boolean,
     onLoadOlder: () -> Unit,
@@ -72,8 +73,11 @@ internal fun ChatMessagesPane(
                     .padding(horizontal = DesignTokens.spaceS, vertical = DesignTokens.spaceXs)
             ) {
                 Text(
-                    if (limitReached) "Чат заполнен. Создайте новый чат — эта переписка останется здесь."
-                    else "Чат почти заполнен: использовано больше 90% объёма. Лучше скоро создать новый чат.",
+                    if (limitReached) {
+                        "Чат заполнен. Создайте новый чат — эта переписка останется здесь."
+                    } else {
+                        "Чат почти заполнен: использовано больше 90% объёма. Лучше скоро создать новый чат."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (limitReached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(DesignTokens.spaceM)
@@ -110,7 +114,7 @@ internal fun ChatMessagesPane(
                 if (hasOlder) {
                     item(key = "load_older") {
                         TextButton(onClick = onLoadOlder, modifier = Modifier.fillMaxWidth()) {
-                            Text("Показать более старые сообщения")
+                            Text("Показать более старые сообщения (${msgs.size} из $totalMessages)")
                         }
                     }
                 }
