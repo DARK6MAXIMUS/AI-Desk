@@ -1,7 +1,7 @@
 ﻿{
-    "versionName":  "0.6.2B",
-    "versionCode":  118,
+    "versionName":  "0.6.4B",
+    "versionCode":  120,
     "apkUrl":  "http://127.0.0.1:8080/aidesk.apk",
-    "releaseNotes":  "Смена сервиса/модели/инструкции в чате, свайпы и drag-and-drop, поиск и сброс настроек, планшетная раскладка, AMOLED, SplashScreen, SHA-256 и подпись OTA.",
+    "releaseNotes":  "Foreground-служба и WakeLock для терминала, legacy-упаковка jniLibs, статус Termux-уровня зафиксирован.",
     "publishedAt":  "2026-12-25"
 }

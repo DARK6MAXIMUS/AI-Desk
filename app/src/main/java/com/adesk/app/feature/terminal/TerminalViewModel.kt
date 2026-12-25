@@ -1,5 +1,6 @@
 package com.adesk.app.feature.terminal
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -29,7 +30,8 @@ class TerminalViewModel(
     private val extensions: TerminalExtensionManager,
     val session: TerminalSessionController,
     private val pkgRequestFile: File,
-    private val settings: SettingsDataStore
+    private val settings: SettingsDataStore,
+    private val appContext: Context
 ) : ViewModel() {
     val history: StateFlow<List<TerminalEntry>> = repo.history
 
@@ -48,6 +50,7 @@ class TerminalViewModel(
             val saved = settings.settings.first().terminalFontSize
             session.setFontSize(saved)
         }
+        TerminalSessionService.start(appContext)
         watchPkgRequests()
     }
 
@@ -221,6 +224,7 @@ class TerminalViewModel(
     )
 
     override fun onCleared() {
+        TerminalSessionService.stop(appContext)
         session.finish()
         super.onCleared()
     }
@@ -234,7 +238,8 @@ class TerminalViewModel(
                     extensions = c.terminalExtensions,
                     session = TerminalSessionController(c.appContext, { c.terminalExtensions.envPath() }),
                     pkgRequestFile = File(c.appContext.filesDir, "terminal/.pkg_request"),
-                    settings = c.settingsDataStore
+                    settings = c.settingsDataStore,
+                    appContext = c.appContext
                 )
             }
         }
