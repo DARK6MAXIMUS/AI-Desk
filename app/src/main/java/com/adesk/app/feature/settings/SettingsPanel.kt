@@ -47,7 +47,9 @@ fun SettingsPanel(
     onOpenArchive: () -> Unit,
     onOpenThemes: () -> Unit,
     onOpenUpdate: () -> Unit,
-    onOpenTerminal: () -> Unit
+    onOpenTerminal: () -> Unit,
+    onOpenNetScan: () -> Unit,
+    onOpenSsh: () -> Unit
 ) {
     val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory())
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -64,7 +66,9 @@ fun SettingsPanel(
         openArchive = onOpenArchive,
         openThemes = onOpenThemes,
         openUpdate = onOpenUpdate,
-        openTerminal = onOpenTerminal
+        openTerminal = onOpenTerminal,
+        openNetScan = onOpenNetScan,
+        openSsh = onOpenSsh
     )
 
     LaunchedEffect(message) {

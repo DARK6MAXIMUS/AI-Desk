@@ -74,6 +74,9 @@ class SettingsViewModel(private val repo: SettingsRepository) : ViewModel() {
     fun setContextTokens(v: Int) {
         viewModelScope.launch { repo.setContextTokens(v) }
     }
+    fun setTerminalFontSize(v: Float) {
+        viewModelScope.launch { repo.setTerminalFontSize(v) }
+    }
     fun setAgentMode(mode: AgentMode) {
         viewModelScope.launch { repo.setAgentMode(mode) }
     }

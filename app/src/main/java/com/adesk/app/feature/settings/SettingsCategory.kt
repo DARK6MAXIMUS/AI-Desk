@@ -57,5 +57,7 @@ class SettingsNavigation(
     val openArchive: () -> Unit,
     val openThemes: () -> Unit,
     val openUpdate: () -> Unit,
-    val openTerminal: () -> Unit
+    val openTerminal: () -> Unit,
+    val openNetScan: () -> Unit,
+    val openSsh: () -> Unit
 )

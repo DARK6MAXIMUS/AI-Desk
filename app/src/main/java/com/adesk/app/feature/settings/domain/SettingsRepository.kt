@@ -21,6 +21,7 @@ interface SettingsRepository {
     suspend fun setBubbleStyle(v: BubbleStyle)
     suspend fun setChatTokenLimit(v: Int)
     suspend fun setContextTokens(v: Int)
+    suspend fun setTerminalFontSize(v: Float)
     suspend fun setAgentMode(mode: AgentMode)
     suspend fun cleanupArchive(): Int
 }

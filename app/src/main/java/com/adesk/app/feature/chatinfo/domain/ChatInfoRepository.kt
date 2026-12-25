@@ -17,4 +17,5 @@ interface ChatInfoRepository {
     suspend fun delete(id: Long)
     suspend fun archive(id: Long)
     suspend fun setTokenLimit(chatId: Long, limit: Int?)
+    suspend fun setNote(chatId: Long, isNote: Boolean)
 }

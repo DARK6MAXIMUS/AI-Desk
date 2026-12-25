@@ -29,4 +29,5 @@ class ChatInfoRepositoryImpl(
     override suspend fun delete(id: Long) = chats.delete(id)
     override suspend fun archive(id: Long) = chats.archive(id)
     override suspend fun setTokenLimit(chatId: Long, limit: Int?) = chats.setTokenLimit(chatId, limit)
+    override suspend fun setNote(chatId: Long, isNote: Boolean) = chats.setNote(chatId, isNote)
 }

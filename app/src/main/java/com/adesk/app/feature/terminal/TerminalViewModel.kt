@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.di.AppGraph
 import com.adesk.app.feature.terminal.data.TerminalRepositoryImpl
 import com.adesk.app.feature.terminal.domain.TerminalRepository
@@ -16,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -26,7 +28,8 @@ class TerminalViewModel(
     private val repo: TerminalRepository,
     private val extensions: TerminalExtensionManager,
     val session: TerminalSessionController,
-    private val pkgRequestFile: File
+    private val pkgRequestFile: File,
+    private val settings: SettingsDataStore
 ) : ViewModel() {
     val history: StateFlow<List<TerminalEntry>> = repo.history
 
@@ -37,6 +40,13 @@ class TerminalViewModel(
         session.onCtrlChanged = { pressed -> _ui.update { it.copy(ctrlPressed = pressed) } }
         session.onSessionFinished = {
             _ui.update { it.copy(sessionFinished = true, message = "Сессия терминала завершена. Нажмите «Перезапустить».") }
+        }
+        session.onFontSizeChanged = { sp ->
+            viewModelScope.launch { settings.setTerminalFontSize(sp) }
+        }
+        viewModelScope.launch {
+            val saved = settings.settings.first().terminalFontSize
+            session.setFontSize(saved)
         }
         watchPkgRequests()
     }
@@ -51,7 +61,7 @@ class TerminalViewModel(
                     runCatching { pkgRequestFile.delete() }
                     text.trim()
                 } ?: continue
-                val result = repo.run("pkg $request".trim())
+                val result = repo.run(request)
                 val output = buildString {
                     if (result.stdout.isNotBlank()) append(result.stdout)
                     if (result.stderr.isNotBlank()) {
@@ -61,8 +71,11 @@ class TerminalViewModel(
                     if (isEmpty()) append("Готово")
                 }
                 _ui.update { it.copy(pkgResult = output) }
-                val args = request.substringBefore(' ').lowercase()
-                if (args in setOf("install", "add", "remove", "uninstall", "delete", "update", "refresh")) {
+                val parts = request.split(Regex("\\s+"))
+                val sub = parts.getOrNull(1)?.lowercase()
+                if (parts.firstOrNull()?.lowercase() == "pkg" &&
+                    sub in setOf("install", "add", "remove", "uninstall", "delete", "update", "refresh")
+                ) {
                     session.sendText(". \"\$HOME/env.sh\" 2>/dev/null\n")
                 }
             }
@@ -219,8 +232,9 @@ class TerminalViewModel(
                 TerminalViewModel(
                     repo = TerminalRepositoryImpl(c.terminalExecutor, c.terminalHistory),
                     extensions = c.terminalExtensions,
-                    session = TerminalSessionController(c.appContext) { c.terminalExtensions.envPath() },
-                    pkgRequestFile = File(c.appContext.filesDir, "terminal/.pkg_request")
+                    session = TerminalSessionController(c.appContext, { c.terminalExtensions.envPath() }),
+                    pkgRequestFile = File(c.appContext.filesDir, "terminal/.pkg_request"),
+                    settings = c.settingsDataStore
                 )
             }
         }

@@ -23,7 +23,8 @@ import kotlin.math.roundToInt
  */
 class TerminalSessionController(
     context: Context,
-    private val envPathProvider: () -> String
+    private val envPathProvider: () -> String,
+    initialFontSizeSp: Float = FONT_SP
 ) {
     private val appContext = context.applicationContext
     private val workDir = File(appContext.filesDir, "terminal").apply { mkdirs() }
@@ -39,10 +40,18 @@ class TerminalSessionController(
     private var ctrlPressed: Boolean = false
 
     @Volatile
-    private var fontSizeSp: Float = FONT_SP
+    private var fontSizeSp: Float = initialFontSizeSp.coerceIn(MIN_FONT_SP, MAX_FONT_SP)
 
     var onCtrlChanged: ((Boolean) -> Unit)? = null
     var onSessionFinished: (() -> Unit)? = null
+    var onFontSizeChanged: ((Float) -> Unit)? = null
+
+    fun setFontSize(sp: Float) {
+        val safe = sp.coerceIn(MIN_FONT_SP, MAX_FONT_SP)
+        if (safe == fontSizeSp) return
+        fontSizeSp = safe
+        view?.let { applyTextSize(it) }
+    }
 
     fun attach(v: TerminalView) {
         view = v
@@ -213,9 +222,11 @@ class TerminalSessionController(
             if (scale > 1.12f && fontSizeSp < MAX_FONT_SP) {
                 fontSizeSp = (fontSizeSp + 1f).coerceAtMost(MAX_FONT_SP)
                 applyTextSize(v)
+                onFontSizeChanged?.invoke(fontSizeSp)
             } else if (scale < 0.88f && fontSizeSp > MIN_FONT_SP) {
                 fontSizeSp = (fontSizeSp - 1f).coerceAtLeast(MIN_FONT_SP)
                 applyTextSize(v)
+                onFontSizeChanged?.invoke(fontSizeSp)
             }
             return 1f
         }

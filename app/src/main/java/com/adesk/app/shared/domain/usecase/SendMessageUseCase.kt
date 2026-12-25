@@ -245,6 +245,11 @@ class SendMessageUseCase(
                     "```term\ncommand\n```\n" +
                     "The user will confirm execution and the output will be returned in the next message. " +
                     "Dangerous commands (network, system control, app data, recursive deletion) are forbidden. " +
+                    "Network scanning is available as an app command: output a term block with " +
+                    "`netscan` (for example `netscan` or `netscan 192.168.1.0/24` or `netscan --ports 22,80,443 192.168.1.0/24`). " +
+                    "Scans are limited to local private networks by default and always require user confirmation. " +
+                    "SSH is available as an app command: `ssh user@host \"command\"` using a key imported in the SSH screen; " +
+                    "unknown host keys must be confirmed by the user in the SSH screen, passwords are never passed via the terminal. " +
                     "Do not use the term language for regular code examples. Reply in Russian. $safety"
             AgentMode.TERMINAL ->
                 "You have access to the Android app terminal (/system/bin/sh, app privileges, no root, " +
@@ -253,6 +258,11 @@ class SendMessageUseCase(
                     "Safe read-only commands run automatically; other commands require user confirmation; " +
                     "dangerous commands (network, system control, app data, recursive deletion) are blocked. " +
                     "Output returns in the next message. Use the terminal when the task needs device actions. " +
+                    "Network scanning is available as an app command: output a term block with " +
+                    "`netscan` (for example `netscan` or `netscan 192.168.1.0/24` or `netscan --ports 22,80,443 192.168.1.0/24`). " +
+                    "Scans are limited to local private networks by default and always require user confirmation. " +
+                    "SSH is available as an app command: `ssh user@host \"command\"` using a key imported in the SSH screen; " +
+                    "unknown host keys must be confirmed by the user in the SSH screen, passwords are never passed via the terminal. " +
                     "Do not use the term language for regular code examples. Reply in Russian. $safety"
         }
     }

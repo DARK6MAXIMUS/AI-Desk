@@ -40,7 +40,10 @@ class TerminalCommandGuardTest {
             "echo hi; ls",
             "pkg list",
             "pkg install sysinfo",
-            "sysinfo"
+            "sysinfo",
+            "netscan",
+            "netscan 192.168.1.0/24",
+            "ssh user@host \"uname -a\""
         )
         confirm.forEach { command ->
             assertEquals("Ожидалось CONFIRM: $command", GuardVerdict.CONFIRM, TerminalCommandGuard.classify(command).verdict)

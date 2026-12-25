@@ -25,6 +25,7 @@ data class AppSettings(
     val bubbleStyle: BubbleStyle = BubbleStyle.FILLED,
     val chatTokenLimit: Int = DEFAULT_CHAT_TOKEN_LIMIT,
     val contextTokens: Int = DEFAULT_CONTEXT_TOKENS,
+    val terminalFontSize: Float = DEFAULT_TERMINAL_FONT_SIZE,
     val agentMode: AgentMode = AgentMode.SAFE
 ) {
     companion object {
@@ -34,6 +35,9 @@ data class AppSettings(
         const val DEFAULT_CONTEXT_TOKENS = 32_000
         const val MIN_CONTEXT_TOKENS = 4_000
         const val MAX_CONTEXT_TOKENS = 200_000
+        const val DEFAULT_TERMINAL_FONT_SIZE = 14f
+        const val MIN_TERMINAL_FONT_SIZE = 10f
+        const val MAX_TERMINAL_FONT_SIZE = 22f
     }
 }
 
@@ -53,6 +57,7 @@ class SettingsDataStore(private val context: Context) {
         val BUBBLE_STYLE = stringPreferencesKey("bubble_style")
         val CHAT_TOKEN_LIMIT = intPreferencesKey("chat_token_limit")
         val CONTEXT_TOKENS = intPreferencesKey("context_tokens")
+        val TERMINAL_FONT_SIZE = floatPreferencesKey("terminal_font_size")
         val AGENT_MODE = stringPreferencesKey("agent_mode")
         val UPDATE_CHECKED = booleanPreferencesKey("update_checked")
     }
@@ -73,6 +78,8 @@ class SettingsDataStore(private val context: Context) {
                 .coerceIn(AppSettings.MIN_CHAT_TOKEN_LIMIT, AppSettings.MAX_CHAT_TOKEN_LIMIT),
             contextTokens = (p[Keys.CONTEXT_TOKENS] ?: AppSettings.DEFAULT_CONTEXT_TOKENS)
                 .coerceIn(AppSettings.MIN_CONTEXT_TOKENS, AppSettings.MAX_CONTEXT_TOKENS),
+            terminalFontSize = (p[Keys.TERMINAL_FONT_SIZE] ?: AppSettings.DEFAULT_TERMINAL_FONT_SIZE)
+                .coerceIn(AppSettings.MIN_TERMINAL_FONT_SIZE, AppSettings.MAX_TERMINAL_FONT_SIZE),
             agentMode = AgentMode.fromId(p[Keys.AGENT_MODE])
         )
     }
@@ -116,6 +123,11 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setContextTokens(v: Int) {
         val safe = v.coerceIn(AppSettings.MIN_CONTEXT_TOKENS, AppSettings.MAX_CONTEXT_TOKENS)
         context.dataStore.edit { it[Keys.CONTEXT_TOKENS] = safe }
+    }
+
+    suspend fun setTerminalFontSize(v: Float) {
+        val safe = v.coerceIn(AppSettings.MIN_TERMINAL_FONT_SIZE, AppSettings.MAX_TERMINAL_FONT_SIZE)
+        context.dataStore.edit { it[Keys.TERMINAL_FONT_SIZE] = safe }
     }
 
     suspend fun setAgentMode(mode: AgentMode) {

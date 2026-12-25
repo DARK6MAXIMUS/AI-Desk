@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -33,9 +34,19 @@ class HomeViewModel(private val repo: HomeRepository) : ViewModel() {
     private val query = MutableStateFlow("")
     val searchQuery: StateFlow<String> = query
 
-    val chats: StateFlow<List<ChatEntity>> = query
-        .debounce(250)
-        .flatMapLatest { q -> if (q.isBlank()) repo.observeActiveChats() else repo.searchActiveChats(q) }
+    private val notesOnly = MutableStateFlow(false)
+    val notesFilter: StateFlow<Boolean> = notesOnly
+
+    fun toggleNotesFilter() {
+        notesOnly.value = !notesOnly.value
+    }
+
+    val chats: StateFlow<List<ChatEntity>> = combine(
+        query
+            .debounce(250)
+            .flatMapLatest { q -> if (q.isBlank()) repo.observeActiveChats() else repo.searchActiveChats(q) },
+        notesOnly
+    ) { list, onlyNotes -> if (onlyNotes) list.filter { it.isNote } else list }
         .catch { emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

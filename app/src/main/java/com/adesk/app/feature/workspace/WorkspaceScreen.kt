@@ -48,6 +48,8 @@ fun WorkspaceScreen(
     initialChatId: Long?,
     onOpenChatInfo: (Long) -> Unit,
     onOpenTerminal: () -> Unit,
+    onOpenNetScan: () -> Unit,
+    onOpenSsh: () -> Unit,
     onOpenProviders: () -> Unit,
     onOpenPrompts: () -> Unit,
     onOpenArchive: () -> Unit,
@@ -119,7 +121,9 @@ fun WorkspaceScreen(
                 onOpenArchive = onOpenArchive,
                 onOpenThemes = onOpenThemes,
                 onOpenUpdate = onOpenUpdate,
-                onOpenTerminal = onOpenTerminal
+                onOpenTerminal = onOpenTerminal,
+                onOpenNetScan = onOpenNetScan,
+                onOpenSsh = onOpenSsh
             )
         }
     }

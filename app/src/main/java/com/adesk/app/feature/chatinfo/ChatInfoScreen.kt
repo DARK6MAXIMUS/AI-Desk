@@ -93,6 +93,8 @@ fun ChatInfoScreen(
                 )
                 ChatFactsCard(ui = ui)
                 ChatActionsCard(
+                    isNote = ui.isNote,
+                    onToggleNote = vm::toggleNote,
                     onDuplicate = { vm.duplicate(onOpenChat) },
                     onArchive = vm::archive,
                     onDelete = vm::askDelete

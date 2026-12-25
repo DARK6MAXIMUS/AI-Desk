@@ -17,8 +17,8 @@ android {
         applicationId = "com.adesk.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 115
-        versionName = "0.5.0B"
+        versionCode = 116
+        versionName = "0.6.0B"
         val githubRepo = providers.gradleProperty("GITHUB_REPO").orElse("").get()
         val defaultGithubUrl = if (githubRepo.isNotBlank()) {
             "https://github.com/$githubRepo/releases/latest/download/update.json"
@@ -136,6 +136,7 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     implementation("com.github.termux.termux-app:terminal-view:v0.119.0-beta.3")
     implementation("com.github.termux.termux-app:terminal-emulator:v0.119.0-beta.3")
+    implementation("com.github.mwiede:jsch:2.28.10")
     baselineProfile(project(":baselineprofile"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

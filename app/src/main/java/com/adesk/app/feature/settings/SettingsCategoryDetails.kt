@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.adesk.app.BuildConfig
-import com.adesk.app.core.datastore.AgentMode
 import com.adesk.app.core.datastore.AppSettings
 import com.adesk.app.core.design.component.AnimatedAppLogo
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
@@ -30,7 +29,6 @@ import com.adesk.app.core.design.component.screenHorizontalPadding
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.util.AppLogger
 import com.adesk.app.feature.settings.component.BubbleSection
-import com.adesk.app.feature.settings.component.ChoiceChips
 import com.adesk.app.feature.settings.component.GenerationSection
 import com.adesk.app.feature.settings.component.SectionCard
 import com.adesk.app.feature.settings.component.SwitchRow
@@ -138,45 +136,6 @@ private fun LazyListScope.aiItems(
                 onSetLimit = vm::setChatTokenLimit,
                 onSetContext = vm::setContextTokens
             )
-        }
-    }
-}
-
-private fun LazyListScope.terminalItems(
-    settings: AppSettings,
-    vm: SettingsViewModel,
-    nav: SettingsNavigation
-) {
-    item(key = "terminal") {
-        Box(Modifier.animateItem()) {
-            SectionCard(
-                "Терминал",
-                "Интерактивный PTY-терминал на движке Termux: полноэкранные программы, цвета, прокрутка и дополнительные клавиши. " +
-                    "Внутри терминала кнопка «Расширения» ставит пакеты из каталога или из файла .zip/.sh с проверкой. " +
-                    "Агент ИИ тоже может управлять расширениями командами pkg."
-            ) {
-                TextButton(onClick = nav.openTerminal) { Text("Открыть терминал") }
-            }
-        }
-    }
-    item(key = "agent_mode") {
-        Box(Modifier.animateItem()) {
-            SectionCard(
-                "Режим работы ИИ с терминалом",
-                "Режим можно быстро переключить в док-баре прямо в чате."
-            ) {
-                ChoiceChips(
-                    options = AgentMode.values().map { it.title to it },
-                    selected = settings.agentMode,
-                    onSelect = vm::setAgentMode
-                )
-                Spacer(Modifier.height(DesignTokens.spaceXs))
-                Text(
-                    settings.agentMode.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
     }
 }

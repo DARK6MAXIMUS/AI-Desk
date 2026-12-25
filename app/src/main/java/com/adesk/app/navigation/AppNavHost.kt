@@ -40,8 +40,10 @@ import com.adesk.app.core.design.theme.LocalAppSettings
 import com.adesk.app.di.AppGraph
 import com.adesk.app.feature.archive.ArchiveScreen
 import com.adesk.app.feature.chatinfo.ChatInfoScreen
+import com.adesk.app.feature.netscan.NetScanScreen
 import com.adesk.app.feature.prompts.PromptsScreen
 import com.adesk.app.feature.providers.ProvidersScreen
+import com.adesk.app.feature.ssh.SshScreen
 import com.adesk.app.feature.terminal.TerminalScreen
 import com.adesk.app.feature.themes.ThemesScreen
 import com.adesk.app.feature.update.UpdateScreen
@@ -121,6 +123,8 @@ private fun NavHostContent() {
                 initialChatId = route.chatId.takeIf { it > 0L },
                 onOpenChatInfo = { id -> navController.navigate(ChatInfoRoute(id)) },
                 onOpenTerminal = { navController.navigate(TerminalRoute) },
+                onOpenNetScan = { navController.navigate(NetScanRoute) },
+                onOpenSsh = { navController.navigate(SshRoute) },
                 onOpenProviders = { navController.navigate(ProvidersRoute) },
                 onOpenPrompts = { navController.navigate(PromptsRoute) },
                 onOpenArchive = { navController.navigate(ArchiveRoute) },
@@ -134,6 +138,8 @@ private fun NavHostContent() {
         composable<ThemesRoute> { ThemesScreen(onBack = { navController.popBackStack() }) }
         composable<UpdateRoute> { UpdateScreen(onBack = { navController.popBackStack() }) }
         composable<TerminalRoute> { TerminalScreen(onBack = { navController.popBackStack() }) }
+        composable<NetScanRoute> { NetScanScreen(onBack = { navController.popBackStack() }) }
+        composable<SshRoute> { SshScreen(onBack = { navController.popBackStack() }) }
         composable<ChatInfoRoute> { entry ->
             val route = entry.toRoute<ChatInfoRoute>()
             ChatInfoScreen(

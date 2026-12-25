@@ -9,3 +9,7 @@
 # Termux terminal-emulator и terminal-view: JNI-методы libtermux.so и View-клиенты.
 -keep class com.termux.terminal.** { *; }
 -keep class com.termux.view.** { *; }
+
+# JSch (SSH-клиент): не вырезать классы аутентификации и алгоритмов.
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn com.jcraft.jsch.**

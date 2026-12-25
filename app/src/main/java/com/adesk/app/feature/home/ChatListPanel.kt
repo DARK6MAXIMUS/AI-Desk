@@ -68,6 +68,7 @@ fun ChatListPanel(
     val chats by vm.chats.collectAsStateWithLifecycle()
     val providers by vm.providers.collectAsStateWithLifecycle()
     val query by vm.searchQuery.collectAsStateWithLifecycle()
+    val notesOnly by vm.notesFilter.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
     val updateState by vm.updateState.collectAsStateWithLifecycle()
     val tokenLimit by vm.tokenLimit.collectAsStateWithLifecycle()
@@ -107,7 +108,9 @@ fun ChatListPanel(
             HomeSearchPanel(
                 query = query,
                 onQueryChange = vm::editQuery,
-                chatsCount = chats.size
+                chatsCount = chats.size,
+                notesOnly = notesOnly,
+                onToggleNotes = vm::toggleNotesFilter
             )
             updateState.available?.let { update ->
                 Card(

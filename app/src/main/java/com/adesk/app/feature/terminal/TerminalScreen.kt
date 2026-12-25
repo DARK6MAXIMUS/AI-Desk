@@ -153,7 +153,7 @@ fun TerminalScreen(onBack: () -> Unit) {
     ui.pkgResult?.let { result ->
         AlertDialog(
             onDismissRequest = vm::clearPkgResult,
-            title = { Text("Результат pkg") },
+            title = { Text("Результат команды") },
             text = {
                 Column(
                     Modifier

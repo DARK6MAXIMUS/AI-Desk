@@ -9,11 +9,15 @@ import com.adesk.app.core.util.DeviceProfile
 import com.adesk.app.core.util.MemoryPolicy
 import com.adesk.app.shared.data.local.AiDeskDatabase
 import com.adesk.app.shared.data.media.BackgroundStore
+import com.adesk.app.shared.data.network.NetworkScanner
+import com.adesk.app.shared.data.network.NetworkTools
 import com.adesk.app.shared.data.remote.AiApi
 import com.adesk.app.shared.data.repository.ChatRepository
 import com.adesk.app.shared.data.repository.PromptRepository
 import com.adesk.app.shared.data.repository.ProviderRepository
 import com.adesk.app.shared.data.security.KeyVault
+import com.adesk.app.shared.data.ssh.SshManager
+import com.adesk.app.shared.data.ssh.SshTools
 import com.adesk.app.shared.data.terminal.TerminalEngine
 import com.adesk.app.shared.data.terminal.TerminalExecutor
 import com.adesk.app.shared.data.terminal.TerminalExtensionManager
@@ -67,7 +71,11 @@ class AppContainer(context: Context) {
     val terminalEngine = TerminalEngine(context)
     val terminalHistory = TerminalHistoryStore(java.io.File(context.filesDir, "terminal/journal.json"))
     val terminalExtensions = TerminalExtensionManager(context, json, httpClient)
-    val terminalExecutor = TerminalExecutor(terminalEngine, terminalExtensions)
+    val networkScanner = NetworkScanner(context)
+    val networkTools = NetworkTools(networkScanner)
+    val sshManager = SshManager(context)
+    val sshTools = SshTools(sshManager)
+    val terminalExecutor = TerminalExecutor(terminalEngine, terminalExtensions, networkTools, sshTools)
     val agentCommandRunner = AgentCommandRunner(terminalExecutor, terminalHistory)
 
     init {

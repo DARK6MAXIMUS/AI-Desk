@@ -198,6 +198,8 @@ private fun FactRow(label: String, value: String) {
 
 @Composable
 internal fun ChatActionsCard(
+    isNote: Boolean,
+    onToggleNote: () -> Unit,
     onDuplicate: () -> Unit,
     onArchive: () -> Unit,
     onDelete: () -> Unit
@@ -213,6 +215,7 @@ internal fun ChatActionsCard(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(DesignTokens.spaceS)
             )
+            ActionRow(if (isNote) "Снять отметку «Заметка»" else "Пометить как заметку", onToggleNote)
             ActionRow("Сделать копию чата", onDuplicate)
             ActionRow("Убрать в архив", onArchive)
             ActionRow("Удалить чат навсегда", onDelete, danger = true)

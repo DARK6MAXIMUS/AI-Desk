@@ -49,6 +49,10 @@ style:
     active: false
   WildcardImport:
     active: false
+  ThrowsCount:
+    active: false
+  UseRequire:
+    active: false
   ReturnCount:
     active: true
     max: 8

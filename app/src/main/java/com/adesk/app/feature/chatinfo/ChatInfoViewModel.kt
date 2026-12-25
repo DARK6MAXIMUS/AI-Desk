@@ -139,6 +139,19 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
         }
     }
 
+    fun toggleNote() {
+        val next = !_ui.value.isNote
+        viewModelScope.launch {
+            repo.setNote(chatId, next)
+            _ui.update {
+                it.copy(
+                    isNote = next,
+                    message = if (next) "Чат помечен как заметка" else "Отметка «Заметка» снята"
+                )
+            }
+        }
+    }
+
     fun duplicate(onCreated: (Long) -> Unit) {
         viewModelScope.launch {
             repo.duplicate(chatId).fold(

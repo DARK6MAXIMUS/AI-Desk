@@ -30,4 +30,10 @@ data object UpdateRoute
 data object TerminalRoute
 
 @Serializable
+data object NetScanRoute
+
+@Serializable
+data object SshRoute
+
+@Serializable
 data class ChatInfoRoute(val chatId: Long)

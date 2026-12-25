@@ -51,9 +51,16 @@ object TerminalCommandGuard {
         "od", "hexdump", "strings", "true", "false", "getprop", "find"
     )
 
+    private val appHandledRegex = Regex(
+        """^(pkg|netscan|ssh)(?:\s+(?:"[^"]*"|'[^']*'|[^\s;&|`<>]+))*\s*$"""
+    )
+
     fun classify(command: String): GuardDecision {
         val trimmed = command.trim()
         if (trimmed.isEmpty()) return GuardDecision(GuardVerdict.DENY, "пустая команда")
+        if (appHandledRegex.matches(trimmed)) {
+            return GuardDecision(GuardVerdict.CONFIRM, "команда выполняется приложением и требует подтверждения")
+        }
         for ((regex, reason) in denyRules) {
             if (regex.containsMatchIn(trimmed)) return GuardDecision(GuardVerdict.DENY, reason)
         }
