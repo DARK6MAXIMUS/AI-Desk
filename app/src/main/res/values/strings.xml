@@ -1,3 +1,83 @@
 <resources>
     <string name="app_name">AIDesk</string>
+
+    <!-- Content descriptions (доступность) -->
+    <string name="cd_back">Назад</string>
+    <string name="cd_clear_search">Очистить поиск</string>
+    <string name="cd_copied">Скопировано</string>
+    <string name="cd_copy_code">Копировать код</string>
+    <string name="cd_download_code">Скачать код файлом</string>
+
+    <!-- CodeBlock -->
+    <string name="cb_error_no_stream">Нет потока</string>
+    <string name="msg_code_saved_to_file">Код сохранён в файл</string>
+    <string name="msg_code_save_failed">Не удалось сохранить файл</string>
+    <string name="msg_code_copied">Код скопирован</string>
+
+    <!-- MessageContextMenu -->
+    <string name="mcm_copy_text">Копировать текст</string>
+    <string name="mcm_select_text">Выделить часть текста</string>
+    <string name="mcm_edit_message">Изменить сообщение</string>
+
+    <!-- EmptyChatState -->
+    <string name="ecs_subtitle">Выберите чат слева или создайте новый. Потяните вправо — список чатов, потяните влево — настройки.</string>
+    <string name="ecs_button_chats">К списку чатов</string>
+    <string name="ecs_button_settings">Настройки</string>
+
+    <!-- HelpDialog -->
+    <string name="hd_title">Как пользоваться AI Desk</string>
+    <string name="hd_intro">AI Desk — чат с искусственным интеллектом и встроенный терминал. Ниже — короткие шаги для первого запуска.</string>
+
+    <string name="hd_section_1">1. Первый запуск</string>
+    <string name="hd_step_1_title">Подключите сервис ИИ</string>
+    <string name="hd_step_1_body">Свайпните влево от чата в раздел «Настройки» → «ИИ и сервисы» → «Сервисы ИИ» → «Добавить». Укажите название, адрес (обычно заканчивается на /v1) и ключ доступа из личного кабинета сервиса. Нажмите «Проверить связь»: появятся доступные модели.</string>
+    <string name="hd_step_2_title">Создайте чат</string>
+    <string name="hd_step_2_body">Свайпните вправо от чата — откроется список чатов. Нажмите «Новый чат», выберите сервис, модель и напишите название. Чат откроется в центре.</string>
+    <string name="hd_step_3_title">Напишите сообщение</string>
+    <string name="hd_step_3_body">Внизу чата введите вопрос и нажмите кнопку отправки. Во время ответа кнопка отправки становится кнопкой остановки.</string>
+
+    <string name="hd_section_2">2. Рабочее пространство</string>
+    <string name="hd_term_3panels_title">Три панели</string>
+    <string name="hd_term_3panels_body">В центре — выбранный чат, слева — список чатов, справа — настройки. Потяните вправо — список чатов, потяните влево — настройки. Короткий свайп сам доводит панель до конца. В верхних панелях есть кнопки этих переходов. Системная кнопка «Назад» с боковой панели возвращает к чату.</string>
+    <string name="hd_term_notes_title">Заметки</string>
+    <string name="hd_term_notes_body">Чат можно пометить как заметку: в списке чатов откройте меню чата (три точки) → «Пометить как заметку» или в верхнем меню чата. Заметки показываются сверху и отмечены значком.</string>
+
+    <string name="hd_section_3">3. Сообщения и копирование</string>
+    <string name="hd_term_copy_title">Копирование и выделение</string>
+    <string name="hd_term_copy_body">Долгое нажатие на сообщение открывает меню: «Копировать текст», «Выделить часть текста», «Изменить сообщение» (для своих). В режиме выделения тяните маркеры, затем скопируйте через системное меню; «Назад» выходит из режима. В блоках кода есть кнопка копирования, а сам код можно выделять.</string>
+    <string name="hd_term_attachments_title">Вложения</string>
+    <string name="hd_term_attachments_body">Скрепка внизу чата добавляет текст, PDF, DOCX или изображение. Документы до 20 МБ, изображения до 8 МБ. В запрос к ИИ попадает до 12 000 символов текста документов.</string>
+    <string name="hd_term_edit_title">Правка и повтор</string>
+    <string name="hd_term_edit_body">Своё сообщение можно изменить — ИИ ответит заново. У ошибки ответа есть кнопка «Попробовать снова».</string>
+
+    <string name="hd_section_4">4. Инструкции и лимиты</string>
+    <string name="hd_term_instruction_title">Инструкция для ИИ</string>
+    <string name="hd_term_instruction_body">В настройках → «ИИ и сервисы» → «Инструкции для ИИ». Встроенная инструкция написана на английском и требует отвечать по-русски. Свои инструкции можно создавать, редактировать, удалять, дублировать и двигать стрелками вверх/вниз.</string>
+    <string name="hd_term_tokens_title">Токены и контекст</string>
+    <string name="hd_term_tokens_body">Токен — единица текста. Общий лимит чата по умолчанию 400 000, его можно изменить в настройках, а свой лимит чата — в окне «О чате». Окно контекста модели (по умолчанию 32 000 токенов) ограничивает, сколько последних сообщений уходит в ИИ за один запрос; длинный вывод терминала обрезается.</string>
+
+    <string name="hd_section_5">5. Терминал</string>
+    <string name="hd_step_terminal_title">Как писать в терминале</string>
+    <string name="hd_step_terminal_body">Откройте «Настройки» → «Терминал и агент» → «Открыть терминал». Нажмите на область терминала — появится клавиатура. Работает настоящая PTY-сессия Termux: полноэкранные программы, цвета, прокрутка. Снизу — Esc, Tab, Ctrl, стрелки, Home, End; сверху — «Расширения», «Журнал», «Перезапустить».</string>
+    <string name="hd_step_extensions_title">Расширения (пакеты)</string>
+    <string name="hd_step_extensions_body">Кнопка «Расширения» открывает каталог: «Система», «Сеть», «Диск», «Заметки», «Калькулятор». После установки команда сразу работает в терминале, например sysinfo или notes add текст. В терминале можно набрать pkg list, pkg search слово, pkg install id, pkg remove id, pkg update — результат появится в окне AI Desk.</string>
+    <string name="hd_step_install_file_title">Установка из файла</string>
+    <string name="hd_step_install_file_body">В окне «Расширения» нажмите «Установить из файла» и выберите .zip (внутри manifest.json и скрипт) или .sh. Файл обязательно проверяется: размер, кодировка UTF-8, отсутствие двоичных символов, безопасные пути, имена команд и синтаксис оболочкой sh -n без выполнения.</string>
+    <string name="hd_step_modes_title">Режимы ИИ с терминалом</string>
+    <string name="hd_step_modes_body">В док-баре чата чип «Режим». «Терминал»: безопасные чтения ИИ выполняет сам, остальные команды — после подтверждения, опасные (сеть, системное управление, данные приложения, рекурсивное удаление) запрещены. «Безопасно»: ИИ предлагает команды, вы подтверждаете. «Чтение»: команды не выполняются. Все команды ИИ видны в «Журнале».</string>
+
+    <string name="hd_section_6">6. Обновления и приватность</string>
+    <string name="hd_term_update_title">Обновления</string>
+    <string name="hd_term_update_body">«Настройки» → «Приложение» → «Обновления»: проверка и установка новой версии по воздуху. Если доступно обновление, в списке чатов появится плашка.</string>
+    <string name="hd_term_privacy_title">Приватность</string>
+    <string name="hd_term_privacy_body">Ключи доступа шифруются Android Keystore и не пишутся в логи. Текст переписки в лог не попадает. Данные отправляются только выбранному вами сервису ИИ; разрешения интернета в проекте используются для запросов к нему, OTA и каталога расширений.</string>
+    <string name="hd_confirm">Понятно</string>
+
+    <!-- Markdown callouts -->
+    <string name="callout_note">Заметка</string>
+    <string name="callout_tip">Совет</string>
+    <string name="callout_important">Важно</string>
+    <string name="callout_warning">Внимание</string>
+    <string name="callout_danger">Осторожно</string>
+    <string name="callout_quote">Цитата</string>
 </resources>

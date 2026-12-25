@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.adesk.app.R
 import com.adesk.app.core.design.theme.DesignTokens
 import kotlin.math.roundToInt
 
@@ -43,6 +45,9 @@ fun MessageContextMenu(
     if (!expanded) return
     FlushLayoutOnPopupDismiss(true)
     val marginPx = with(LocalDensity.current) { 8.dp.toPx() }
+    val mcmCopyText = stringResource(R.string.mcm_copy_text)
+    val mcmSelectText = stringResource(R.string.mcm_select_text)
+    val mcmEditMessage = stringResource(R.string.mcm_edit_message)
     Popup(
         popupPositionProvider = object : PopupPositionProvider {
             override fun calculatePosition(
@@ -75,7 +80,7 @@ fun MessageContextMenu(
             ) {
                 if (canCopy) {
                     DropdownMenuItem(
-                        text = { Text("Копировать текст") },
+                        text = { Text(mcmCopyText) },
                         onClick = {
                             onDismiss()
                             onCopy()
@@ -84,7 +89,7 @@ fun MessageContextMenu(
                 }
                 if (canSelect) {
                     DropdownMenuItem(
-                        text = { Text("Выделить часть текста") },
+                        text = { Text(mcmSelectText) },
                         onClick = {
                             onDismiss()
                             onSelectText()
@@ -93,7 +98,7 @@ fun MessageContextMenu(
                 }
                 if (canEdit) {
                     DropdownMenuItem(
-                        text = { Text("Изменить сообщение") },
+                        text = { Text(mcmEditMessage) },
                         onClick = {
                             onDismiss()
                             onEdit()

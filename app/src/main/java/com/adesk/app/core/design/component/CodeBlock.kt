@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.adesk.app.R
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.design.theme.LocalAppSettings
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +63,10 @@ fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
     val context = LocalContext.current
     val messenger = LocalAppMessenger.current
     val scope = rememberCoroutineScope()
+    val errorNoStream = stringResource(R.string.cb_error_no_stream)
+    val msgCodeSaved = stringResource(R.string.msg_code_saved_to_file)
+    val msgCodeSaveFailed = stringResource(R.string.msg_code_save_failed)
+    val msgCodeCopied = stringResource(R.string.msg_code_copied)
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) {
         if (copied) {
@@ -77,20 +83,18 @@ fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
                     runCatching {
                         context.contentResolver.openOutputStream(uri)?.use {
                             it.write(code.toByteArray(Charsets.UTF_8))
-                        } ?: error("Нет потока")
+                        } ?: error(errorNoStream)
                     }.isSuccess
                 }
-                messenger(if (ok) "Код сохранён в файл" else "Не удалось сохранить файл")
+                messenger(if (ok) msgCodeSaved else msgCodeSaveFailed)
             }
         }
     }
-    val scale = LocalAppSettings.current.chatTextScale.coerceIn(0.8f, 1.5f)
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val colors = CodeColors(
         base = MaterialTheme.colorScheme.onSurface,
         keyword = MaterialTheme.colorScheme.primary,
-        string = if (isDark) Color(0xFF9CCC65) else Color(0xFF2E7D32),
-        number = if (isDark) Color(0xFFFFB74D) else Color(0xFFB26A00),
+        string = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF9CCC65) else Color(0xFF2E7D32),
+        number = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFFFB74D) else Color(0xFFB26A00),
         comment = MaterialTheme.colorScheme.onSurfaceVariant
     )
     val highlighted = remember(code, language, colors, highlight) {
@@ -122,13 +126,13 @@ fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
                     onClick = {
                         clipboard.setText(AnnotatedString(code))
                         copied = true
-                        messenger("Код скопирован")
+                        messenger(msgCodeCopied)
                     },
                     modifier = Modifier.size(DesignTokens.iconSizeM)
                 ) {
                     Icon(
                         if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,
-                        contentDescription = if (copied) "Скопировано" else "Копировать код",
+                        contentDescription = if (copied) stringResource(R.string.cd_copied) else stringResource(R.string.cd_copy_code),
                         modifier = Modifier.size(18.dp),
                         tint = if (copied) {
                             MaterialTheme.colorScheme.primary
@@ -147,15 +151,15 @@ fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
                 ) {
                     Icon(
                         Icons.Outlined.Download,
-                        contentDescription = "Скачать код файлом",
+                        contentDescription = stringResource(R.string.cd_download_code),
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             val codeStyle = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = MaterialTheme.typography.bodyMedium.fontSize * scale,
-                lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * scale
+                fontSize = MaterialTheme.typography.bodyMedium.fontSize * LocalAppSettings.current.chatTextScale.coerceIn(0.8f, 1.5f),
+                lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * LocalAppSettings.current.chatTextScale.coerceIn(0.8f, 1.5f)
             )
             SelectionContainer(
                 modifier = Modifier

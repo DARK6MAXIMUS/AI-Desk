@@ -16,7 +16,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.adesk.app.R
 import com.adesk.app.core.design.theme.DesignTokens
 
 /**
@@ -27,7 +29,7 @@ import com.adesk.app.core.design.theme.DesignTokens
 fun HelpDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Как пользоваться AI Desk") },
+        title = { Text(stringResource(R.string.hd_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -35,88 +37,88 @@ fun HelpDialog(onDismiss: () -> Unit) {
                 }
                 Spacer(Modifier.height(DesignTokens.spaceS))
                 Text(
-                    "AI Desk — чат с искусственным интеллектом и встроенный терминал. Ниже — короткие шаги для первого запуска.",
+                    stringResource(R.string.hd_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                HelpSection("1. Первый запуск")
+                HelpSection(stringResource(R.string.hd_section_1))
                 HelpStep(
-                    "Подключите сервис ИИ",
-                    "Свайпните влево от чата в раздел «Настройки» → «ИИ и сервисы» → «Сервисы ИИ» → «Добавить». Укажите название, адрес (обычно заканчивается на /v1) и ключ доступа из личного кабинета сервиса. Нажмите «Проверить связь»: появятся доступные модели."
+                    stringResource(R.string.hd_step_1_title),
+                    stringResource(R.string.hd_step_1_body)
                 )
                 HelpStep(
-                    "Создайте чат",
-                    "Свайпните вправо от чата — откроется список чатов. Нажмите «Новый чат», выберите сервис, модель и напишите название. Чат откроется в центре."
+                    stringResource(R.string.hd_step_2_title),
+                    stringResource(R.string.hd_step_2_body)
                 )
                 HelpStep(
-                    "Напишите сообщение",
-                    "Внизу чата введите вопрос и нажмите кнопку отправки. Во время ответа кнопка отправки становится кнопкой остановки."
+                    stringResource(R.string.hd_step_3_title),
+                    stringResource(R.string.hd_step_3_body)
                 )
 
-                HelpSection("2. Рабочее пространство")
+                HelpSection(stringResource(R.string.hd_section_2))
                 HelpTerm(
-                    "Три панели",
-                    "В центре — выбранный чат, слева — список чатов, справа — настройки. Потяните вправо — список чатов, потяните влево — настройки. Короткий свайп сам доводит панель до конца. В верхних панелях есть кнопки этих переходов. Системная кнопка «Назад» с боковой панели возвращает к чату."
+                    stringResource(R.string.hd_term_3panels_title),
+                    stringResource(R.string.hd_term_3panels_body)
                 )
                 HelpTerm(
-                    "Заметки",
-                    "Чат можно пометить как заметку: в списке чатов откройте меню чата (три точки) → «Пометить как заметку» или в верхнем меню чата. Заметки показываются сверху и отмечены значком."
+                    stringResource(R.string.hd_term_notes_title),
+                    stringResource(R.string.hd_term_notes_body)
                 )
 
-                HelpSection("3. Сообщения и копирование")
+                HelpSection(stringResource(R.string.hd_section_3))
                 HelpTerm(
-                    "Копирование и выделение",
-                    "Долгое нажатие на сообщение открывает меню: «Копировать текст», «Выделить часть текста», «Изменить сообщение» (для своих). В режиме выделения тяните маркеры, затем скопируйте через системное меню; «Назад» выходит из режима. В блоках кода есть кнопка копирования, а сам код можно выделять."
+                    stringResource(R.string.hd_term_copy_title),
+                    stringResource(R.string.hd_term_copy_body)
                 )
                 HelpTerm(
-                    "Вложения",
-                    "Скрепка внизу чата добавляет текст, PDF, DOCX или изображение. Документы до 20 МБ, изображения до 8 МБ. В запрос к ИИ попадает до 12 000 символов текста документов."
+                    stringResource(R.string.hd_term_attachments_title),
+                    stringResource(R.string.hd_term_attachments_body)
                 )
                 HelpTerm(
-                    "Правка и повтор",
-                    "Своё сообщение можно изменить — ИИ ответит заново. У ошибки ответа есть кнопка «Попробовать снова»."
+                    stringResource(R.string.hd_term_edit_title),
+                    stringResource(R.string.hd_term_edit_body)
                 )
 
-                HelpSection("4. Инструкции и лимиты")
+                HelpSection(stringResource(R.string.hd_section_4))
                 HelpTerm(
-                    "Инструкция для ИИ",
-                    "В настройках → «ИИ и сервисы» → «Инструкции для ИИ». Встроенная инструкция написана на английском и требует отвечать по-русски. Свои инструкции можно создавать, редактировать, удалять, дублировать и двигать стрелками вверх/вниз."
+                    stringResource(R.string.hd_term_instruction_title),
+                    stringResource(R.string.hd_term_instruction_body)
                 )
                 HelpTerm(
-                    "Токены и контекст",
-                    "Токен — единица текста. Общий лимит чата по умолчанию 400 000, его можно изменить в настройках, а свой лимит чата — в окне «О чате». Окно контекста модели (по умолчанию 32 000 токенов) ограничивает, сколько последних сообщений уходит в ИИ за один запрос; длинный вывод терминала обрезается."
+                    stringResource(R.string.hd_term_tokens_title),
+                    stringResource(R.string.hd_term_tokens_body)
                 )
 
-                HelpSection("5. Терминал")
+                HelpSection(stringResource(R.string.hd_section_5))
                 HelpStep(
-                    "Как писать в терминале",
-                    "Откройте «Настройки» → «Терминал и агент» → «Открыть терминал». Нажмите на область терминала — появится клавиатура. Работает настоящая PTY-сессия Termux: полноэкранные программы, цвета, прокрутка. Снизу — Esc, Tab, Ctrl, стрелки, Home, End; сверху — «Расширения», «Журнал», «Перезапустить»."
+                    stringResource(R.string.hd_step_terminal_title),
+                    stringResource(R.string.hd_step_terminal_body)
                 )
                 HelpStep(
-                    "Расширения (пакеты)",
-                    "Кнопка «Расширения» открывает каталог: «Система», «Сеть», «Диск», «Заметки», «Калькулятор». После установки команда сразу работает в терминале, например sysinfo или notes add текст. В терминале можно набрать pkg list, pkg search слово, pkg install id, pkg remove id, pkg update — результат появится в окне AI Desk."
+                    stringResource(R.string.hd_step_extensions_title),
+                    stringResource(R.string.hd_step_extensions_body)
                 )
                 HelpStep(
-                    "Установка из файла",
-                    "В окне «Расширения» нажмите «Установить из файла» и выберите .zip (внутри manifest.json и скрипт) или .sh. Файл обязательно проверяется: размер, кодировка UTF-8, отсутствие двоичных символов, безопасные пути, имена команд и синтаксис оболочкой sh -n без выполнения."
+                    stringResource(R.string.hd_step_install_file_title),
+                    stringResource(R.string.hd_step_install_file_body)
                 )
                 HelpStep(
-                    "Режимы ИИ с терминалом",
-                    "В док-баре чата чип «Режим». «Терминал»: безопасные чтения ИИ выполняет сам, остальные команды — после подтверждения, опасные (сеть, системное управление, данные приложения, рекурсивное удаление) запрещены. «Безопасно»: ИИ предлагает команды, вы подтверждаете. «Чтение»: команды не выполняются. Все команды ИИ видны в «Журнале»."
+                    stringResource(R.string.hd_step_modes_title),
+                    stringResource(R.string.hd_step_modes_body)
                 )
 
-                HelpSection("6. Обновления и приватность")
+                HelpSection(stringResource(R.string.hd_section_6))
                 HelpTerm(
-                    "Обновления",
-                    "«Настройки» → «Приложение» → «Обновления»: проверка и установка новой версии по воздуху. Если доступно обновление, в списке чатов появится плашка."
+                    stringResource(R.string.hd_term_update_title),
+                    stringResource(R.string.hd_term_update_body)
                 )
                 HelpTerm(
-                    "Приватность",
-                    "Ключи доступа шифруются Android Keystore и не пишутся в логи. Текст переписки в лог не попадает. Данные отправляются только выбранному вами сервису ИИ; разрешения интернета в проекте используются для запросов к нему, OTA и каталога расширений."
+                    stringResource(R.string.hd_term_privacy_title),
+                    stringResource(R.string.hd_term_privacy_body)
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Понятно") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.hd_confirm)) } }
     )
 }
 

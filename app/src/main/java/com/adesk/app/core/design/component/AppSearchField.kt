@@ -18,8 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.adesk.app.R
 import com.adesk.app.core.design.theme.DesignTokens
 
 /**
@@ -51,7 +53,7 @@ fun AppSearchField(
                     enabled = value.isNotEmpty(),
                     modifier = Modifier.alpha(clearAlpha)
                 ) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Очистить поиск")
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.cd_clear_search))
                 }
             }
         },

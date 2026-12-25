@@ -8,10 +8,10 @@
 - **Каталог:** `D:\AIDesk`.
 - **Пакет:** `com.adesk.app`.
 - **Репозиторий:** `https://github.com/DARK6MAXIMUS/AI-Desk.git`, ветка `main`, рабочее дерево чистое, `main` совпадает с `origin/main`.
-- **Версия:** `versionName = "0.6.6B"`, `versionCode = 122` (`app/build.gradle.kts`, строки 18–19).
-- **Последний релиз:** тег `v0.6.6B` (после релиза 0.6.4B), GitHub Release публикуется через `release.bat`, OTA-манифест доступен.
+- **Версия:** `versionName = "0.6.7B"`, `versionCode = 123` (`app/build.gradle.kts`, строки 18–19).
+- **Последний релиз:** тег `v0.6.7B` (после релиза 0.6.6B), GitHub Release публикуется через `release.bat`, OTA-манифест доступен.
 - **Размер кода:** около 205 файлов `.kt` в `app/src/main/java/com/adesk/app`, 16 файлов тестов в `app/src/test`, 2 инструментальных теста в `app/src/androidTest`.
-- **Крупные изменения 0.6.6B:** исправлен уезд док-бара ввода при клавиатуре (`enableEdgeToEdge()`, `WindowInsets.navigationBars.union(WindowInsets.ime)` в `InputDock` и `TerminalExtraKeys`, `imePadding()` на экранах с полями); пересоздание `env.sh` при старте и безопасная передача аргументов интерактивных `pkg/netscan/ssh` через строки запроса (кавычки и `;` внутри кавычек не попадают в локальную оболочку); добавлены `MigrationTest` (5→6, 6→7, 7→8) и `WorkspaceSmokeTest`; исправлена подпись «Остановлено» в сканере сети.
+- **Крупные изменения 0.6.7B:** русские строки интерфейса вынесены в `res/values/strings.xml` (`AppTopBar`, `AppSearchField`, `CodeBlock`, `MessageContextMenu`, `EmptyChatState`, `HelpDialog` используют `stringResource`); метки `CalloutType` парсера Markdown оставлены в коде. **Крупные изменения 0.6.6B:** исправлен уезд док-бара ввода при клавиатуре (`enableEdgeToEdge()`, `WindowInsets.navigationBars.union(WindowInsets.ime)` в `InputDock` и `TerminalExtraKeys`, `imePadding()` на экранах с полями); пересоздание `env.sh` при старте и безопасная передача аргументов интерактивных `pkg/netscan/ssh` через строки запроса (кавычки и `;` внутри кавычек не попадают в локальную оболочку); добавлены `MigrationTest` (5→6, 6→7, 7→8) и `WorkspaceSmokeTest`; исправлена подпись «Остановлено» в сканере сети.
 
 ## 2. Стек и сборка
 
