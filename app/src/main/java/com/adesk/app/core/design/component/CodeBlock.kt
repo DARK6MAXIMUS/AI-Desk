@@ -1,19 +1,12 @@
 package com.adesk.app.core.design.component
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Save
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -23,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -45,7 +37,6 @@ private data class CodeColors(
 
 @Composable
 fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
-    val context = LocalContext.current
     val scale = LocalAppSettings.current.chatTextScale.coerceIn(0.8f, 1.5f)
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val colors = CodeColors(
@@ -58,18 +49,6 @@ fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
     val highlighted = remember(code, language, colors, highlight) {
         if (highlight) highlightCode(code, language, colors) else AnnotatedString(code)
     }
-    val saveLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/plain")
-    ) { uri ->
-        if (uri != null) {
-            runCatching {
-                val stream = context.contentResolver.openOutputStream(uri)
-                    ?: error("Не удалось открыть файл")
-                stream.use { it.write(code.toByteArray(Charsets.UTF_8)) }
-            }
-        }
-    }
-
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(DesignTokens.radiusS),
@@ -92,20 +71,6 @@ fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(
-                    onClick = {
-                        val ext = extFor(language)
-                        saveLauncher.launch("code_${language.lowercase()}_${System.currentTimeMillis()}.$ext")
-                    },
-                    modifier = Modifier.size(DesignTokens.iconSizeM)
-                ) {
-                    Icon(
-                        Icons.Outlined.Save,
-                        contentDescription = "Сохранить код файлом",
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
             val codeStyle = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = MaterialTheme.typography.bodyMedium.fontSize * scale,
@@ -215,18 +180,3 @@ private fun keywordsFor(lang: String): Set<String> = when (lang) {
     else -> setOf("true", "false", "null")
 }
 
-private fun extFor(lang: String): String = when (lang.lowercase()) {
-    "kotlin" -> "kt"
-    "java" -> "java"
-    "python", "py" -> "py"
-    "json" -> "json"
-    "xml" -> "xml"
-    "html" -> "html"
-    "css" -> "css"
-    "javascript", "js" -> "js"
-    "typescript", "ts" -> "ts"
-    "sql" -> "sql"
-    "bash", "sh", "shell" -> "sh"
-    "yaml", "yml" -> "yml"
-    else -> "txt"
-}

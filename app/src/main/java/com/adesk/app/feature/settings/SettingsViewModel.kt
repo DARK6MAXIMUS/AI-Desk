@@ -51,6 +51,7 @@ class SettingsViewModel(private val repo: SettingsRepository) : ViewModel() {
     fun setBubbleRadius(v: Float) { viewModelScope.launch { repo.setBubbleRadiusDp(v) } }
     fun setBubbleStyle(v: BubbleStyle) { viewModelScope.launch { repo.setBubbleStyle(v) } }
     fun setChatTokenLimit(v: Int) { viewModelScope.launch { repo.setChatTokenLimit(v) } }
+    fun setContextTokens(v: Int) { viewModelScope.launch { repo.setContextTokens(v) } }
     fun setAgentMode(mode: AgentMode) { viewModelScope.launch { repo.setAgentMode(mode) } }
 
     fun cleanupNow() {

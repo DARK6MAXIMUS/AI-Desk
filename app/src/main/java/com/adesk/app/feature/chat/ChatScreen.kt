@@ -1,5 +1,7 @@
 package com.adesk.app.feature.chat
 
+import android.app.Activity
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,10 +48,20 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
-fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
+fun ChatScreen(
+    chatId: Long,
+    onBack: () -> Unit,
+    onOpenInfo: (Long) -> Unit,
+    onOpenTerminal: () -> Unit
+) {
     val app = LocalContext.current.applicationContext as App
     val context = LocalContext.current
     val c = app.container
+    val activity = context as? Activity
+    DisposableEffect(activity) {
+        activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
     val vm: ChatViewModel = viewModel(
         key = "chat_$chatId",
         factory = chatViewModelFactory(chatId)
@@ -156,6 +169,7 @@ fun ChatScreen(chatId: Long, onBack: () -> Unit, onOpenInfo: (Long) -> Unit) {
                 tokenLimit = tokenLimit,
                 onBack = onBack,
                 onOpenInfo = { onOpenInfo(chatId) },
+                onOpenTerminal = onOpenTerminal,
                 vm = vm
             )
         },

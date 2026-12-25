@@ -7,6 +7,7 @@ data class TerminalUiState(
     val input: String = "",
     val running: Boolean = false,
     val homePath: String = "",
+    val workingDir: String = "",
     val message: String? = null
 )
 

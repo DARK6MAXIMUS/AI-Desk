@@ -9,9 +9,6 @@ import com.adesk.app.shared.data.update.UpdateState
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.shared.domain.model.CreateChatResult
 import com.adesk.app.shared.domain.model.ProviderEntity
-import com.adesk.app.shared.domain.usecase.ExportChatUseCase
-import com.adesk.app.shared.domain.usecase.ExportFile
-import com.adesk.app.shared.domain.usecase.ExportFormat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -19,7 +16,6 @@ import kotlinx.coroutines.flow.map
 class HomeRepositoryImpl(
     private val chats: ChatRepository,
     private val providers: ProviderRepository,
-    private val exportUseCase: ExportChatUseCase,
     private val updates: UpdateRepository,
     private val settings: SettingsDataStore
 ) : HomeRepository {
@@ -35,6 +31,4 @@ class HomeRepositoryImpl(
     override suspend fun delete(id: Long) = chats.delete(id)
     override suspend fun duplicate(id: Long): Result<Long> = chats.duplicate(id)
     override suspend fun archive(id: Long) = chats.archive(id)
-    override suspend fun export(chatId: Long, format: ExportFormat): Result<ExportFile> =
-        exportUseCase.build(chatId, format)
 }

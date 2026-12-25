@@ -18,6 +18,7 @@ interface ChatRepository {
     fun observeMessageCount(chatId: Long): Flow<Int>
     fun observeAttachments(chatId: Long): Flow<List<AttachmentMeta>>
     fun observeTokenLimit(): Flow<Long>
+    fun observeChatTokenLimit(chatId: Long): Flow<Long>
     fun observeAgentMode(): Flow<AgentMode>
     suspend fun setAgentMode(mode: AgentMode)
     suspend fun getChat(id: Long): ChatEntity?
@@ -31,7 +32,8 @@ interface ChatRepository {
     suspend fun addMessage(message: MessageEntity): Long
     suspend fun deleteMessage(id: Long)
     suspend fun recalculateTokens(chatId: Long)
-    suspend fun runTerminalCommands(commands: List<String>): List<TerminalCommandResult>
+    suspend fun runTerminalCommands(commands: List<String>, approval: String): List<TerminalCommandResult>
+    fun recordBlockedCommand(command: String, reason: String): TerminalCommandResult
     fun cancelTerminalCommands()
     suspend fun addAttachment(attachment: AttachmentEntity): Long
     suspend fun setAttachmentStatus(id: Long, status: String, error: String?)

@@ -12,6 +12,9 @@ data class ChatInfoUiState(
     val promptTitle: String = "",
     val tokensTotal: Long = 0,
     val tokenLimit: Long = 400_000,
+    val tokenLimitOverride: Int? = null,
+    val limitDraft: String = "",
+    val limitError: String? = null,
     val userCount: Int = 0,
     val assistantCount: Int = 0,
     val createdAt: Long = 0,
@@ -23,6 +26,9 @@ data class ChatInfoUiState(
 sealed interface ChatInfoEvent {
     data class EditName(val value: String) : ChatInfoEvent
     data object SaveName : ChatInfoEvent
+    data class EditLimit(val value: String) : ChatInfoEvent
+    data object SaveLimit : ChatInfoEvent
+    data object ResetLimit : ChatInfoEvent
     data class Duplicate(val onCreated: (Long) -> Unit) : ChatInfoEvent
     data object Archive : ChatInfoEvent
     data object AskDelete : ChatInfoEvent

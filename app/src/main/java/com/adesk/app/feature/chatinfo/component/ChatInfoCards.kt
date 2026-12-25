@@ -88,7 +88,12 @@ internal fun ChatHeroCard(ui: ChatInfoUiState, onEditName: (String) -> Unit, onS
 }
 
 @Composable
-internal fun TokenUsageCard(ui: ChatInfoUiState) {
+internal fun TokenUsageCard(
+    ui: ChatInfoUiState,
+    onLimitChange: (String) -> Unit,
+    onSaveLimit: () -> Unit,
+    onResetLimit: () -> Unit
+) {
     val limit = ui.tokenLimit.coerceAtLeast(1L)
     val ratio = (ui.tokensTotal.toFloat() / limit.toFloat()).coerceIn(0f, 1f)
     val percent = (ratio * 100f).roundToInt()
@@ -122,11 +127,31 @@ internal fun TokenUsageCard(ui: ChatInfoUiState) {
             )
             Spacer(Modifier.height(DesignTokens.spaceS))
             Text(
-                if (ratio >= 0.9f) "Чат почти заполнен. Скоро стоит создать новый чат."
-                else "Лимит можно изменить в настройках.",
+                if (ratio >= 0.9f) "Чат почти заполнен. Поднимите лимит ниже или создайте новый чат."
+                else if (ui.tokenLimitOverride != null) "Действует свой лимит для этого чата."
+                else "Действует общий лимит из настроек.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Spacer(Modifier.height(DesignTokens.spaceM))
+            OutlinedTextField(
+                value = ui.limitDraft,
+                onValueChange = onLimitChange,
+                label = { Text("Свой лимит токенов для этого чата") },
+                placeholder = { Text("Пусто — общий лимит") },
+                supportingText = {
+                    Text(ui.limitError ?: "От 10 000 до 2 000 000. Пустое поле — общий лимит из настроек.")
+                },
+                isError = ui.limitError != null,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                if (ui.tokenLimitOverride != null) {
+                    TextButton(onClick = onResetLimit) { Text("Сбросить к общему") }
+                }
+                TextButton(onClick = onSaveLimit) { Text("Применить") }
+            }
         }
     }
 }
@@ -178,8 +203,6 @@ private fun FactRow(label: String, value: String) {
 @Composable
 internal fun ChatActionsCard(
     onDuplicate: () -> Unit,
-    onExportMd: () -> Unit,
-    onExportTxt: () -> Unit,
     onArchive: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -195,8 +218,6 @@ internal fun ChatActionsCard(
                 modifier = Modifier.padding(DesignTokens.spaceS)
             )
             ActionRow("Сделать копию чата", onDuplicate)
-            ActionRow("Сохранить как Markdown (.md)", onExportMd)
-            ActionRow("Сохранить как текст (.txt)", onExportTxt)
             ActionRow("Убрать в архив", onArchive)
             ActionRow("Удалить чат навсегда", onDelete, danger = true)
         }

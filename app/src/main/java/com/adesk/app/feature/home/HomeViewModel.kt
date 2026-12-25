@@ -13,8 +13,7 @@ import com.adesk.app.di.AppGraph
 import com.adesk.app.core.datastore.SettingsDataStore
 import com.adesk.app.feature.home.data.HomeRepositoryImpl
 import com.adesk.app.feature.home.domain.HomeRepository
-import com.adesk.app.shared.domain.usecase.ExportFile
-import com.adesk.app.shared.domain.usecase.ExportFormat
+
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,20 +139,6 @@ class HomeViewModel(private val repo: HomeRepository) : ViewModel() {
         }
     }
 
-    fun export(chatId: Long, format: ExportFormat, onReady: (ExportFile) -> Unit) {
-        viewModelScope.launch {
-            repo.export(chatId, format).fold(
-                onSuccess = onReady,
-                onFailure = { e ->
-                    _ui.update { it.copy(menuTarget = null, message = e.message ?: "Ошибка экспорта") }
-                }
-            )
-        }
-    }
-
-    fun notifyExported() = _ui.update { it.copy(menuTarget = null, message = HomeUiMapper.exportedMessage()) }
-    fun notifyExportFailed() = _ui.update { it.copy(message = HomeUiMapper.exportFailedMessage()) }
-
     fun clearMessage() = _ui.update { it.copy(message = null) }
 
     companion object {
@@ -162,7 +147,7 @@ class HomeViewModel(private val repo: HomeRepository) : ViewModel() {
                 val c = AppGraph.container
                 HomeViewModel(
                     HomeRepositoryImpl(
-                        c.chatRepository, c.providerRepository, c.exportChatUseCase,
+                        c.chatRepository, c.providerRepository,
                         c.updateRepository, c.settingsDataStore
                     )
                 )

@@ -2,133 +2,215 @@ package com.adesk.app.shared.data.terminal
 
 import android.content.Context
 import com.adesk.app.shared.domain.model.TerminalCommandResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
-import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.BufferedReader
+import java.io.BufferedWriter
 import java.io.File
-import java.io.InputStream
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
+import java.util.UUID
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /**
- * Оболочка Android для терминала и агента ИИ.
- * Команды выполняются через /system/bin/sh с правами приложения в отдельной
- * рабочей папке filesDir/terminal. Вывод ограничен по размеру, время — таймаутом.
+ * Постоянная оболочка /system/bin/sh с правами приложения (без root).
+ * Процесс живёт между командами, поэтому cd, переменные окружения и функции
+ * сохраняются. Команда передаётся через heredoc и eval, вывод объединяется (2>&1),
+ * маркер в конце сообщает код возврата и текущую папку. По таймауту или остановке
+ * оболочка перезапускается, папка восстанавливается. PTY нет: интерактивные
+ * программы, которым нужен терминал (vi, top), не поддерживаются.
  */
 class TerminalEngine(context: Context) {
     private val appContext = context.applicationContext
     private val workDir: File = File(appContext.filesDir, "terminal").apply { mkdirs() }
+    private val mutex = Mutex()
+    private val marker = "AI_DESK_END_" + UUID.randomUUID().toString().replace("-", "").take(12)
 
     @Volatile
-    private var current: Process? = null
+    private var process: Process? = null
+    @Volatile
+    private var writer: BufferedWriter? = null
+    @Volatile
+    private var queue: LinkedBlockingQueue<String?>? = null
+    @Volatile
+    private var stopped: Boolean = false
+
+    @Volatile
+    var currentDir: String = workDir.absolutePath
+        private set
 
     val homePath: String get() = workDir.absolutePath
 
     fun cancel() {
-        current?.let { process -> runCatching { process.destroyForcibly() } }
+        stopped = true
+        killShell()
     }
 
-    suspend fun execute(command: String, timeoutMs: Long = DEFAULT_TIMEOUT_MS): TerminalCommandResult {
-        val trimmed = command.trim()
-        if (trimmed.isBlank()) {
-            return TerminalCommandResult(command, "", "Пустая команда", 1, 0)
-        }
-        val start = System.currentTimeMillis()
-        var process: Process? = null
-        return try {
-            runInterruptible(Dispatchers.IO) {
-                val pb = ProcessBuilder("/system/bin/sh", "-c", trimmed)
-                    .directory(workDir)
-                    .redirectErrorStream(false)
-                val env = pb.environment()
-                env["HOME"] = workDir.absolutePath
-                env["PWD"] = workDir.absolutePath
-                env["TMPDIR"] = appContext.cacheDir.absolutePath
-                env["TERM"] = "dumb"
-                val started = pb.start()
-                process = started
-                current = started
-                runCatching { started.outputStream.close() }
-                val out = CappedBuffer(MAX_OUTPUT_BYTES)
-                val err = CappedBuffer(MAX_OUTPUT_BYTES)
-                val outThread = Thread { drain(started.inputStream, out) }.apply { isDaemon = true; start() }
-                val errThread = Thread { drain(started.errorStream, err) }.apply { isDaemon = true; start() }
-                val finished = started.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
-                if (!finished) {
-                    started.destroyForcibly()
-                    started.waitFor(KILL_WAIT_MS, TimeUnit.MILLISECONDS)
-                }
-                outThread.join(JOIN_WAIT_MS)
-                errThread.join(JOIN_WAIT_MS)
-                val exit = if (finished) started.exitValue() else TIMEOUT_EXIT
-                val stderr = buildString {
-                    append(err.text())
-                    if (!finished) {
-                        if (isNotEmpty()) append('\n')
-                        append("[команда остановлена по таймауту ${timeoutMs / 1000} с]")
-                    }
-                }
-                TerminalCommandResult(
-                    command = trimmed,
-                    stdout = out.text(),
-                    stderr = stderr,
-                    exitCode = exit,
-                    durationMs = System.currentTimeMillis() - start,
-                    timedOut = !finished,
-                    truncated = out.truncated || err.truncated
+    suspend fun execute(command: String, timeoutMs: Long = DEFAULT_TIMEOUT_MS): TerminalCommandResult =
+        mutex.withLock {
+            val trimmed = command.trim()
+            if (trimmed.isBlank()) {
+                return@withLock TerminalCommandResult(
+                    command = command,
+                    stdout = "",
+                    stderr = "Пустая команда",
+                    exitCode = 1,
+                    durationMs = 0,
+                    workingDir = currentDir
                 )
             }
-        } catch (t: Throwable) {
-            runCatching { process?.destroyForcibly() }
-            if (t is kotlinx.coroutines.CancellationException) throw t
-            TerminalCommandResult(
-                command = trimmed,
-                stdout = "",
-                stderr = t.message ?: "Не удалось выполнить команду",
-                exitCode = 1,
-                durationMs = System.currentTimeMillis() - start
-            )
-        } finally {
-            if (current === process) current = null
+            val start = System.currentTimeMillis()
+            try {
+                ensureShell()
+                runInterruptible(Dispatchers.IO) { runCommand(trimmed, timeoutMs, start) }
+            } catch (c: CancellationException) {
+                killShell()
+                throw c
+            } catch (t: Throwable) {
+                killShell()
+                TerminalCommandResult(
+                    command = trimmed,
+                    stdout = "",
+                    stderr = t.message ?: "Не удалось выполнить команду",
+                    exitCode = 1,
+                    durationMs = System.currentTimeMillis() - start,
+                    workingDir = currentDir
+                )
+            }
         }
-    }
 
-    private fun drain(input: InputStream, buffer: CappedBuffer) {
-        runCatching {
-            input.use { stream ->
-                val chunk = ByteArray(8 * 1024)
-                while (true) {
-                    val read = stream.read(chunk)
-                    if (read < 0) break
-                    buffer.write(chunk, read)
+    private fun ensureShell() {
+        val existing = process
+        if (existing != null && existing.isAlive) return
+        killShell()
+        stopped = false
+        val dir = File(currentDir).takeIf { it.isDirectory } ?: workDir
+        val pb = ProcessBuilder("/system/bin/sh").directory(dir)
+        val env = pb.environment()
+        env["HOME"] = workDir.absolutePath
+        env["PWD"] = dir.absolutePath
+        env["TMPDIR"] = appContext.cacheDir.absolutePath
+        env["TERM"] = "dumb"
+        val started = pb.start()
+        val lines = LinkedBlockingQueue<String?>()
+        Thread({
+            try {
+                BufferedReader(InputStreamReader(started.inputStream, Charsets.UTF_8)).use { reader ->
+                    while (true) {
+                        val line = reader.readLine() ?: break
+                        lines.offer(line)
+                    }
                 }
+            } catch (_: Throwable) {
+            } finally {
+                lines.offer(null)
             }
+        }, "terminal-reader").apply {
+            isDaemon = true
+            start()
         }
+        process = started
+        writer = BufferedWriter(OutputStreamWriter(started.outputStream, Charsets.UTF_8))
+        queue = lines
     }
 
-    private class CappedBuffer(private val maxBytes: Int) {
-        private val out = ByteArrayOutputStream()
-        @Volatile
-        var truncated: Boolean = false
-            private set
+    private fun killShell() {
+        val p = process
+        process = null
+        writer = null
+        queue?.offer(null)
+        runCatching { p?.outputStream?.close() }
+        runCatching { p?.destroyForcibly() }
+    }
 
-        fun write(buffer: ByteArray, length: Int) {
-            synchronized(this) {
-                val room = maxBytes - out.size()
-                if (room > 0) out.write(buffer, 0, minOf(length, room))
-                if (length > room) truncated = true
+    private fun runCommand(command: String, timeoutMs: Long, start: Long): TerminalCommandResult {
+        val w = writer ?: error("Оболочка не запущена")
+        val q = queue ?: error("Оболочка не запущена")
+        val script = buildString {
+            append("__ai_cmd=$(cat <<'").append(marker).append("_CMD'\n")
+            append(command).append('\n')
+            append(marker).append("_CMD\n)\n")
+            append("eval \"\$__ai_cmd\" 2>&1\n")
+            append("__ai_ec=\$?\n")
+            append("printf '\\n%s\\t%s\\t%s\\n' '").append(marker).append("' \"\$__ai_ec\" \"\$PWD\"\n")
+            append("unset __ai_cmd __ai_ec\n")
+        }
+        w.write(script)
+        w.flush()
+
+        val output = StringBuilder()
+        var truncated = false
+        var exitCode = 1
+        var cwd = currentDir
+        var finished = false
+        var timedOut = false
+        var shellDied = false
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            val remaining = deadline - System.currentTimeMillis()
+            if (remaining <= 0) {
+                timedOut = true
+                break
+            }
+            val line = q.poll(remaining, TimeUnit.MILLISECONDS)
+            if (line == null) {
+                if (System.currentTimeMillis() >= deadline) timedOut = true else shellDied = true
+                break
+            }
+            if (line.startsWith(marker)) {
+                val parts = line.split('\t')
+                exitCode = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: 1
+                cwd = parts.getOrNull(2)?.trim().orEmpty().ifBlank { cwd }
+                finished = true
+                break
+            }
+            if (output.length + line.length + 1 <= MAX_OUTPUT_CHARS) {
+                if (output.isNotEmpty()) output.append('\n')
+                output.append(line)
+            } else {
+                truncated = true
             }
         }
-
-        fun text(): String = synchronized(this) {
-            out.toByteArray().toString(Charsets.UTF_8).trimEnd()
+        if (finished) {
+            currentDir = cwd
+            return TerminalCommandResult(
+                command = command,
+                stdout = output.toString().trimEnd('\n'),
+                stderr = "",
+                exitCode = exitCode,
+                durationMs = System.currentTimeMillis() - start,
+                truncated = truncated,
+                workingDir = currentDir
+            )
         }
+        val wasStopped = stopped
+        killShell()
+        val message = when {
+            timedOut -> "[команда остановлена по таймауту ${timeoutMs / 1000} с; оболочка перезапущена]"
+            wasStopped -> "[команда остановлена пользователем; оболочка перезапущена]"
+            shellDied -> "[оболочка завершилась (например, команда exit); сессия перезапущена]"
+            else -> "[оболочка недоступна; сессия перезапущена]"
+        }
+        return TerminalCommandResult(
+            command = command,
+            stdout = output.toString().trimEnd('\n'),
+            stderr = message,
+            exitCode = if (timedOut) TIMEOUT_EXIT else STOPPED_EXIT,
+            durationMs = System.currentTimeMillis() - start,
+            timedOut = timedOut,
+            truncated = truncated,
+            workingDir = currentDir
+        )
     }
 
     companion object {
-        const val DEFAULT_TIMEOUT_MS = 30_000L
-        private const val MAX_OUTPUT_BYTES = 64 * 1024
-        private const val KILL_WAIT_MS = 2_000L
-        private const val JOIN_WAIT_MS = 1_500L
+        const val DEFAULT_TIMEOUT_MS = 60_000L
+        private const val MAX_OUTPUT_CHARS = 64 * 1024
         private const val TIMEOUT_EXIT = 124
+        private const val STOPPED_EXIT = 130
     }
 }

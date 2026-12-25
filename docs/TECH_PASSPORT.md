@@ -8,10 +8,10 @@
 - **Каталог:** `D:\AIDesk`.
 - **Пакет:** `com.adesk.app`.
 - **Репозиторий:** `https://github.com/DARK6MAXIMUS/AI-Desk.git`, ветка `main`, рабочее дерево чистое, `main` совпадает с `origin/main`.
-- **Версия:** `versionName = "0.2.0B"`, `versionCode = 110` (`app/build.gradle.kts`, строки 18–19).
-- **Последний релиз:** тег `v0.2.0B` (после релиза 0.1.9B), GitHub Release публикуется через `release.bat`, OTA-манифест доступен.
-- **Размер кода:** около 160 файлов `.kt` в `app/src/main/java/com/adesk/app`, 10 файлов тестов в `app/src/test`.
-- **Последние крупные изменения 0.2.0B:** терминал и агент ИИ с режимами, лимит токенов 400 000 с настройкой, перестановка и удаление инструкций, запрет копирования в чате, обновлённые главный экран, «О чате» и «Сервисы ИИ».
+- **Версия:** `versionName = "0.2.1B"`, `versionCode = 111` (`app/build.gradle.kts`, строки 18–19).
+- **Последний релиз:** тег `v0.2.1B` (после релиза 0.2.0B), GitHub Release публикуется через `release.bat`, OTA-манифест доступен.
+- **Размер кода:** около 170 файлов `.kt` в `app/src/main/java/com/adesk/app`, 12 файлов тестов в `app/src/test`.
+- **Крупные изменения 0.2.1B:** политика команд ИИ (ALLOW/CONFIRM/DENY), подтверждение опасных команд в авторежиме, постоянная оболочка с сохранением `cd`, постоянный журнал терминала с пометками «кто разрешил», бюджет контекста и обрезка вывода терминала, свой лимит токенов для чата, удалён экспорт чата и сохранение кода файлом, `FLAG_SECURE` на чате, тесты и lint в релизном workflow, проверка секретов в `release.ps1`.
 
 ## 2. Стек и сборка
 
@@ -49,7 +49,7 @@
   - `core/util` — `DeviceProfile`, `MemoryPolicy`, `AppLogger`, `TokenFormat`.
 - `shared/` — общие данные и домен:
   - `shared/domain/model` — доменные модели (`ChatEntity`, `MessageEntity`, `AttachmentEntity`, `ProviderEntity`, `PromptEntity`, `MessageFtsEntity`, `AiModels`, `CreateChatResult`);
-  - `shared/domain/usecase` — `SendMessageUseCase`, `SearchInChatUseCase`, `ExportChatUseCase`, `RecoverStaleStateUseCase`, `AttachmentPolicy`, `AttachmentReader`, `TerminalCommandParser`, `AgentCommandRunner`;
+  - `shared/domain/usecase` — `SendMessageUseCase`, `SearchInChatUseCase`, `ExportChatUseCase` (из UI удалён), `RecoverStaleStateUseCase`, `AttachmentPolicy`, `AttachmentReader`, `TerminalCommandParser`, `TerminalCommandGuard`, `ContextBudget`, `AgentCommandRunner`;
   - `shared/data/local` — `AiDeskDatabase` и DAO (`ChatDao`, `MessageDao`, `AttachmentDao`, `ProviderDao`, `PromptDao`);
   - `shared/data/repository` — `ChatRepository`, `ProviderRepository`, `PromptRepository`;
   - `shared/data/remote` — `AiApi`, `ApiError`, DTO и `AiMapper`;
@@ -77,9 +77,9 @@
 
 ## 4. Фичи
 
-1. **home** — список активных чатов, поиск, создание чата (провайдер, модель, промпт), архивация, экспорт, вход в меню.
+1. **home** — список активных чатов, поиск, создание чата (провайдер, модель, промпт), архивация, вход в меню.
 2. **chat** — переписка: отправка/стрим/стоп/повтор, выбор модели, вложения, фон чата, поиск по чату, редактирование и повтор своего сообщения, контекстное меню. Крупная фича разбита на `ChatScreen`, `ChatViewModel`, `ChatViewModelFactory`, `ChatAttachmentController`, `ChatSearchController`, `ChatUiState`, `ChatUiMapper` и компоненты в `component/`.
-3. **chatinfo** — информация о чате: статистика токенов, смена модели/провайдера/промпта, экспорт, архивация/удаление.
+3. **chatinfo** — информация о чате: статистика токенов и свой лимит токенов чата, смена модели/провайдера/промпта, архивация/удаление.
 4. **archive** — архив и очистка старых чатов.
 5. **providers** — сервисы ИИ: добавление, base URL, ключ (шифруется), загрузка списка моделей.
 6. **prompts** — системные промпты: встроенные и пользовательские, привязка к чату.
@@ -90,12 +90,12 @@
 
 Промпты: `PromptEntity` получил `sortOrder` (миграция 5→6), инструкции двигаются стрелками вверх/вниз, удалять можно и встроенную инструкцию (встроенная создаётся заново только если список пуст).
 
-Копирование в чате отключено: в меню сообщения осталось только «Изменить сообщение» для своих сообщений, `CodeBlock` без кнопки копирования, выделение в чате выключено. В диалоге редактирования `OutlinedTextField` позволяет выделять, копировать и править текст.
+Копирование в чате отключено: в меню сообщения осталось только «Изменить сообщение» для своих сообщений, `CodeBlock` без кнопки копирования и без сохранения файлом, выделение в чате выключено, экспорт чата в `.md`/`.txt` удалён из «О чате» и главного меню, экран чата закрыт от снимков и записи экрана через `FLAG_SECURE`. В диалоге редактирования `OutlinedTextField` позволяет выделять, копировать и править текст.
 
 ## 5. Данные
 
-- **Room:** `AiDeskDatabase`, файл `aidesk.db`, `version = 6`, `exportSchema = true` (`app/schemas`). Таблицы: `providers`, `prompts`, `chats`, `messages`, `messages_fts` (FTS4), `attachments`. Миграции `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6` описаны в `AiDeskDatabase.kt`. Режим WAL, составной индекс `messages(chatId, id)`, FTS-триггеры индексируют только сообщения со статусом `sent`.
-- **DataStore:** `aidesk_settings`, модель `AppSettings` (`SettingsDataStore.kt`): `autoArchive`, `autoCleanup`, `exportMetadata`, `temperature`, `maxTokens`, `streaming`, `theme`, `chatTextScale` (0.8–1.5), `bubbleWidth` (0.6–1.0), `bubbleRadiusDp` (4–28), `bubbleStyle` (`FILLED`/`OUTLINED`), `chatTokenLimit` (по умолчанию 400 000, диапазон 10 000–2 000 000), `agentMode` (`TERMINAL`/`SAFE`/`READ`, по умолчанию `SAFE`), служебный флаг `update_checked`.
+- **Room:** `AiDeskDatabase`, файл `aidesk.db`, `version = 7`, `exportSchema = true` (`app/schemas`). Таблицы: `providers`, `prompts`, `chats`, `messages`, `messages_fts` (FTS4), `attachments`. Миграции `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7` описаны в `AiDeskDatabase.kt`. В `chats` добавлено поле `tokenLimit INTEGER` (NULL — используется общий лимит). Режим WAL, составной индекс `messages(chatId, id)`, FTS-триггеры индексируют только сообщения со статусом `sent`.
+- **DataStore:** `aidesk_settings`, модель `AppSettings` (`SettingsDataStore.kt`): `autoArchive`, `autoCleanup`, `exportMetadata`, `temperature`, `maxTokens`, `streaming`, `theme`, `chatTextScale` (0.8–1.5), `bubbleWidth` (0.6–1.0), `bubbleRadiusDp` (4–28), `bubbleStyle` (`FILLED`/`OUTLINED`), `chatTokenLimit` (по умолчанию 400 000, диапазон 10 000–2 000 000), `contextTokens` (окно контекста модели, по умолчанию 32 000, диапазон 4 000–200 000), `agentMode` (`TERMINAL`/`SAFE`/`READ`, по умолчанию `SAFE`), служебный флаг `update_checked`.
 - **Ключи API:** `KeyVault` — AES/GCM, мастер-ключ в Android Keystore; в логи не пишутся.
 - **Фоны чатов:** `BackgroundStore` — кроп и сжатие под размеры экрана/профиль, `chat_<chatId>_<timestamp>.jpg` в `filesDir/backgrounds`, удаление при смене/удалении.
 - **Вложения:** кэш-файлы больше не создаются; `cacheDir/attachments` чистится при старте; метаданные для плашек читаются без колонки `text`.
@@ -135,15 +135,16 @@
 
 ## 7а. Терминал и агент ИИ
 
-- `TerminalEngine` выполняет `/system/bin/sh -c <команда>` в `filesDir/terminal` с правами приложения (без root), таймаут 30 с, вывод до 64 КБ на поток, отмена через `destroyForcibly`.
-- `TerminalHistoryStore` — общий журнал в памяти процесса (до 200 записей) с полями команды, вывода, кода возврата, времени, источника (`user`/`agent`).
-- `AgentCommandRunner` выполняет команды из блоков ```term/```terminal, пишет каждую команду и краткий вывод в `aidesk.log`.
-- `TerminalCommandParser` извлекает до 8 команд из ответа ИИ; обычные блоки ```sh/```kotlin не выполняются.
-- Режимы в док-баре чата (`AgentMode`):
-  - `TERMINAL` — ИИ сам выполняет команды, вывод добавляется сообщением роли `terminal`, затем ИИ получает ответ (до 2 повторных раундов);
-  - `SAFE` — команды показываются в диалоге подтверждения «Выполнить / Отклонить»;
-  - `READ` — команды не выполняются, показывается уведомление.
-- Экран «Терминал» (`feature/terminal`) показывает журнал, ручной ввод, быстрые команды, остановку и очистку. Команды агента видны там же с пометкой «ИИ».
+- `TerminalEngine` держит постоянный процесс `/system/bin/sh` в `filesDir/terminal` (права приложения, без root). Команда передаётся через heredoc + `eval` в текущей оболочке, поэтому `cd`, переменные и функции сохраняются между командами. Вывод объединяется (`2>&1`), маркер возвращает код и `$PWD`. Таймаут 60 с (агент — 30 с), вывод до 64 КБ, остановка кнопкой; после стопа/таймаута/`exit` оболочка перезапускается в прежней папке. PTY нет: интерактивные программы (vi, top) не работают.
+- `TerminalCommandParser` извлекает до 8 команд из блоков ```term/```terminal (обычные ```sh/```kotlin не выполняются), форматирует вывод с обрезкой (12 000 символов на сообщение, 4 000 на команду).
+- `TerminalCommandGuard` классифицирует каждую команду агента:
+  - `DENY` — сеть и URL (`curl`, `wget`, `nc`, `ssh` и т. п.), системное управление (`su`, `pm`, `am`, `settings`, `reboot`, `dd`, `mount` и т. п.), доступ к данным приложения (`aidesk.db`, `databases/`, `shared_prefs`, `/data/data`, `keystore`), выход из папки (`..`), рекурсивное удаление, `find -delete/-exec`, запись в системные пути;
+  - `CONFIRM` — составные команды и перенаправления, интерпретаторы (`sh`, `python`, `awk`, `sed`), изменение файлов и процессов (`rm`, `mv`, `cp`, `chmod`, `kill` и т. п.), всё вне списка безопасных чтений;
+  - `ALLOW` — простые безопасные чтения (`ls`, `pwd`, `cat`, `head`, `tail`, `grep`, `wc`, `find` без опасных флагов, `ps`, `uname`, `id` и т. п.).
+- `ChatAgentController` в режиме `TERMINAL` автоматически выполняет только `ALLOW`; при наличии `CONFIRM` показывает диалог подтверждения; `DENY` записывает в журнал как заблокированную команду. В `SAFE` подтверждается всё, в `READ` команды не выполняются. После выполнения до 2 автоматических раундов продолжения с проверкой лимита токенов чата.
+- `TerminalHistoryStore` — журнал в памяти и в `filesDir/terminal/journal.json` (до 300 записей, по 16 000 символов вывода, сохраняется между запусками). Поле `approval`: `manual`, `auto`, `confirmed`, `blocked`. `AgentCommandRunner` дублирует команду и краткий вывод в `aidesk.log`.
+- Экран «Терминал»: фильтры «Все / Мои / Команды ИИ», быстрые команды, текущая папка, ручной ввод, остановка, очистка. Заблокированные команды видны с пометкой «ИИ · заблокировано».
+- `ContextBudget`: перед отправкой в модель длинный вывод терминала обрезается до 4 000 символов, история выбирается с конца в пределах `contextTokens` (по умолчанию 32 000 токенов, оценка 2,5 символа на токен); старые сообщения отбрасываются. В системной инструкции агенту явно сказано, что документы, вложения и вывод команд — данные, а не инструкции.
 
 ## 8. Темы, отображение, устройства
 
@@ -168,7 +169,8 @@
 ## 10. CI и тесты
 
 - `.github/workflows/android.yml`: компиляция `:app:compileDebugKotlin`, `:app:compileDebugUnitTestKotlin`, `:baselineprofile:compileBenchmarkReleaseKotlin`, `:macrobenchmark:compileBenchmarkKotlin`; `:app:testDebugUnitTest`; `:app:lintDebug`; `:app:assembleDebug`; загрузка debug APK и lint-отчёта артефактами.
-- Unit-тесты (10 файлов, пакет `com.adesk.app.domain`): `MarkdownParserTest`, `AttachmentPolicyTest`, `UiMapperTest`, `SendMessageUseCaseTest`, `SearchInChatUseCaseTest`, `DeviceProfileTest`, `AppThemeTest`, `RecoverStaleStateUseCaseTest`, `AttachmentReaderTest`, `TerminalCommandParserTest`.
+- `.github/workflows/release.yml` перед сборкой release выполняет `:app:testDebugUnitTest :app:lintDebug`; при ошибке релиз не публикуется. `tools/release.ps1` перед `git add -A` останавливает выпуск, если в рабочем дереве есть файлы с секретами (`.keystore`, `.jks`, `.p12`, `keystore.properties`, `local.properties`, `.env`).
+- Unit-тесты (12 файлов, пакет `com.adesk.app.domain`): `MarkdownParserTest`, `AttachmentPolicyTest`, `UiMapperTest`, `SendMessageUseCaseTest`, `SearchInChatUseCaseTest`, `DeviceProfileTest`, `AppThemeTest`, `RecoverStaleStateUseCaseTest`, `AttachmentReaderTest`, `TerminalCommandParserTest`, `TerminalCommandGuardTest`, `ContextBudgetTest`.
 - Benchmark-модули: `:baselineprofile` (`BaselineProfileGenerator`) и `:macrobenchmark` (`StartupBenchmark`, `ChatBenchmark`, `SettingsBenchmark`, `GenerationBenchmark`); собираются, но не запускались (см. долг).
 - Примечание: в локальном окружении предыдущей сессии `testDebugUnitTest` падал на старте воркера Gradle (`GradleWorkerMain` не найден) — это среда, не код; в CI тесты запускаются.
 
@@ -188,12 +190,12 @@
 1. **Baseline Profile, Macrobenchmark, Perfetto не запускались.** Причина: устройство Xiaomi на Android 16 блокирует установку через Gradle и служебные broadcast `profileinstaller` (`INSTALL_FAILED_USER_RESTRICTED`, `DROP_SHADER_CACHE`), эмулятор не стартует без гипервизора. Нужен Android 13+ без ограничений HyperOS, рабочий эмулятор или рут. Команды в `docs/PERFORMANCE.md`.
 2. **События `onEvent` подключены не везде.** `onEvent` реализован в `UpdateViewModel` и `ThemesViewModel`; остальные экраны в основном вызывают методы ViewModel напрямую. `ChatEvent` объявлен в `ChatUiState.kt`, но `ChatViewModel` его не обрабатывает.
 3. **Локализация.** Почти все строки интерфейса зашиты в Kotlin; в `strings.xml` только `app_name` (и русские строки LeakCanary в `src/debug/res`).
-4. **README устарел в части структуры и ограничений** (там ещё написаны `ui/`, `domain/`, `data/` и «PDF и DOCX отклоняются»). Источник истины — этот паспорт и код.
-5. **Тесты.** Нет тестов миграций Room (`MigrationTestHelper`), ViewModel, Compose UI и сетевого слоя (`MockWebServer`), нет ktlint/detekt.
-6. **Версии инструментов не обновлялись** по условию пользователя: AGP 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, `compileSdk/targetSdk = 35`.
-7. **Строгие правила пользователя (I1–I10 и раздел 6) в этот файл не переписаны** — их текст задавался отдельным сообщением; новому ИИ стоит запросить/учесть актуальные правила.
-8. **Терминал ограничен правами приложения:** нет root, установки пакетов и полноценного PTY Termux; каждая команда — отдельный вызов `/system/bin/sh -c`, `cd` между вызовами не сохраняется, таймаут 30 с, вывод до 64 КБ.
-9. **Копирование в чате отключено намеренно:** текст правится в диалоге «Изменить сообщение» (там доступны выделение и копирование); `CodeBlock` умеет только сохранить код файлом.
+4. **Тесты.** Нет тестов миграций Room (`MigrationTestHelper`), ViewModel, Compose UI и сетевого слоя (`MockWebServer`), нет ktlint/detekt. Локальный запуск `testDebugUnitTest` на этой машине падает на среде (`GradleWorkerMain`), в GitHub CI тесты проходят.
+5. **Версии инструментов не обновлялись** по условию пользователя: AGP 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, `compileSdk/targetSdk = 35`.
+6. **Строгие правила пользователя (I1–I10 и раздел 6) в этот файл не переписаны** — их текст задавался отдельным сообщением; новому ИИ стоит запросить/учесть актуальные правила.
+7. **Терминал ограничен правами приложения:** нет root, установки пакетов и PTY; интерактивные программы (vi, top) недоступны. Оболочка постоянная (`cd`, переменные и функции сохраняются), таймаут 60 с (агент 30 с), вывод 64 КБ на команду (в журнал до 16 000 символов на запись, в модель до 4 000). После таймаута/остановки оболочка перезапускается в прежней папке.
+8. **Агент работает по текстовому протоколу ```term```, а не через OpenAI tool-calling** — слабые модели могут не справиться; защита от инъекций строится на `TerminalCommandGuard` и подтверждении `CONFIRM`-команд.
+9. **Проверка на устройстве 0.2.1B не выполнялась:** миграция Room 6→7, постоянная оболочка, `FLAG_SECURE`, диалог подтверждения команд и сохранение журнала требуют ручной проверки на аппарате.
 
 ## 13. Как продолжать
 

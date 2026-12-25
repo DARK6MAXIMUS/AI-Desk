@@ -54,9 +54,10 @@ internal fun TerminalEntryCard(entry: TerminalEntry) {
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    "${TerminalUiMapper.sourceLabel(entry.source)} · ${TerminalUiMapper.duration(entry.durationMs)}",
+                    "${TerminalUiMapper.approvalLabel(entry)} · ${TerminalUiMapper.duration(entry.durationMs)}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (entry.approval == "blocked") MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.height(DesignTokens.spaceXs))

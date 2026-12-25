@@ -37,8 +37,6 @@ internal fun HomeChatMenuDialog(
     onRename: () -> Unit,
     onDuplicate: () -> Unit,
     onArchive: () -> Unit,
-    onExportMd: () -> Unit,
-    onExportTxt: () -> Unit,
     onDelete: () -> Unit
 ) {
     AlertDialog(
@@ -49,8 +47,6 @@ internal fun HomeChatMenuDialog(
                 MenuAction("Переименовать", onRename)
                 MenuAction("Сделать копию", onDuplicate)
                 MenuAction("Убрать в архив (скрыть из списка)", onArchive)
-                MenuAction("Сохранить как Markdown (.md)", onExportMd)
-                MenuAction("Сохранить как текст (.txt)", onExportTxt)
                 TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         "Удалить навсегда",

@@ -20,6 +20,7 @@ import com.adesk.app.shared.domain.usecase.SearchInChatUseCase
 import com.adesk.app.shared.domain.usecase.SearchMatch
 import com.adesk.app.shared.domain.usecase.SendMessageUseCase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -39,6 +40,10 @@ class ChatRepositoryImpl(
     override fun observeMessageCount(chatId: Long): Flow<Int> = chats.observeMessageCount(chatId)
     override fun observeAttachments(chatId: Long): Flow<List<AttachmentMeta>> = chats.observeAttachments(chatId)
     override fun observeTokenLimit(): Flow<Long> = settings.settings.map { it.chatTokenLimit.toLong() }
+    override fun observeChatTokenLimit(chatId: Long): Flow<Long> =
+        combine(settings.settings, chats.observeChat(chatId)) { s, c ->
+            (c?.tokenLimit ?: s.chatTokenLimit).toLong()
+        }
     override fun observeAgentMode(): Flow<AgentMode> = settings.settings.map { it.agentMode }
     override suspend fun setAgentMode(mode: AgentMode) = settings.setAgentMode(mode)
     override suspend fun getChat(id: Long): ChatEntity? = chats.observeChat(id).first()
@@ -52,8 +57,10 @@ class ChatRepositoryImpl(
     override suspend fun addMessage(message: MessageEntity): Long = chats.addMessage(message)
     override suspend fun deleteMessage(id: Long) = chats.deleteMessage(id)
     override suspend fun recalculateTokens(chatId: Long) = chats.recalculateTokens(chatId)
-    override suspend fun runTerminalCommands(commands: List<String>): List<TerminalCommandResult> =
-        agentCommands.run(commands, "agent")
+    override suspend fun runTerminalCommands(commands: List<String>, approval: String): List<TerminalCommandResult> =
+        agentCommands.run(commands, approval, "agent")
+    override fun recordBlockedCommand(command: String, reason: String): TerminalCommandResult =
+        agentCommands.recordBlocked(command, reason)
     override fun cancelTerminalCommands() = agentCommands.cancel()
     override suspend fun addAttachment(attachment: AttachmentEntity): Long = chats.addAttachment(attachment)
     override suspend fun setAttachmentStatus(id: Long, status: String, error: String?) =

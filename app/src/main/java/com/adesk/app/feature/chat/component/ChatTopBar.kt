@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,6 +40,7 @@ internal fun ChatTopBar(
     tokenLimit: Long,
     onBack: () -> Unit,
     onOpenInfo: () -> Unit,
+    onOpenTerminal: () -> Unit,
     vm: ChatViewModel
 ) {
     val colors = TopAppBarDefaults.topAppBarColors(
@@ -114,6 +116,14 @@ internal fun ChatTopBar(
                             onClick = {
                                 vm.closeTopMenu()
                                 onOpenInfo()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Терминал") },
+                            leadingIcon = { Icon(Icons.Outlined.Terminal, contentDescription = null) },
+                            onClick = {
+                                vm.closeTopMenu()
+                                onOpenTerminal()
                             }
                         )
                     }

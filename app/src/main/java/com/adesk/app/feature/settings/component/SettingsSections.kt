@@ -29,10 +29,14 @@ import kotlin.math.roundToInt
 internal fun TokenLimitSection(
     settings: AppSettings,
     totalTokens: Long,
-    onSetLimit: (Int) -> Unit
+    onSetLimit: (Int) -> Unit,
+    onSetContext: (Int) -> Unit
 ) {
     var limitText by remember(settings.chatTokenLimit) {
         mutableStateOf(settings.chatTokenLimit.toString())
+    }
+    var contextText by remember(settings.contextTokens) {
+        mutableStateOf(settings.contextTokens.toString())
     }
     LaunchedEffect(limitText) {
         val parsed = limitText.toIntOrNull() ?: return@LaunchedEffect
@@ -41,9 +45,16 @@ internal fun TokenLimitSection(
             onSetLimit(parsed.coerceIn(AppSettings.MIN_CHAT_TOKEN_LIMIT, AppSettings.MAX_CHAT_TOKEN_LIMIT))
         }
     }
+    LaunchedEffect(contextText) {
+        val parsed = contextText.toIntOrNull() ?: return@LaunchedEffect
+        if (parsed != settings.contextTokens) {
+            delay(400)
+            onSetContext(parsed.coerceIn(AppSettings.MIN_CONTEXT_TOKENS, AppSettings.MAX_CONTEXT_TOKENS))
+        }
+    }
     SectionCard(
         "Трафик и лимиты",
-        "Токен — единица измерения текста. Лимит действует для каждого чата. Значение по умолчанию — 400 000 токенов."
+        "Токен — единица измерения текста. Общий лимит действует для чатов без своего лимита. Окно контекста — сколько последних сообщений уходит в модель за один запрос."
     ) {
         Text("Всего использовано: $totalTokens токенов", style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(DesignTokens.spaceS))
@@ -52,14 +63,25 @@ internal fun TokenLimitSection(
             onValueChange = { limitText = it.filter(Char::isDigit).take(7) },
             label = { Text("Лимит токенов на один чат") },
             supportingText = {
-                Text("От ${AppSettings.MIN_CHAT_TOKEN_LIMIT} до ${AppSettings.MAX_CHAT_TOKEN_LIMIT}. Действует для всех чатов.")
+                Text("От ${AppSettings.MIN_CHAT_TOKEN_LIMIT} до ${AppSettings.MAX_CHAT_TOKEN_LIMIT}. Для отдельного чата лимит задаётся в окне «О чате».")
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(DesignTokens.spaceXs))
+        OutlinedTextField(
+            value = contextText,
+            onValueChange = { contextText = it.filter(Char::isDigit).take(7) },
+            label = { Text("Окно контекста модели, токенов") },
+            supportingText = {
+                Text("От ${AppSettings.MIN_CONTEXT_TOKENS} до ${AppSettings.MAX_CONTEXT_TOKENS}. По умолчанию ${AppSettings.DEFAULT_CONTEXT_TOKENS}. Старые сообщения обрезаются, длинный вывод терминала укорачивается.")
             },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(DesignTokens.spaceXs))
         Text(
-            "Сейчас: ${formatTokens(settings.chatTokenLimit.toLong())} токенов на чат",
+            "Сейчас: ${formatTokens(settings.chatTokenLimit.toLong())} токенов на чат, контекст ${formatTokens(settings.contextTokens.toLong())} токенов",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary
         )

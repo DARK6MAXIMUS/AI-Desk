@@ -11,7 +11,6 @@ import com.adesk.app.core.util.DeviceProfile
 import com.adesk.app.shared.domain.model.AttachmentMeta
 import com.adesk.app.shared.domain.model.ChatEntity
 import com.adesk.app.shared.domain.model.MessageEntity
-import com.adesk.app.shared.domain.usecase.TerminalCommandParser
 import com.adesk.app.feature.chat.domain.ChatRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -39,7 +38,7 @@ class ChatViewModel(
 
     val prefetchOlderThreshold: Int = deviceProfile.prefetchOlderThreshold
 
-    val tokenLimit: StateFlow<Long> = repo.observeTokenLimit()
+    val tokenLimit: StateFlow<Long> = repo.observeChatTokenLimit(chatId)
         .catch { emit(AppSettings.DEFAULT_CHAT_TOKEN_LIMIT.toLong()) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings.DEFAULT_CHAT_TOKEN_LIMIT.toLong())
 
@@ -77,6 +76,8 @@ class ChatViewModel(
     private val attachmentController = ChatAttachmentController(chatId, repo, appScope) { transform ->
         _ui.update(transform)
     }
+
+    private val agentController = ChatAgentController(chatId, repo) { transform -> _ui.update(transform) }
 
     private var sendJob: Job? = null
     private var draftJob: Job? = null
@@ -190,43 +191,11 @@ class ChatViewModel(
                     AppLogger.error("Chat", "Ошибка ответа ИИ", e)
                     _ui.update { it.copy(message = ChatUiMapper.sendErrorMessage(e)) }
                 }.onSuccess {
-                    processLastAnswer(0)
+                    agentController.processAnswer(0)
                 }
             } finally {
                 _ui.update { it.copy(isGenerating = false, agentRunning = false) }
             }
-        }
-    }
-
-    private suspend fun processLastAnswer(round: Int) {
-        val msgs = repo.messagesOnce(chatId)
-        val last = msgs.lastOrNull { it.role == "assistant" && it.status == "sent" } ?: return
-        val commands = TerminalCommandParser.extract(last.content)
-        if (commands.isEmpty()) return
-        when (repo.observeAgentMode().first()) {
-            AgentMode.READ -> _ui.update { it.copy(message = "Режим чтения: команды ИИ не выполняются") }
-            AgentMode.SAFE -> _ui.update { it.copy(pendingCommands = commands, pendingCommandsMessageId = last.id) }
-            AgentMode.TERMINAL -> executeAgentCommands(commands, round)
-        }
-    }
-
-    private suspend fun executeAgentCommands(commands: List<String>, round: Int) {
-        _ui.update { it.copy(agentRunning = true) }
-        try {
-            val results = repo.runTerminalCommands(commands)
-            val output = TerminalCommandParser.formatResults(results)
-            repo.addMessage(MessageEntity(chatId = chatId, role = "terminal", content = output, status = "sent"))
-            repo.recalculateTokens(chatId)
-            if (round < MAX_AGENT_ROUNDS) {
-                repo.sendMessage(chatId, "", insertUser = false).onFailure { e ->
-                    AppLogger.error("Chat", "Ошибка ответа ИИ после терминала", e)
-                    _ui.update { it.copy(message = ChatUiMapper.sendErrorMessage(e)) }
-                }.onSuccess {
-                    processLastAnswer(round + 1)
-                }
-            }
-        } finally {
-            _ui.update { it.copy(agentRunning = false) }
         }
     }
 
@@ -238,7 +207,7 @@ class ChatViewModel(
         }
         sendJob = viewModelScope.launch {
             try {
-                executeAgentCommands(commands, 1)
+                agentController.execute(commands, 1, "confirmed")
             } finally {
                 _ui.update { it.copy(isGenerating = false, agentRunning = false) }
             }
@@ -312,6 +281,5 @@ class ChatViewModel(
 
     companion object {
         private const val SEARCH_WINDOW_PAD = 10
-        private const val MAX_AGENT_ROUNDS = 2
     }
 }

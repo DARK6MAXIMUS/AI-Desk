@@ -38,6 +38,17 @@ Write-Host "Версия: $versionName ($versionCode), тег: $tag, репоз�
 
 $status = git status --porcelain
 if ($status) {
+    $secretFiles = @()
+    foreach ($line in $status) {
+        if ($line.Length -lt 4) { continue }
+        $path = $line.Substring(3).Trim().Trim('"')
+        if ($path -match '(?i)(\.keystore$|\.jks$|\.p12$|\.pfx$|keystore\.properties$|local\.properties$|(^|/)\.env$)') {
+            $secretFiles += $path
+        }
+    }
+    if ($secretFiles.Count -gt 0) {
+        throw "В рабочем дереве файлы с секретами, коммит остановлен: $($secretFiles -join ', ')"
+    }
     git add -A
     $commitMessage = if ($Message) { $Message } else { "Release $versionName" }
     git commit -m $commitMessage

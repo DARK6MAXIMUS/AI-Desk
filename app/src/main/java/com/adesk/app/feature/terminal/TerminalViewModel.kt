@@ -18,7 +18,9 @@ class TerminalViewModel(private val repo: TerminalRepository) : ViewModel() {
 
     val history: StateFlow<List<TerminalEntry>> = repo.history
 
-    private val _ui = MutableStateFlow(TerminalUiState(homePath = repo.homePath))
+    private val _ui = MutableStateFlow(
+        TerminalUiState(homePath = repo.homePath, workingDir = repo.currentDir)
+    )
     val ui: StateFlow<TerminalUiState> = _ui
 
     fun onInput(v: String) = _ui.update { it.copy(input = v.take(MAX_INPUT)) }
@@ -43,6 +45,7 @@ class TerminalViewModel(private val repo: TerminalRepository) : ViewModel() {
         viewModelScope.launch {
             try {
                 val result = repo.run(command)
+                _ui.update { it.copy(workingDir = result.workingDir.ifBlank { it.workingDir }) }
                 if (_ui.value.running && result.exitCode != 0 && !result.timedOut) {
                     _ui.update { it.copy(message = "Команда завершилась с кодом ${result.exitCode}") }
                 }

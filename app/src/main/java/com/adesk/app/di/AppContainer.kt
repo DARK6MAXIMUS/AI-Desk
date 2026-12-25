@@ -61,6 +61,6 @@ class AppContainer(context: Context) {
     val searchInChatUseCase = SearchInChatUseCase(chatRepository)
     val updateRepository = UpdateRepository(context, json)
     val terminalEngine = TerminalEngine(context)
-    val terminalHistory = TerminalHistoryStore()
+    val terminalHistory = TerminalHistoryStore(java.io.File(context.filesDir, "terminal/journal.json"))
     val agentCommandRunner = AgentCommandRunner(terminalEngine, terminalHistory)
 }

@@ -13,10 +13,11 @@ class TerminalRepositoryImpl(
 ) : TerminalRepository {
     override val history: StateFlow<List<TerminalEntry>> = historyStore.entries
     override val homePath: String = engine.homePath
+    override val currentDir: String get() = engine.currentDir
 
     override suspend fun run(command: String): TerminalCommandResult {
         val result = engine.execute(command)
-        historyStore.append(command.trim(), result, "user")
+        historyStore.append(command.trim(), result, "user", "manual")
         return result
     }
 

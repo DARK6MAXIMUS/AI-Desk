@@ -25,12 +25,16 @@ data class AppSettings(
     val bubbleRadiusDp: Float = 16f,
     val bubbleStyle: BubbleStyle = BubbleStyle.FILLED,
     val chatTokenLimit: Int = DEFAULT_CHAT_TOKEN_LIMIT,
+    val contextTokens: Int = DEFAULT_CONTEXT_TOKENS,
     val agentMode: AgentMode = AgentMode.SAFE
 ) {
     companion object {
         const val DEFAULT_CHAT_TOKEN_LIMIT = 400_000
         const val MIN_CHAT_TOKEN_LIMIT = 10_000
         const val MAX_CHAT_TOKEN_LIMIT = 2_000_000
+        const val DEFAULT_CONTEXT_TOKENS = 32_000
+        const val MIN_CONTEXT_TOKENS = 4_000
+        const val MAX_CONTEXT_TOKENS = 200_000
     }
 }
 
@@ -50,6 +54,7 @@ class SettingsDataStore(private val context: Context) {
         val BUBBLE_RADIUS = floatPreferencesKey("bubble_radius_dp")
         val BUBBLE_STYLE = stringPreferencesKey("bubble_style")
         val CHAT_TOKEN_LIMIT = intPreferencesKey("chat_token_limit")
+        val CONTEXT_TOKENS = intPreferencesKey("context_tokens")
         val AGENT_MODE = stringPreferencesKey("agent_mode")
         val UPDATE_CHECKED = booleanPreferencesKey("update_checked")
     }
@@ -69,6 +74,8 @@ class SettingsDataStore(private val context: Context) {
             bubbleStyle = BubbleStyle.fromId(p[Keys.BUBBLE_STYLE]),
             chatTokenLimit = (p[Keys.CHAT_TOKEN_LIMIT] ?: AppSettings.DEFAULT_CHAT_TOKEN_LIMIT)
                 .coerceIn(AppSettings.MIN_CHAT_TOKEN_LIMIT, AppSettings.MAX_CHAT_TOKEN_LIMIT),
+            contextTokens = (p[Keys.CONTEXT_TOKENS] ?: AppSettings.DEFAULT_CONTEXT_TOKENS)
+                .coerceIn(AppSettings.MIN_CONTEXT_TOKENS, AppSettings.MAX_CONTEXT_TOKENS),
             agentMode = AgentMode.fromId(p[Keys.AGENT_MODE])
         )
     }
@@ -88,6 +95,11 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setChatTokenLimit(v: Int) {
         val safe = v.coerceIn(AppSettings.MIN_CHAT_TOKEN_LIMIT, AppSettings.MAX_CHAT_TOKEN_LIMIT)
         context.dataStore.edit { it[Keys.CHAT_TOKEN_LIMIT] = safe }
+    }
+
+    suspend fun setContextTokens(v: Int) {
+        val safe = v.coerceIn(AppSettings.MIN_CONTEXT_TOKENS, AppSettings.MAX_CONTEXT_TOKENS)
+        context.dataStore.edit { it[Keys.CONTEXT_TOKENS] = safe }
     }
 
     suspend fun setAgentMode(mode: AgentMode) { context.dataStore.edit { it[Keys.AGENT_MODE] = mode.id } }

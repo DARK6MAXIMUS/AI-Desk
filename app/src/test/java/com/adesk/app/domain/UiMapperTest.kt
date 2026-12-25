@@ -35,7 +35,7 @@ class UiMapperTest {
 
     @Test
     fun homeAndArchiveMappersBuildMessages() {
-        assertEquals("Чат сохранён", HomeUiMapper.exportedMessage())
+        assertEquals("Активных чатов: 2", HomeUiMapper.chatCountLabel(2))
         assertEquals("Чат восстановлен", ArchiveUiMapper.restoredMessage(null))
     }
 

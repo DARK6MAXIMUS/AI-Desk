@@ -27,6 +27,7 @@ class SettingsRepositoryImpl(
     override suspend fun setBubbleRadiusDp(v: Float) = store.setBubbleRadiusDp(v)
     override suspend fun setBubbleStyle(v: BubbleStyle) = store.setBubbleStyle(v)
     override suspend fun setChatTokenLimit(v: Int) = store.setChatTokenLimit(v)
+    override suspend fun setContextTokens(v: Int) = store.setContextTokens(v)
     override suspend fun setAgentMode(mode: AgentMode) = store.setAgentMode(mode)
     override suspend fun cleanupArchive(): Int = chats.cleanupArchive()
 }

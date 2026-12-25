@@ -109,7 +109,8 @@ private fun NavHostContent() {
             ChatScreen(
                 chatId = route.chatId,
                 onBack = { navController.popBackStack() },
-                onOpenInfo = { id -> navController.navigate(ChatInfoRoute(id)) }
+                onOpenInfo = { id -> navController.navigate(ChatInfoRoute(id)) },
+                onOpenTerminal = { navController.navigate(TerminalRoute) }
             )
         }
         composable<ChatInfoRoute> { entry ->

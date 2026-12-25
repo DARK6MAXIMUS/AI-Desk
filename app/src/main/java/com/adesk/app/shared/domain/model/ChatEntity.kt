@@ -22,5 +22,6 @@ data class ChatEntity(
     val tokensTotal: Long = 0,
     val draft: String = "",
     val scrollIndex: Int = 0,
-    val backgroundUri: String? = null
+    val backgroundUri: String? = null,
+    val tokenLimit: Int? = null
 )

@@ -64,6 +64,9 @@ interface ChatDao {
     @Query("UPDATE chats SET tokensTotal = :total WHERE id = :id")
     suspend fun setTokens(id: Long, total: Long)
 
+    @Query("UPDATE chats SET tokenLimit = :limit WHERE id = :id")
+    suspend fun setTokenLimit(id: Long, limit: Int?)
+
     @Query("UPDATE chats SET draft = :draft WHERE id = :id")
     suspend fun saveDraft(id: Long, draft: String)
 

@@ -188,7 +188,8 @@ fun SettingsScreen(
                 TokenLimitSection(
                     settings = settings,
                     totalTokens = totalTokens,
-                    onSetLimit = vm::setChatTokenLimit
+                    onSetLimit = vm::setChatTokenLimit,
+                    onSetContext = vm::setContextTokens
                 )
             }
             item(key = "agent_mode") {

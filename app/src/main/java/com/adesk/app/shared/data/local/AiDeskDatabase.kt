@@ -27,7 +27,7 @@ import com.adesk.app.shared.domain.model.ProviderEntity
         MessageFtsEntity::class,
         AttachmentEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 abstract class AiDeskDatabase : RoomDatabase() {
@@ -94,6 +94,12 @@ abstract class AiDeskDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE chats ADD COLUMN tokenLimit INTEGER")
+            }
+        }
+
         fun get(context: Context): AiDeskDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -101,7 +107,7 @@ abstract class AiDeskDatabase : RoomDatabase() {
                     AiDeskDatabase::class.java,
                     "aidesk.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                     .addCallback(ftsTriggers)
                     .build()

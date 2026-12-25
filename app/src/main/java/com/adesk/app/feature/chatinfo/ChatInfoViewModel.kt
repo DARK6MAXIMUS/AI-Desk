@@ -1,21 +1,17 @@
 package com.adesk.app.feature.chatinfo
 
 import androidx.compose.runtime.Immutable
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.adesk.app.core.datastore.AppSettings
 import com.adesk.app.di.AppGraph
 import com.adesk.app.feature.chatinfo.data.ChatInfoRepositoryImpl
 import com.adesk.app.feature.chatinfo.domain.ChatInfoRepository
-import com.adesk.app.shared.domain.usecase.ExportChatUseCase
-import com.adesk.app.shared.domain.usecase.ExportFile
-import com.adesk.app.shared.domain.usecase.ExportFormat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -23,6 +19,7 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
 
     private val _ui = MutableStateFlow(ChatInfoUiState())
     val ui: StateFlow<ChatInfoUiState> = _ui
+    private var globalLimit: Int = AppSettings.DEFAULT_CHAT_TOKEN_LIMIT
 
     init {
         viewModelScope.launch {
@@ -42,6 +39,9 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
                     model = c.model,
                     promptTitle = prompt?.title ?: "—",
                     tokensTotal = c.tokensTotal,
+                    tokenLimitOverride = c.tokenLimit,
+                    tokenLimit = effectiveLimit(c.tokenLimit),
+                    limitDraft = c.tokenLimit?.toString().orEmpty(),
                     userCount = counts.first,
                     assistantCount = counts.second,
                     createdAt = c.createdAt
@@ -50,15 +50,29 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
         }
         viewModelScope.launch {
             repo.observeChat(chatId).collect { c ->
-                if (c != null) _ui.update { it.copy(tokensTotal = c.tokensTotal) }
+                if (c != null) {
+                    _ui.update {
+                        it.copy(
+                            tokensTotal = c.tokensTotal,
+                            tokenLimitOverride = c.tokenLimit,
+                            tokenLimit = effectiveLimit(c.tokenLimit)
+                        )
+                    }
+                }
             }
         }
         viewModelScope.launch {
             repo.observeTokenLimit().collect { limit ->
-                _ui.update { it.copy(tokenLimit = limit) }
+                globalLimit = limit.toInt()
+                _ui.update { state ->
+                    state.copy(tokenLimit = effectiveLimit(state.tokenLimitOverride))
+                }
             }
         }
     }
+
+    private fun effectiveLimit(override: Int?): Long =
+        (override ?: globalLimit).toLong()
 
     fun editName(v: String) {
         if (v.length > MAX_NAME) return
@@ -77,6 +91,54 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
         }
     }
 
+    fun editLimit(v: String) {
+        _ui.update { it.copy(limitDraft = v.filter(Char::isDigit).take(7), limitError = null) }
+    }
+
+    fun saveLimit() {
+        val draft = _ui.value.limitDraft.trim()
+        if (draft.isEmpty()) {
+            resetLimit()
+            return
+        }
+        val value = draft.toIntOrNull()
+        if (value == null || value !in AppSettings.MIN_CHAT_TOKEN_LIMIT..AppSettings.MAX_CHAT_TOKEN_LIMIT) {
+            _ui.update {
+                it.copy(
+                    limitError = "Лимит от ${AppSettings.MIN_CHAT_TOKEN_LIMIT} до ${AppSettings.MAX_CHAT_TOKEN_LIMIT} токенов"
+                )
+            }
+            return
+        }
+        viewModelScope.launch {
+            repo.setTokenLimit(chatId, value)
+            _ui.update {
+                it.copy(
+                    tokenLimitOverride = value,
+                    tokenLimit = value.toLong(),
+                    limitDraft = value.toString(),
+                    limitError = null,
+                    message = "Лимит чата: ${value} токенов"
+                )
+            }
+        }
+    }
+
+    fun resetLimit() {
+        viewModelScope.launch {
+            repo.setTokenLimit(chatId, null)
+            _ui.update {
+                it.copy(
+                    tokenLimitOverride = null,
+                    tokenLimit = globalLimit.toLong(),
+                    limitDraft = "",
+                    limitError = null,
+                    message = "Лимит чата сброшен к общему"
+                )
+            }
+        }
+    }
+
     fun duplicate(onCreated: (Long) -> Unit) {
         viewModelScope.launch {
             repo.duplicate(chatId).fold(
@@ -85,18 +147,6 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
             )
         }
     }
-
-    fun export(format: ExportFormat, onReady: (ExportFile) -> Unit) {
-        viewModelScope.launch {
-            repo.export(chatId, format).fold(
-                onSuccess = onReady,
-                onFailure = { e -> _ui.update { it.copy(message = e.message ?: "Ошибка экспорта") } }
-            )
-        }
-    }
-
-    fun notifyExported() = _ui.update { it.copy(message = "Чат сохранён") }
-    fun notifyExportFailed() = _ui.update { it.copy(message = "Не удалось записать файл") }
 
     fun archive() {
         viewModelScope.launch {
@@ -127,7 +177,7 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
                     chatId,
                     ChatInfoRepositoryImpl(
                         c.chatRepository, c.providerRepository, c.promptRepository,
-                        c.exportChatUseCase, c.settingsDataStore
+                        c.settingsDataStore
                     )
                 )
             }

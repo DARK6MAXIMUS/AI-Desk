@@ -48,7 +48,7 @@ internal fun HomeChatCard(
     onMenu: () -> Unit
 ) {
     val cardInteraction = remember(chat.id) { MutableInteractionSource() }
-    val limit = tokenLimit.coerceAtLeast(1L)
+    val limit = (chat.tokenLimit?.toLong() ?: tokenLimit).coerceAtLeast(1L)
     val ratio = (chat.tokensTotal.toFloat() / limit.toFloat()).coerceIn(0f, 1f)
     val nearLimit = ratio >= 0.9f
     Card(

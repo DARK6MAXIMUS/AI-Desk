@@ -25,17 +25,32 @@ object TerminalCommandParser {
             .map { it.take(MAX_COMMAND_CHARS) }
             .toList()
 
-    fun formatResults(results: List<TerminalCommandResult>): String = buildString {
-        append("[Терминал]\n")
-        results.forEach { r ->
-            append("$ ").append(r.command).append('\n')
-            if (r.stdout.isNotBlank()) append(r.stdout).append('\n')
-            if (r.stderr.isNotBlank()) append("Ошибки:\n").append(r.stderr).append('\n')
-            append("[код возврата: ").append(r.exitCode)
-            append(", ").append(r.durationMs).append(" мс")
-            if (r.timedOut) append(", остановлено по таймауту")
-            if (r.truncated) append(", вывод обрезан")
-            append("]\n\n")
-        }
-    }.trimEnd()
+    const val DEFAULT_FORMAT_CHARS = 12_000
+    private const val DEFAULT_PER_COMMAND_CHARS = 4_000
+
+    fun formatResults(
+        results: List<TerminalCommandResult>,
+        maxTotalChars: Int = DEFAULT_FORMAT_CHARS,
+        perCommandChars: Int = DEFAULT_PER_COMMAND_CHARS
+    ): String {
+        val text = buildString {
+            append("[Терминал]\n")
+            results.forEach { r ->
+                append("$ ").append(r.command).append('\n')
+                append(capOutput(r.stdout, perCommandChars))
+                if (r.stderr.isNotBlank()) append("Ошибки:\n").append(capOutput(r.stderr, perCommandChars)).append('\n')
+                append("[код возврата: ").append(r.exitCode)
+                append(", ").append(r.durationMs).append(" мс")
+                if (r.timedOut) append(", остановлено по таймауту")
+                if (r.truncated) append(", вывод обрезан")
+                append("]\n\n")
+            }
+        }.trimEnd()
+        return if (text.length <= maxTotalChars) text
+        else text.take(maxTotalChars) + "\n…[вывод обрезан: всего ${text.length} символов]"
+    }
+
+    private fun capOutput(text: String, limit: Int): String =
+        if (text.length <= limit) text
+        else text.take(limit) + "\n…[обрезано ${text.length - limit} символов]\n"
 }

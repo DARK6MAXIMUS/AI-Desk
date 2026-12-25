@@ -1,8 +1,5 @@
 package com.adesk.app.feature.home
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +28,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,8 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adesk.app.App
-import com.adesk.app.shared.domain.usecase.ExportFile
-import com.adesk.app.shared.domain.usecase.ExportFormat
 import com.adesk.app.feature.home.component.HomeChatCard
 import com.adesk.app.feature.home.component.HomeChatMenuDialog
 import com.adesk.app.feature.home.component.HomeCreateChatDialog
@@ -57,9 +51,6 @@ import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenContentPadding
 import com.adesk.app.core.design.theme.DesignTokens
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -74,7 +65,6 @@ fun HomeScreen(
     onOpenChat: (Long) -> Unit
 ) {
     val app = LocalContext.current.applicationContext as App
-    val context = LocalContext.current
     val vm: HomeViewModel = viewModel(factory = HomeViewModel.factory())
     val chats by vm.chats.collectAsStateWithLifecycle()
     val providers by vm.providers.collectAsStateWithLifecycle()
@@ -86,35 +76,6 @@ fun HomeScreen(
     var menuExpanded by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
     FlushLayoutOnPopupDismiss(menuExpanded)
-
-    var pendingExport by remember { mutableStateOf<ExportFile?>(null) }
-    val exportScope = rememberCoroutineScope()
-    fun writeExport(uri: Uri?, file: ExportFile?) {
-        if (uri == null || file == null) return
-        exportScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching {
-                    val stream = context.contentResolver.openOutputStream(uri) ?: error("Нет потока")
-                    stream.use { it.write(file.content.toByteArray(Charsets.UTF_8)) }
-                }.isSuccess
-            }
-            if (ok) vm.notifyExported() else vm.notifyExportFailed()
-        }
-    }
-    val mdLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/markdown")
-    ) { uri ->
-        val file = pendingExport
-        pendingExport = null
-        writeExport(uri, file)
-    }
-    val txtLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/plain")
-    ) { uri ->
-        val file = pendingExport
-        pendingExport = null
-        writeExport(uri, file)
-    }
 
     LaunchedEffect(ui.message) {
         ui.message?.let {
@@ -250,18 +211,6 @@ fun HomeScreen(
             onRename = { vm.askRename(chat) },
             onDuplicate = { vm.duplicate(chat) },
             onArchive = { vm.archive(chat) },
-            onExportMd = {
-                vm.export(chat.id, ExportFormat.MD) { file ->
-                    pendingExport = file
-                    mdLauncher.launch(file.fileName)
-                }
-            },
-            onExportTxt = {
-                vm.export(chat.id, ExportFormat.TXT) { file ->
-                    pendingExport = file
-                    txtLauncher.launch(file.fileName)
-                }
-            },
             onDelete = { vm.askDelete(chat) }
         )
     }

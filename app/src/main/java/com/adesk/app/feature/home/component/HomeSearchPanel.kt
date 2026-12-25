@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.adesk.app.core.design.theme.DesignTokens
+import com.adesk.app.feature.home.HomeUiMapper
 
 @Composable
 internal fun HomeSearchPanel(
@@ -92,7 +93,7 @@ internal fun HomeSearchPanel(
         }
         if (chatsCount > 0) {
             Text(
-                "Активных чатов: $chatsCount",
+                HomeUiMapper.chatCountLabel(chatsCount),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = DesignTokens.spaceL, vertical = DesignTokens.spaceXs)

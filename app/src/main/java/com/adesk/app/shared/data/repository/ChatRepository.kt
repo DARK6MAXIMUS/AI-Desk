@@ -172,6 +172,8 @@ class ChatRepository(
 
     suspend fun addTokens(id: Long, delta: Long) = chatDao.addTokens(id, delta)
 
+    suspend fun setTokenLimit(id: Long, limit: Int?) = chatDao.setTokenLimit(id, limit)
+
     suspend fun touch(id: Long) = chatDao.touch(id, System.currentTimeMillis())
 
     suspend fun setModel(id: Long, model: String) {
