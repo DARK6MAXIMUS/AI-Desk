@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -56,6 +58,7 @@ fun NetScanScreen(onBack: () -> Unit) {
     val messenger = LocalAppMessenger.current
 
     Scaffold(
+        modifier = Modifier.fillMaxSize().imePadding(),
         topBar = {
             AppTopBar(
                 title = "Сканер сети",
@@ -209,7 +212,11 @@ private fun NetScanProgressCard(ui: NetScanUiState, vm: NetScanViewModel) {
             val ratio = (ui.progress.done.toFloat() / total.toFloat()).coerceIn(0f, 1f)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (ui.isScanning) "Сканирование…" else "Готово",
+                    when {
+                        ui.isScanning -> "Сканирование…"
+                        ui.progress.finished -> "Готово"
+                        else -> "Остановлено"
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f)
                 )

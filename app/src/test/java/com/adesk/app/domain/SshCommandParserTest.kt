@@ -49,6 +49,8 @@ class SshCommandParserTest {
         assertFalse(SshCommandParser.isSshCommand("ssh user@host ls; rm -rf /"))
         assertFalse(SshCommandParser.isSshCommand("ssh user@host ls | cat"))
         assertTrue(SshCommandParser.isSshCommand("ssh user@host \"ls -la\""))
+        assertTrue(SshCommandParser.isSshCommand("ssh user@host \"ls; uname -a\""))
+        assertEquals("ls; uname -a", SshCommandParser.parseCommandLine("ssh user@host \"ls; uname -a\"")?.command)
     }
 
     @Test

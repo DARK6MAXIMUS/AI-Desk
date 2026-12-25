@@ -60,9 +60,9 @@ class TerminalViewModel(
                 delay(PKG_POLL_MS)
                 val request = withContext(Dispatchers.IO) {
                     if (!pkgRequestFile.exists()) return@withContext null
-                    val text = runCatching { pkgRequestFile.readText() }.getOrDefault("")
+                    val lines = runCatching { pkgRequestFile.readLines() }.getOrDefault(emptyList())
                     runCatching { pkgRequestFile.delete() }
-                    text.trim()
+                    buildRequest(lines)
                 } ?: continue
                 val result = repo.run(request)
                 val output = buildString {
@@ -83,6 +83,23 @@ class TerminalViewModel(
                 }
             }
         }
+    }
+
+    private fun buildRequest(lines: List<String>): String? {
+        val cmd = lines.firstOrNull()?.trim().orEmpty()
+        if (cmd.isBlank()) return null
+        val args = lines.drop(1).filter { it.isNotEmpty() }
+        if (cmd == "ssh") {
+            val quoted = args.joinToString(" ") { arg ->
+                if (arg.any { it.isWhitespace() || it in ";&|`<>\"'" }) {
+                    "\"" + arg.replace("\"", "") + "\""
+                } else {
+                    arg
+                }
+            }
+            return "ssh $quoted".trim()
+        }
+        return (listOf(cmd) + args).joinToString(" ")
     }
 
     fun clearPkgResult() = _ui.update { it.copy(pkgResult = null) }

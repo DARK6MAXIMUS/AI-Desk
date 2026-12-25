@@ -1,7 +1,7 @@
 ﻿{
-    "versionName":  "0.6.4B",
-    "versionCode":  120,
+    "versionName":  "0.6.6B",
+    "versionCode":  122,
     "apkUrl":  "http://127.0.0.1:8080/aidesk.apk",
-    "releaseNotes":  "Foreground-служба и WakeLock для терминала, legacy-упаковка jniLibs, статус Termux-уровня зафиксирован.",
+    "releaseNotes":  "Исправлен док-бар ввода при клавиатуре, edge-to-edge insets, безопасный мост pkg/netscan/ssh, инструментальные тесты миграций и рабочего пространства.",
     "publishedAt":  "2026-12-25"
 }

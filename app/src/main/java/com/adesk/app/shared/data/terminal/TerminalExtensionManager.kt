@@ -40,7 +40,7 @@ class TerminalExtensionManager(
 
     suspend fun ensureEnv() {
         withContext(Dispatchers.IO) {
-            runCatching { if (!envFile.exists()) writeEnv(installedManifests()) }
+            runCatching { writeEnv(installedManifests()) }
         }
     }
 
@@ -222,13 +222,14 @@ class TerminalExtensionManager(
             append("# Расширения терминала AI Desk. Файл создаётся автоматически.\n")
             append("export DESK_EXT_DIR=\"\$HOME/packages\"\n")
             append(
-                "_desk_request() { printf '%s' \"\$1\" > \"\$HOME/.pkg_request.tmp\" && " +
-                    "mv \"\$HOME/.pkg_request.tmp\" \"\$HOME/.pkg_request\" && " +
+                "_desk_request() { __cmd=\"\$1\"; shift; " +
+                    "{ printf '%s\\n' \"\$__cmd\"; if [ \$# -gt 0 ]; then printf '%s\\n' \"\$@\"; fi; } " +
+                    "> \"\$HOME/.pkg_request.tmp\" && mv \"\$HOME/.pkg_request.tmp\" \"\$HOME/.pkg_request\" && " +
                     "echo \"[AI Desk] Запрос отправлен…\"; }\n"
             )
-            append("pkg() { _desk_request \"pkg \$*\"; }\n")
-            append("netscan() { _desk_request \"netscan \$*\"; }\n")
-            append("ssh() { _desk_request \"ssh \$*\"; }\n")
+            append("pkg() { _desk_request pkg \"\$@\"; }\n")
+            append("netscan() { _desk_request netscan \"\$@\"; }\n")
+            append("ssh() { _desk_request ssh \"\$@\"; }\n")
             manifests.forEach { ext ->
                 val script = "\$HOME/packages/${ext.id}/run.sh"
                 ext.commands.filter(TerminalExtensionValidator::isValidCommand).forEach { command ->

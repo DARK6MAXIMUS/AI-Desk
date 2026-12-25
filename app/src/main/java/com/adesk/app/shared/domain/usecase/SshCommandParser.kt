@@ -10,7 +10,7 @@ object SshCommandParser {
     private val userRegex = Regex("[A-Za-z0-9._-]{1,64}")
     private val hostRegex = Regex("[A-Za-z0-9._:-]{1,253}")
     private val keyNameRegex = Regex("[A-Za-z0-9_.-]{1,64}")
-    private val simpleCommandRegex = Regex("^ssh(?:\\s+[^\\s;&|`<>]+)*\\s*$")
+    private val simpleCommandRegex = Regex("^ssh(?:\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s;&|`<>]+))*\\s*$")
 
     fun isSshCommand(command: String): Boolean = simpleCommandRegex.matches(command.trim())
 
