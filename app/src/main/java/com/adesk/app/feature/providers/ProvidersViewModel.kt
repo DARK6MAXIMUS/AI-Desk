@@ -8,6 +8,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.adesk.app.di.AppGraph
 import com.adesk.app.feature.providers.data.ProvidersRepositoryImpl
 import com.adesk.app.feature.providers.domain.ProvidersRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +19,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 class ProvidersViewModel(private val repo: ProvidersRepository) : ViewModel() {
     val providers: StateFlow<List<ProviderUi>> = repo.observeAll()
@@ -114,18 +119,17 @@ class ProvidersViewModel(private val repo: ProvidersRepository) : ViewModel() {
         if (list.isEmpty()) return
         _ui.update { it.copy(testingAll = true, message = "Проверяем сервисы…") }
         viewModelScope.launch {
-            var ok = 0
-            var failed = 0
-            var models = 0
-            for (provider in list) {
-                repo.testConnection(provider.id).fold(
-                    onSuccess = {
-                        ok++
-                        models += it
-                    },
-                    onFailure = { failed++ }
-                )
+            val gate = Semaphore(3)
+            val results = coroutineScope {
+                list.map { provider ->
+                    async {
+                        gate.withPermit { repo.testConnection(provider.id) }
+                    }
+                }.awaitAll()
             }
+            val ok = results.count { it.isSuccess }
+            val failed = results.size - ok
+            val models = results.sumOf { it.getOrDefault(0) }
             _ui.update {
                 it.copy(
                     testingAll = false,

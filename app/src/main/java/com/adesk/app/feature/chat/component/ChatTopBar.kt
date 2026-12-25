@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Image
@@ -18,11 +19,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.adesk.app.core.design.component.AppSearchField
 import com.adesk.app.core.design.component.AppTopBar
 import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.core.util.formatTokens
@@ -35,6 +36,7 @@ internal fun ChatTopBar(
     title: String,
     tokens: Long,
     tokenLimit: Long,
+    isNote: Boolean,
     onOpenChatList: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenInfo: () -> Unit,
@@ -46,11 +48,10 @@ internal fun ChatTopBar(
             title = "",
             titleContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
+                    AppSearchField(
                         value = ui.searchQuery,
                         onValueChange = vm::onSearchQuery,
-                        placeholder = { Text("Поиск по сообщениям") },
-                        singleLine = true,
+                        placeholder = "Поиск по сообщениям",
                         modifier = Modifier.weight(1f)
                     )
                     Text(
@@ -76,7 +77,8 @@ internal fun ChatTopBar(
     } else {
         AppTopBar(
             title = title,
-            subtitle = "Токенов: ${formatTokens(tokens)} из ${formatTokens(tokenLimit)}",
+            subtitle = (if (isNote) "Заметка · " else "") +
+                "Токенов: ${formatTokens(tokens)} из ${formatTokens(tokenLimit)}",
             onTitleClick = onOpenInfo,
             navigationIcon = {
                 IconButton(onClick = onOpenChatList) {
@@ -113,6 +115,14 @@ internal fun ChatTopBar(
                             onClick = {
                                 vm.closeTopMenu()
                                 vm.openBackgroundMenu()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (isNote) "Снять отметку «Заметка»" else "Пометить как заметку") },
+                            leadingIcon = { Icon(Icons.Outlined.Bookmark, contentDescription = null) },
+                            onClick = {
+                                vm.closeTopMenu()
+                                vm.toggleNote()
                             }
                         )
                         DropdownMenuItem(

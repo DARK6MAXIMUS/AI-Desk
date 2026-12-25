@@ -25,8 +25,8 @@ import kotlin.math.roundToInt
 
 /**
  * Меню сообщения открывается в точке нажатия и не выходит за границы экрана.
- * Копирование внутри чата запрещено: текст можно изменить в редакторе,
- * где работают обычные выделение и копирование.
+ * Доступны копирование всего текста, режим выделения фрагмента и изменение
+ * своего сообщения в редакторе.
  */
 @Composable
 fun MessageContextMenu(
@@ -34,9 +34,13 @@ fun MessageContextMenu(
     anchor: Offset,
     onDismiss: () -> Unit,
     canEdit: Boolean = false,
-    onEdit: () -> Unit = {}
+    canCopy: Boolean = true,
+    canSelect: Boolean = true,
+    onEdit: () -> Unit = {},
+    onCopy: () -> Unit = {},
+    onSelectText: () -> Unit = {}
 ) {
-    if (!expanded || !canEdit) return
+    if (!expanded) return
     FlushLayoutOnPopupDismiss(true)
     val marginPx = with(LocalDensity.current) { 8.dp.toPx() }
     Popup(
@@ -69,13 +73,33 @@ fun MessageContextMenu(
                     .widthIn(min = 220.dp, max = 300.dp)
                     .padding(vertical = 4.dp)
             ) {
-                DropdownMenuItem(
-                    text = { Text("Изменить сообщение") },
-                    onClick = {
-                        onDismiss()
-                        onEdit()
-                    }
-                )
+                if (canCopy) {
+                    DropdownMenuItem(
+                        text = { Text("Копировать текст") },
+                        onClick = {
+                            onDismiss()
+                            onCopy()
+                        }
+                    )
+                }
+                if (canSelect) {
+                    DropdownMenuItem(
+                        text = { Text("Выделить часть текста") },
+                        onClick = {
+                            onDismiss()
+                            onSelectText()
+                        }
+                    )
+                }
+                if (canEdit) {
+                    DropdownMenuItem(
+                        text = { Text("Изменить сообщение") },
+                        onClick = {
+                            onDismiss()
+                            onEdit()
+                        }
+                    )
+                }
             }
         }
     }

@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ChatDao {
-    @Query("SELECT * FROM chats WHERE isArchived = 0 ORDER BY lastActivity DESC")
+    @Query("SELECT * FROM chats WHERE isArchived = 0 ORDER BY isNote DESC, lastActivity DESC")
     fun observeActive(): Flow<List<ChatEntity>>
 
     @Query("SELECT * FROM chats WHERE isArchived = 1 ORDER BY archivedAt DESC")
@@ -31,7 +31,7 @@ interface ChatDao {
     @Query("SELECT * FROM chats WHERE isArchived = 0 ORDER BY lastActivity ASC LIMIT 1")
     suspend fun oldestActive(): ChatEntity?
 
-    @Query("SELECT * FROM chats WHERE isArchived = :archived AND title LIKE '%' || :query || '%' ORDER BY lastActivity DESC")
+    @Query("SELECT * FROM chats WHERE isArchived = :archived AND title LIKE '%' || :query || '%' ORDER BY isNote DESC, lastActivity DESC")
     fun searchByTitle(query: String, archived: Boolean): Flow<List<ChatEntity>>
 
     @Query("SELECT COALESCE(SUM(tokensTotal), 0) FROM chats")
@@ -66,6 +66,9 @@ interface ChatDao {
 
     @Query("UPDATE chats SET tokenLimit = :limit WHERE id = :id")
     suspend fun setTokenLimit(id: Long, limit: Int?)
+
+    @Query("UPDATE chats SET isNote = :isNote WHERE id = :id")
+    suspend fun setNote(id: Long, isNote: Boolean)
 
     @Query("UPDATE chats SET draft = :draft WHERE id = :id")
     suspend fun saveDraft(id: Long, draft: String)

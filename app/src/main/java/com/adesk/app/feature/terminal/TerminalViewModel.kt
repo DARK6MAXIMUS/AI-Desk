@@ -1,5 +1,6 @@
 package com.adesk.app.feature.terminal
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -11,15 +12,21 @@ import com.adesk.app.feature.terminal.domain.TerminalRepository
 import com.adesk.app.shared.data.terminal.TerminalExtensionManager
 import com.adesk.app.shared.domain.model.TerminalEntry
 import com.adesk.app.shared.domain.model.TerminalExtensionInfo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 class TerminalViewModel(
     private val repo: TerminalRepository,
     private val extensions: TerminalExtensionManager,
-    val session: TerminalSessionController
+    val session: TerminalSessionController,
+    private val pkgRequestFile: File
 ) : ViewModel() {
     val history: StateFlow<List<TerminalEntry>> = repo.history
 
@@ -31,7 +38,38 @@ class TerminalViewModel(
         session.onSessionFinished = {
             _ui.update { it.copy(sessionFinished = true, message = "Сессия терминала завершена. Нажмите «Перезапустить».") }
         }
+        watchPkgRequests()
     }
+
+    private fun watchPkgRequests() {
+        viewModelScope.launch {
+            while (isActive) {
+                delay(PKG_POLL_MS)
+                val request = withContext(Dispatchers.IO) {
+                    if (!pkgRequestFile.exists()) return@withContext null
+                    val text = runCatching { pkgRequestFile.readText() }.getOrDefault("")
+                    runCatching { pkgRequestFile.delete() }
+                    text.trim()
+                } ?: continue
+                val result = repo.run("pkg $request".trim())
+                val output = buildString {
+                    if (result.stdout.isNotBlank()) append(result.stdout)
+                    if (result.stderr.isNotBlank()) {
+                        if (isNotEmpty()) append("\n")
+                        append(result.stderr)
+                    }
+                    if (isEmpty()) append("Готово")
+                }
+                _ui.update { it.copy(pkgResult = output) }
+                val args = request.substringBefore(' ').lowercase()
+                if (args in setOf("install", "add", "remove", "uninstall", "delete", "update", "refresh")) {
+                    session.sendText(". \"\$HOME/env.sh\" 2>/dev/null\n")
+                }
+            }
+        }
+    }
+
+    fun clearPkgResult() = _ui.update { it.copy(pkgResult = null) }
 
     fun clearMessage() = _ui.update { it.copy(message = null) }
 
@@ -101,6 +139,33 @@ class TerminalViewModel(
         }
     }
 
+    fun installExtensionFromUri(uri: Uri) {
+        if (_ui.value.extensionsBusyId != null) return
+        _ui.update { it.copy(extensionsBusyId = FILE_BUSY_ID, extensionsError = null) }
+        viewModelScope.launch {
+            extensions.installFromUri(uri).fold(
+                onSuccess = { info ->
+                    _ui.update {
+                        it.copy(
+                            extensionsBusyId = null,
+                            message = "Расширение «${info.name}» установлено из файла: ${info.commands.joinToString(", ")}"
+                        )
+                    }
+                    session.sendText(". \"\$HOME/env.sh\" 2>/dev/null\n")
+                    refreshExtensions()
+                },
+                onFailure = { e ->
+                    _ui.update {
+                        it.copy(
+                            extensionsBusyId = null,
+                            extensionsError = "Файл не установлен: ${e.message ?: "ошибка проверки"}"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
     fun removeExtension(id: String) {
         if (_ui.value.extensionsBusyId != null) return
         _ui.update { it.copy(extensionsBusyId = id, extensionsError = null) }
@@ -152,9 +217,13 @@ class TerminalViewModel(
                 TerminalViewModel(
                     repo = TerminalRepositoryImpl(c.terminalExecutor, c.terminalHistory),
                     extensions = c.terminalExtensions,
-                    session = TerminalSessionController(c.appContext) { c.terminalExtensions.envPath() }
+                    session = TerminalSessionController(c.appContext) { c.terminalExtensions.envPath() },
+                    pkgRequestFile = File(c.appContext.filesDir, "terminal/.pkg_request")
                 )
             }
         }
+
+        private const val PKG_POLL_MS = 250L
+        private const val FILE_BUSY_ID = "file"
     }
 }

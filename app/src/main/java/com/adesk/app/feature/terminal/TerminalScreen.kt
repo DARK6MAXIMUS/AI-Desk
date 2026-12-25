@@ -1,25 +1,37 @@
 package com.adesk.app.feature.terminal
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,6 +56,9 @@ fun TerminalScreen(onBack: () -> Unit) {
     val background = MaterialTheme.colorScheme.surface.toArgb()
     val foreground = MaterialTheme.colorScheme.onSurface.toArgb()
     val cursor = MaterialTheme.colorScheme.primary.toArgb()
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.installExtensionFromUri(uri)
+    }
 
     LaunchedEffect(ui.message) {
         ui.message?.let {
@@ -60,7 +75,7 @@ fun TerminalScreen(onBack: () -> Unit) {
                 subtitle = if (ui.sessionFinished) {
                     "Сессия завершена — нажмите «Перезапустить»"
                 } else {
-                    "PTY · оболочка Android, права приложения"
+                    "Нажмите на терминал и печатайте · pkg list — расширения"
                 },
                 navigationIcon = { BackIconButton(onBack) },
                 actions = {
@@ -130,7 +145,27 @@ fun TerminalScreen(onBack: () -> Unit) {
             onRefresh = vm::refreshExtensions,
             onInstall = vm::installExtension,
             onRemove = vm::removeExtension,
+            onInstallFile = { filePicker.launch(arrayOf("*/*")) },
             onDismiss = vm::closeExtensions
+        )
+    }
+    ui.pkgResult?.let { result ->
+        AlertDialog(
+            onDismissRequest = vm::clearPkgResult,
+            title = { Text("Результат pkg") },
+            text = {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(result, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = vm::clearPkgResult) { Text("Закрыть") }
+            }
         )
     }
 }

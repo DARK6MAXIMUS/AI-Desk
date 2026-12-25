@@ -1,7 +1,10 @@
 package com.adesk.app.feature.providers
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -36,7 +39,7 @@ import com.adesk.app.core.design.theme.DesignTokens
 import com.adesk.app.feature.providers.component.ProviderCard
 import com.adesk.app.feature.providers.component.ProviderEditorDialog
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun ProvidersScreen(onBack: () -> Unit) {
     val vm: ProvidersViewModel = viewModel(factory = ProvidersViewModel.factory())
@@ -93,14 +96,16 @@ fun ProvidersScreen(onBack: () -> Unit) {
                 contentPadding = screenContentPadding(),
                 verticalArrangement = Arrangement.spacedBy(DesignTokens.spaceM)
             ) {
-                items(providers, key = { it.id }) { p ->
-                    ProviderCard(
-                        provider = p,
-                        testing = ui.testingId == p.id || ui.testingAll,
-                        onTest = { vm.test(p.id) },
-                        onEdit = { vm.openEditor(p.id) },
-                        onDelete = { vm.askDelete(p) }
-                    )
+                items(providers, key = { it.id }, contentType = { "provider" }) { p ->
+                    Box(Modifier.fillMaxWidth().animateItem()) {
+                        ProviderCard(
+                            provider = p,
+                            testing = ui.testingId == p.id || ui.testingAll,
+                            onTest = { vm.test(p.id) },
+                            onEdit = { vm.openEditor(p.id) },
+                            onDelete = { vm.askDelete(p) }
+                        )
+                    }
                 }
             }
         }

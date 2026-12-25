@@ -204,6 +204,7 @@ fun ChatListPanel(
             onRename = { vm.askRename(chat) },
             onDuplicate = { vm.duplicate(chat) },
             onArchive = { vm.archive(chat) },
+            onToggleNote = { vm.toggleNote(chat) },
             onDelete = { vm.askDelete(chat) }
         )
     }

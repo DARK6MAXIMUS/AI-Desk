@@ -136,6 +136,19 @@ class HomeViewModel(private val repo: HomeRepository) : ViewModel() {
         }
     }
 
+    fun toggleNote(chat: ChatEntity) {
+        val next = !chat.isNote
+        viewModelScope.launch {
+            repo.setNote(chat.id, next)
+            _ui.update {
+                it.copy(
+                    menuTarget = null,
+                    message = if (next) "Чат помечен как заметка" else "Отметка «Заметка» снята"
+                )
+            }
+        }
+    }
+
     fun clearMessage() = _ui.update { it.copy(message = null) }
 
     companion object {

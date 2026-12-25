@@ -1,5 +1,6 @@
 package com.adesk.app.feature.archive
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +21,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adesk.app.App
+import com.adesk.app.core.design.component.AppSearchField
 import com.adesk.app.core.design.component.AppTopBar
 import com.adesk.app.core.design.component.BackIconButton
 import com.adesk.app.core.design.component.EmptyState
@@ -43,7 +44,7 @@ import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenContentPadding
 import com.adesk.app.core.design.theme.DesignTokens
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun ArchiveScreen(onBack: () -> Unit) {
     val app = LocalContext.current.applicationContext as App
@@ -72,12 +73,13 @@ fun ArchiveScreen(onBack: () -> Unit) {
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
+            AppSearchField(
                 value = query,
                 onValueChange = vm::editQuery,
-                placeholder = { Text("Поиск по названию чата") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(DesignTokens.spaceL)
+                placeholder = "Поиск по названию чата",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = DesignTokens.spaceL, vertical = DesignTokens.spaceS)
             )
             if (chats.isEmpty()) {
                 EmptyState(
@@ -91,11 +93,12 @@ fun ArchiveScreen(onBack: () -> Unit) {
                     contentPadding = screenContentPadding(),
                     verticalArrangement = Arrangement.spacedBy(DesignTokens.spaceM)
                 ) {
-                    items(chats, key = { it.id }) { chat ->
+                    items(chats, key = { it.id }, contentType = { "archive_chat" }) { chat ->
                         Card(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            shape = RoundedCornerShape(DesignTokens.radiusM)
+                            shape = RoundedCornerShape(DesignTokens.radiusM),
+                            modifier = Modifier.animateItem()
                         ) {
                             Column(Modifier.padding(DesignTokens.spaceL)) {
                                 Text(chat.title, style = MaterialTheme.typography.titleMedium)

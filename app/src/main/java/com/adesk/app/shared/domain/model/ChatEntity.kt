@@ -1,5 +1,6 @@
 package com.adesk.app.shared.domain.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -23,5 +24,6 @@ data class ChatEntity(
     val draft: String = "",
     val scrollIndex: Int = 0,
     val backgroundUri: String? = null,
-    val tokenLimit: Int? = null
+    val tokenLimit: Int? = null,
+    @ColumnInfo(defaultValue = "0") val isNote: Boolean = false
 )

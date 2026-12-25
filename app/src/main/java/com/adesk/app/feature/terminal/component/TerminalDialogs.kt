@@ -34,6 +34,7 @@ import com.adesk.app.shared.domain.model.TerminalEntry
 private const val FILTER_ALL = "all"
 private const val FILTER_USER = "user"
 private const val FILTER_AI = "ai"
+private const val FILE_BUSY_ID = "file"
 
 @Composable
 internal fun TerminalJournalDialog(
@@ -110,6 +111,7 @@ internal fun TerminalExtensionsDialog(
     onRefresh: () -> Unit,
     onInstall: (String) -> Unit,
     onRemove: (String) -> Unit,
+    onInstallFile: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -118,12 +120,25 @@ internal fun TerminalExtensionsDialog(
         text = {
             Column(Modifier.fillMaxWidth()) {
                 Text(
-                    "Каталог расширений AI Desk. Установленные команды запускаются со страницы терминала; агент ИИ тоже может ставить пакеты через pkg install.",
+                    "Каталог расширений AI Desk. Команды запускаются в терминале; агент ИИ тоже может ставить пакеты через pkg install. " +
+                        "Свой файл (.zip с manifest.json или .sh) проверяется на размер, кодировку UTF-8, безопасные пути и синтаксис sh -n.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(
+                        onClick = onInstallFile,
+                        enabled = ui.extensionsBusyId == null
+                    ) { Text("Установить из файла (.zip или .sh)") }
+                    if (ui.extensionsBusyId == FILE_BUSY_ID) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    }
+                }
                 ui.extensionsError?.let {
-                    Spacer(Modifier.height(DesignTokens.spaceS))
+                    Spacer(Modifier.height(DesignTokens.spaceXs))
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.height(DesignTokens.spaceS))

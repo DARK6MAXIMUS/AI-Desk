@@ -20,6 +20,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
@@ -41,9 +42,10 @@ sealed interface StreamEvent {
  * Полный ответ: ретраи max 2 (2с/6с), 429 уважает Retry-After.
  * Поток: без ретраев — частичный текст нельзя дублировать.
  */
-class AiApi(private val json: Json) {
-    private val client = createHttpClient()
-
+class AiApi(
+    private val json: Json,
+    private val client: OkHttpClient = createHttpClient()
+) {
     suspend fun fetchModels(baseUrl: String, apiKey: String): Result<List<String>> =
         withContext(Dispatchers.IO) {
             try {

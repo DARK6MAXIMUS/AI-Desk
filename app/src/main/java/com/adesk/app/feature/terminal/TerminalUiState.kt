@@ -24,7 +24,8 @@ data class TerminalUiState(
     val extensions: List<TerminalExtensionUi> = emptyList(),
     val extensionsLoading: Boolean = false,
     val extensionsBusyId: String? = null,
-    val extensionsError: String? = null
+    val extensionsError: String? = null,
+    val pkgResult: String? = null
 )
 
 sealed interface TerminalEvent {

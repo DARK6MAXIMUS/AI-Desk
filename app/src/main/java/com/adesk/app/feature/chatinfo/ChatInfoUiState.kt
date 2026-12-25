@@ -18,6 +18,7 @@ data class ChatInfoUiState(
     val userCount: Int = 0,
     val assistantCount: Int = 0,
     val createdAt: Long = 0,
+    val isNote: Boolean = false,
     val message: String? = null,
     val confirmDelete: Boolean = false,
     val finished: Boolean = false

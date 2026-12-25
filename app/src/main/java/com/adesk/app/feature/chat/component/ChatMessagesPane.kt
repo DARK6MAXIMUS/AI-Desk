@@ -28,40 +28,47 @@ import coil.compose.AsyncImage
 import com.adesk.app.core.design.component.rememberSmoothFlingBehavior
 import com.adesk.app.core.design.component.screenHorizontalPadding
 import com.adesk.app.core.design.theme.DesignTokens
-import com.adesk.app.feature.chat.ChatViewModel
+import com.adesk.app.feature.chat.ChatUiState
 import com.adesk.app.shared.domain.model.MessageEntity
 import java.io.File
+
+class ChatMessageActions(
+    val onRetry: () -> Unit,
+    val onOpenMenu: (Long, Offset) -> Unit,
+    val onCloseMenu: () -> Unit,
+    val onLoadOlder: () -> Unit,
+    val onEditMessage: (MessageEntity) -> Unit,
+    val onCopyMessage: (String) -> Unit,
+    val onSelectText: (Long) -> Unit,
+    val onExitSelection: () -> Unit
+)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ChatMessagesPane(
     modifier: Modifier,
-    vm: ChatViewModel,
-    searchActive: Boolean,
-    searchQuery: String,
-    searchMatchesEmpty: Boolean,
-    menuMessageId: Long?,
-    isGenerating: Boolean,
+    ui: ChatUiState,
     backgroundUri: String?,
     tokensTotal: Long,
     tokenLimit: Long,
     msgs: List<MessageEntity>,
     totalMessages: Int,
     listState: LazyListState,
-    hasOlder: Boolean,
-    onLoadOlder: () -> Unit,
-    highlightQuery: String,
-    limitReached: Boolean,
     menuAnchor: Offset,
-    onMenuAnchor: (Offset) -> Unit,
     animateItems: Boolean,
-    onEditMessage: (MessageEntity) -> Unit
+    actions: ChatMessageActions
 ) {
     val horizontalPadding = screenHorizontalPadding()
     val limitNear = tokenLimit > 0 && tokensTotal >= tokenLimit * 9 / 10
+    val limitReached = tokensTotal >= tokenLimit
+    val hasOlder = msgs.size < totalMessages
+    val searchQuery = ui.searchQuery
+    val searchEmpty = ui.searchMatches.isEmpty()
+    val highlightQuery = if (ui.searchActive) ui.searchQuery else ""
+    val selectionMessageId = ui.selectionMessageId
 
     Column(modifier = modifier) {
-        if (searchActive && searchQuery.isNotBlank() && searchMatchesEmpty) {
+        if (ui.searchActive && searchQuery.isNotBlank() && searchEmpty) {
             ChatNotice("Ничего не найдено. Попробуйте другое слово или проверьте раскладку клавиатуры.")
         }
         if (limitNear) {
@@ -79,7 +86,11 @@ internal fun ChatMessagesPane(
                         "Чат почти заполнен: использовано больше 90% объёма. Лучше скоро создать новый чат."
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (limitReached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (limitReached) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     modifier = Modifier.padding(DesignTokens.spaceM)
                 )
             }
@@ -113,7 +124,7 @@ internal fun ChatMessagesPane(
             ) {
                 if (hasOlder) {
                     item(key = "load_older") {
-                        TextButton(onClick = onLoadOlder, modifier = Modifier.fillMaxWidth()) {
+                        TextButton(onClick = actions.onLoadOlder, modifier = Modifier.fillMaxWidth()) {
                             Text("Показать более старые сообщения (${msgs.size} из $totalMessages)")
                         }
                     }
@@ -124,22 +135,22 @@ internal fun ChatMessagesPane(
                     } else {
                         Modifier.fillMaxWidth()
                     }
-                    val canEdit = message.role == "user" && !isGenerating
+                    val canEdit = message.role == "user" && !ui.isGenerating
                     Box(modifier = itemModifier) {
                         MessageBubble(
                             message = message,
-                            onRetry = vm::regenerate,
-                            menuExpanded = menuMessageId == message.id,
+                            onRetry = actions.onRetry,
+                            menuExpanded = ui.menuMessageId == message.id,
                             menuAnchor = menuAnchor,
-                            onLongClick = { position ->
-                                onMenuAnchor(position)
-                                vm.openMessageMenu(message.id)
-                            },
-                            onTap = {},
-                            onMenuDismiss = vm::closeMessageMenu,
+                            onLongClick = { position -> actions.onOpenMenu(message.id, position) },
+                            onTap = { if (selectionMessageId != null) actions.onExitSelection() },
+                            onMenuDismiss = actions.onCloseMenu,
                             highlightQuery = highlightQuery,
                             canEdit = canEdit,
-                            onEdit = { onEditMessage(message) }
+                            onEdit = { actions.onEditMessage(message) },
+                            selecting = selectionMessageId == message.id,
+                            onCopy = { actions.onCopyMessage(message.content) },
+                            onSelectText = { actions.onSelectText(message.id) }
                         )
                     }
                 }

@@ -101,9 +101,14 @@ fun PromptsScreen(onBack: () -> Unit) {
                 contentPadding = screenContentPadding(),
                 verticalArrangement = Arrangement.spacedBy(DesignTokens.spaceM)
             ) {
-                itemsIndexed(prompts, key = { _, p -> p.id }) { index, p ->
+                itemsIndexed(
+                    prompts,
+                    key = { _, p -> p.id },
+                    contentType = { _, _ -> "prompt" }
+                ) { index, p ->
                     PromptCard(
                         prompt = p,
+                        modifier = Modifier.animateItem(),
                         canMoveUp = index > 0,
                         canMoveDown = index < prompts.lastIndex,
                         onMoveUp = { vm.moveUp(p.id) },
@@ -167,6 +172,7 @@ fun PromptsScreen(onBack: () -> Unit) {
 @Composable
 private fun PromptCard(
     prompt: PromptEntity,
+    modifier: Modifier = Modifier,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onMoveUp: () -> Unit,
@@ -177,6 +183,7 @@ private fun PromptCard(
     onDelete: () -> Unit
 ) {
     Card(
+        modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(DesignTokens.radiusM)

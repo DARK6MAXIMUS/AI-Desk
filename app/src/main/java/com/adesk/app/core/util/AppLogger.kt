@@ -2,21 +2,26 @@ package com.adesk.app.core.util
 
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Executors
 
 /**
  * Текстовый журнал приложения: filesDir/logs/aidesk.log.
  * Пишем только события и ошибки, без ключей, паролей и текста переписки.
+ * Запись идёт строго в одном фоновом потоке, чтобы не блокировать главный
+ * поток и не плодить корутины на каждую строку.
  */
 object AppLogger {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val lock = Any()
+    private val executor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "ai-desk-logger").apply { isDaemon = true }
+    }
+    private val scope = CoroutineScope(SupervisorJob() + executor.asCoroutineDispatcher())
     private var logFile: File? = null
 
     fun init(context: Context) {
@@ -36,26 +41,26 @@ object AppLogger {
     fun file(context: Context): File = File(File(context.filesDir, "logs"), "aidesk.log")
 
     fun clear(context: Context) {
-        synchronized(lock) {
-            runCatching { file(context).writeText("") }
+        val target = file(context)
+        scope.launch {
+            runCatching { target.writeText("") }
         }
     }
 
     private fun write(level: String, tag: String, message: String, throwable: Throwable?) {
         val target = logFile ?: return
         val suffix = throwable?.let { " (${it.javaClass.simpleName}: ${it.message.orEmpty().take(200)})" }.orEmpty()
-        val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
+        val now = Date()
         scope.launch {
-            synchronized(lock) {
-                runCatching {
-                    target.parentFile?.mkdirs()
-                    if (target.length() > MAX_BYTES) {
-                        val old = File(target.parentFile, "aidesk.old.log")
-                        old.delete()
-                        target.renameTo(old)
-                    }
-                    target.appendText("$stamp $level/$tag $message$suffix\n")
+            runCatching {
+                val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(now)
+                target.parentFile?.mkdirs()
+                if (target.length() > MAX_BYTES) {
+                    val old = File(target.parentFile, "aidesk.old.log")
+                    old.delete()
+                    target.renameTo(old)
                 }
+                target.appendText("$stamp $level/$tag $message$suffix\n")
             }
         }
     }

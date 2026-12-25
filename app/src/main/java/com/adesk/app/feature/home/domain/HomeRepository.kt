@@ -19,4 +19,5 @@ interface HomeRepository {
     suspend fun delete(id: Long)
     suspend fun duplicate(id: Long): Result<Long>
     suspend fun archive(id: Long)
+    suspend fun setNote(id: Long, isNote: Boolean)
 }

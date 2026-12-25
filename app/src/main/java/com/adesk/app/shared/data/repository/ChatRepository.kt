@@ -63,7 +63,8 @@ class ChatRepository(
             messageDao.searchFullTextChatIds(fts, false)
         ) { byTitle, byText ->
             val extra = if (byText.isEmpty()) emptyList() else chatDao.getByIds(byText)
-            (byTitle + extra).distinctBy { it.id }.sortedByDescending { it.lastActivity }
+            (byTitle + extra).distinctBy { it.id }
+                .sortedWith(compareByDescending<ChatEntity> { it.isNote }.thenByDescending { it.lastActivity })
         }
     }
 
@@ -96,6 +97,8 @@ class ChatRepository(
         chatDao.getById(id)?.let { chatDao.update(it.copy(title = title)) }
     }
 
+    suspend fun setNote(id: Long, isNote: Boolean) = chatDao.setNote(id, isNote)
+
     suspend fun delete(id: Long) {
         attachmentDao.cachedPathsByChat(id).forEach { deleteCached(it) }
         BackgroundStore.deleteAll(context, id)
@@ -114,7 +117,8 @@ class ChatRepository(
                 lastActivity = now,
                 isArchived = false,
                 archivedAt = null,
-                backgroundUri = null
+                backgroundUri = null,
+                isNote = false
             )
         )
         source.backgroundUri?.let { oldPath ->

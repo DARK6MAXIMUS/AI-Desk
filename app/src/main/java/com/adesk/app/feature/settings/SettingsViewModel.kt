@@ -31,11 +31,11 @@ class SettingsViewModel(private val repo: SettingsRepository) : ViewModel() {
     val message: StateFlow<String?> = _message
 
     val ui: StateFlow<SettingsUiState> = combine(
-        repo.settings,
-        repo.totalTokens,
+        settings,
+        totalTokens,
         _message
-    ) { settings, totalTokens, message ->
-        SettingsUiMapper.toUi(settings, totalTokens, message)
+    ) { current, tokens, message ->
+        SettingsUiMapper.toUi(current, tokens, message)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
 
     fun setAutoArchive(v: Boolean) {

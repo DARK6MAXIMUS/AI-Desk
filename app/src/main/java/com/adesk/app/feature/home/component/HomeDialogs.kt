@@ -37,6 +37,7 @@ internal fun HomeChatMenuDialog(
     onRename: () -> Unit,
     onDuplicate: () -> Unit,
     onArchive: () -> Unit,
+    onToggleNote: () -> Unit,
     onDelete: () -> Unit
 ) {
     AlertDialog(
@@ -45,6 +46,10 @@ internal fun HomeChatMenuDialog(
         text = {
             Column {
                 MenuAction("Переименовать", onRename)
+                MenuAction(
+                    if (chat.isNote) "Снять отметку «Заметка»" else "Пометить как заметку",
+                    onToggleNote
+                )
                 MenuAction("Сделать копию", onDuplicate)
                 MenuAction("Убрать в архив (скрыть из списка)", onArchive)
                 TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {

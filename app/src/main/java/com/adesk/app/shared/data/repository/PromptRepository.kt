@@ -11,16 +11,22 @@ class PromptRepository(private val db: AiDeskDatabase) {
     suspend fun getById(id: Long): PromptEntity? = dao.getById(id)
 
     suspend fun ensureBuiltIn() {
-        if (dao.count() > 0) return
-        dao.insert(
-            PromptEntity(
-                title = "Quality (встроенный)",
-                body = QUALITY_BODY,
-                isBuiltIn = true,
-                isActive = true,
-                sortOrder = dao.nextSortOrder()
+        if (dao.count() == 0) {
+            dao.insert(
+                PromptEntity(
+                    title = "Quality (встроенный)",
+                    body = QUALITY_BODY,
+                    isBuiltIn = true,
+                    isActive = true,
+                    sortOrder = dao.nextSortOrder()
+                )
             )
-        )
+            return
+        }
+        val builtIn = dao.getBuiltIn()
+        if (builtIn != null && builtIn.body.trim() == LEGACY_QUALITY_BODY.trim()) {
+            dao.update(builtIn.copy(body = QUALITY_BODY))
+        }
     }
 
     suspend fun add(title: String, body: String): Result<Long> {
@@ -95,6 +101,15 @@ class PromptRepository(private val db: AiDeskDatabase) {
 
     companion object {
         const val QUALITY_BODY =
+            "You are a precise, helpful assistant inside AI Desk.\n" +
+                "Language: understand Russian input and always reply in Russian unless the user explicitly asks for another language.\n" +
+                "Style: be accurate, concise and well-structured. Use clear headings, short paragraphs and lists where helpful; avoid filler.\n" +
+                "Code: when the user asks for code, provide complete, runnable solutions in fenced code blocks with the language specified. " +
+                "Explain briefly what the code does and what changed; avoid placeholders unless the user asks for them. " +
+                "Prefer idiomatic, safe code and mention important edge cases.\n" +
+                "Honesty: never invent facts, APIs or sources. If unsure, say so and ask one clarifying question."
+
+        private const val LEGACY_QUALITY_BODY =
             "Отвечай грамотно и структурно. Соблюдай орфографию и пунктуацию русского языка. " +
                 "Используй точную лексику, избегай воды. Структурируй ответ: заголовки, списки, короткие абзацы. " +
                 "Код оформляй в блоки с указанием языка. Если не уверен — скажи прямо."

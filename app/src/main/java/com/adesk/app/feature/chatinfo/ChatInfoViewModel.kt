@@ -42,7 +42,8 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
                     limitDraft = c.tokenLimit?.toString().orEmpty(),
                     userCount = counts.first,
                     assistantCount = counts.second,
-                    createdAt = c.createdAt
+                    createdAt = c.createdAt,
+                    isNote = c.isNote
                 )
             }
         }
@@ -53,7 +54,8 @@ class ChatInfoViewModel(private val chatId: Long, private val repo: ChatInfoRepo
                         it.copy(
                             tokensTotal = c.tokensTotal,
                             tokenLimitOverride = c.tokenLimit,
-                            tokenLimit = effectiveLimit(c.tokenLimit)
+                            tokenLimit = effectiveLimit(c.tokenLimit),
+                            isNote = c.isNote
                         )
                     }
                 }

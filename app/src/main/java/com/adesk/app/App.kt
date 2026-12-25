@@ -54,8 +54,8 @@ class App : Application(), ImageLoaderFactory {
                     .build()
             )
         }
-        container = AppContainer(this)
         AppLogger.init(this)
+        container = AppContainer(this)
         AppLogger.info("App", "Старт приложения ${BuildConfig.VERSION_NAME}")
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->

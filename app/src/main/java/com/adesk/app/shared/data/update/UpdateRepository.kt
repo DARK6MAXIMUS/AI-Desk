@@ -32,9 +32,10 @@ class UpdateRepository(
     private val json: Json = Json {
         ignoreUnknownKeys = true
         isLenient = true
-    }
+    },
+    baseClient: OkHttpClient? = null
 ) {
-    private val client = OkHttpClient.Builder()
+    private val client = (baseClient?.newBuilder() ?: OkHttpClient.Builder())
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .build()

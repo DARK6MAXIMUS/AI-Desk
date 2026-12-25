@@ -21,6 +21,7 @@ internal object ChatInfoUiMapper {
         tokensTotal = chat.tokensTotal,
         userCount = counts.first,
         assistantCount = counts.second,
-        createdAt = chat.createdAt
+        createdAt = chat.createdAt,
+        isNote = chat.isNote
     )
 }

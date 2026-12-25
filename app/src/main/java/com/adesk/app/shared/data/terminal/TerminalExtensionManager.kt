@@ -1,6 +1,7 @@
 package com.adesk.app.shared.data.terminal
 
 import android.content.Context
+import android.net.Uri
 import com.adesk.app.core.network.createHttpClient
 import com.adesk.app.shared.domain.model.TerminalCommandResult
 import com.adesk.app.shared.domain.model.TerminalExtensionIndex
@@ -15,11 +16,10 @@ import okhttp3.Request
 import java.io.File
 
 /**
- * Менеджер расширений терминала: устанавливает и удаляет скриптовые пакеты
- * из каталога AI Desk на GitHub, собирает файл env.sh с функциями оболочки.
- * Сами файлы расширений лежат в filesDir/terminal/packages/<id>/run.sh,
- * команды выполняются через /system/bin/sh, поэтому не требуют root и обхода
- * ограничений Android на запуск файлов из данных приложения.
+ * Менеджер расширений терминала: каталог AI Desk на GitHub, установка и удаление
+ * скриптовых пакетов, сборка env.sh с функциями оболочки и команды pkg.
+ * Файлы лежат в filesDir/terminal/packages/<id>/run.sh и запускаются через
+ * /system/bin/sh, поэтому не требуют root и обхода ограничений Android.
  */
 class TerminalExtensionManager(
     context: Context,
@@ -31,6 +31,7 @@ class TerminalExtensionManager(
     private val packagesDir = File(rootDir, "packages")
     private val envFile = File(rootDir, "env.sh")
     private val catalogMutex = Mutex()
+    private val fileInstaller = TerminalExtensionFileInstaller(context, json, rootDir, ::installFiles)
 
     @Volatile
     private var cached: List<TerminalExtensionInfo>? = null
@@ -52,7 +53,9 @@ class TerminalExtensionManager(
                             TerminalExtensionIndex.serializer(),
                             fetch(INDEX_URL)
                         )
-                        cached = index.packages.filter { isValidId(it.id) && it.script.isNotBlank() }
+                        cached = index.packages.filter {
+                            TerminalExtensionValidator.isValidId(it.id) && it.script.isNotBlank()
+                        }
                     }
                     val installed = installedIds()
                     cached.orEmpty().map { it.copy(installed = it.id in installed) }
@@ -66,22 +69,21 @@ class TerminalExtensionManager(
 
     suspend fun install(id: String): Result<TerminalExtensionInfo> = withContext(Dispatchers.IO) {
         runCatching {
-            require(isValidId(id)) { "Недопустимый идентификатор расширения" }
+            require(TerminalExtensionValidator.isValidId(id)) { "Недопустимый идентификатор расширения" }
             val info = catalog().getOrThrow().firstOrNull { it.id == id }
                 ?: error("Расширение «$id» не найдено в каталоге")
-            val scriptText = fetch(BASE_URL + info.script)
-            val dir = File(packagesDir, id).apply { mkdirs() }
-            File(dir, "run.sh").writeText(scriptText.replace("\r\n", "\n"))
-            val manifest = info.copy(installed = true)
-            File(dir, MANIFEST).writeText(json.encodeToString(TerminalExtensionInfo.serializer(), manifest))
-            writeEnv(installedManifests())
-            manifest
+            TerminalExtensionValidator.validateInfo(info)
+            val scriptText = TerminalExtensionValidator.validateScriptText(fetch(BASE_URL + info.script))
+            TerminalExtensionValidator.validateSyntax(rootDir, scriptText)
+            installFiles(info, scriptText)
         }
     }
 
+    suspend fun installFromUri(uri: Uri): Result<TerminalExtensionInfo> = fileInstaller.installFromUri(uri)
+
     suspend fun remove(id: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            require(isValidId(id)) { "Недопустимый идентификатор расширения" }
+            require(TerminalExtensionValidator.isValidId(id)) { "Недопустимый идентификатор расширения" }
             File(packagesDir, id).deleteRecursively()
             writeEnv(installedManifests())
         }
@@ -111,71 +113,94 @@ class TerminalExtensionManager(
                 onFailure = { result(err = "Не удалось загрузить каталог: ${it.message}", code = 1) }
             )
             "installed" -> result(formatList(installed()))
-            "search" -> {
-                val query = args.drop(1).joinToString(" ").trim()
-                if (query.isBlank()) {
-                    result(err = "Укажите слово: pkg search <слово>", code = 1)
-                } else {
-                    catalog(false).fold(
-                        onSuccess = { list ->
-                            val q = query.lowercase()
-                            result(
-                                formatList(
-                                    list.filter {
-                                        it.name.lowercase().contains(q) || it.id.lowercase().contains(q) ||
-                                            it.description.lowercase().contains(q)
-                                    }
-                                )
-                            )
-                        },
-                        onFailure = { result(err = "Не удалось загрузить каталог: ${it.message}", code = 1) }
-                    )
-                }
-            }
-            "info" -> {
-                val id = args.getOrNull(1).orEmpty()
-                catalog(false).fold(
-                    onSuccess = { list ->
-                        val item = list.firstOrNull { it.id == id }
-                        if (item == null) {
-                            result(err = "Расширение «$id» не найдено", code = 1)
-                        } else {
-                            result(formatInfo(item))
-                        }
-                    },
-                    onFailure = { result(err = "Не удалось загрузить каталог: ${it.message}", code = 1) }
-                )
-            }
-            "install", "add" -> {
-                val id = args.getOrNull(1).orEmpty()
-                if (id.isBlank()) {
-                    result(err = "Укажите имя расширения: pkg install <id>", code = 1)
-                } else {
-                    install(id).fold(
-                        onSuccess = {
-                            result("Установлено расширение «${it.name}» (${it.id}). Команды: ${it.commands.joinToString(", ")}")
-                        },
-                        onFailure = { result(err = "Ошибка установки: ${it.message}", code = 1) }
-                    )
-                }
-            }
-            "remove", "uninstall", "delete" -> {
-                val id = args.getOrNull(1).orEmpty()
-                if (id.isBlank()) {
-                    result(err = "Укажите имя расширения: pkg remove <id>", code = 1)
-                } else {
-                    remove(id).fold(
-                        onSuccess = { result("Расширение «$id» удалено") },
-                        onFailure = { result(err = "Ошибка удаления: ${it.message}", code = 1) }
-                    )
-                }
-            }
+            "search" -> handleSearch(args, ::result)
+            "info" -> handleInfo(args, ::result)
+            "install", "add" -> handleInstall(args, ::result)
+            "remove", "uninstall", "delete" -> handleRemove(args, ::result)
             "update", "refresh" -> catalog(true).fold(
                 onSuccess = { result("Каталог обновлён: доступно расширений — ${it.size}") },
                 onFailure = { result(err = "Не удалось обновить каталог: ${it.message}", code = 1) }
             )
             else -> result(err = "Неизвестная команда pkg: ${args[0]}. Используйте: pkg help", code = 1)
         }
+    }
+
+    private suspend fun handleSearch(
+        args: List<String>,
+        result: (String, String, Int) -> TerminalCommandResult
+    ): TerminalCommandResult {
+        val query = args.drop(1).joinToString(" ").trim()
+        if (query.isBlank()) return result("", "Укажите слово: pkg search <слово>", 1)
+        return catalog(false).fold(
+            onSuccess = { list ->
+                val q = query.lowercase()
+                result(
+                    formatList(
+                        list.filter {
+                            it.name.lowercase().contains(q) || it.id.lowercase().contains(q) ||
+                                it.description.lowercase().contains(q)
+                        }
+                    ),
+                    "",
+                    0
+                )
+            },
+            onFailure = { result("", "Не удалось загрузить каталог: ${it.message}", 1) }
+        )
+    }
+
+    private suspend fun handleInfo(
+        args: List<String>,
+        result: (String, String, Int) -> TerminalCommandResult
+    ): TerminalCommandResult {
+        val id = args.getOrNull(1).orEmpty()
+        return catalog(false).fold(
+            onSuccess = { list ->
+                val item = list.firstOrNull { it.id == id }
+                if (item == null) {
+                    result("", "Расширение «$id» не найдено", 1)
+                } else {
+                    result(formatInfo(item), "", 0)
+                }
+            },
+            onFailure = { result("", "Не удалось загрузить каталог: ${it.message}", 1) }
+        )
+    }
+
+    private suspend fun handleInstall(
+        args: List<String>,
+        result: (String, String, Int) -> TerminalCommandResult
+    ): TerminalCommandResult {
+        val id = args.getOrNull(1).orEmpty()
+        if (id.isBlank()) return result("", "Укажите имя расширения: pkg install <id>", 1)
+        return install(id).fold(
+            onSuccess = {
+                result("Установлено расширение «${it.name}» (${it.id}). Команды: ${it.commands.joinToString(", ")}", "", 0)
+            },
+            onFailure = { result("", "Ошибка установки: ${it.message}", 1) }
+        )
+    }
+
+    private suspend fun handleRemove(
+        args: List<String>,
+        result: (String, String, Int) -> TerminalCommandResult
+    ): TerminalCommandResult {
+        val id = args.getOrNull(1).orEmpty()
+        if (id.isBlank()) return result("", "Укажите имя расширения: pkg remove <id>", 1)
+        return remove(id).fold(
+            onSuccess = { result("Расширение «$id» удалено", "", 0) },
+            onFailure = { result("", "Ошибка удаления: ${it.message}", 1) }
+        )
+    }
+
+    private fun installFiles(info: TerminalExtensionInfo, scriptText: String): TerminalExtensionInfo {
+        val dir = File(packagesDir, info.id).apply { mkdirs() }
+        File(dir, "run.sh").writeText(scriptText)
+        val manifest = info.copy(installed = true, script = "run.sh")
+        File(dir, TerminalExtensionValidator.MANIFEST)
+            .writeText(json.encodeToString(TerminalExtensionInfo.serializer(), manifest))
+        writeEnv(installedManifests())
+        return manifest
     }
 
     private fun installedIds(): Set<String> = installedManifests().mapTo(HashSet()) { it.id }
@@ -186,7 +211,7 @@ class TerminalExtensionManager(
             runCatching {
                 json.decodeFromString(
                     TerminalExtensionInfo.serializer(),
-                    File(dir, MANIFEST).readText()
+                    File(dir, TerminalExtensionValidator.MANIFEST).readText()
                 )
             }.getOrNull()
         }.sortedBy { it.name.lowercase() }
@@ -196,10 +221,14 @@ class TerminalExtensionManager(
         val content = buildString {
             append("# Расширения терминала AI Desk. Файл создаётся автоматически.\n")
             append("export DESK_EXT_DIR=\"\$HOME/packages\"\n")
-            append("pkg() { echo \"Менеджер расширений: нажмите кнопку «Расширения» вверху экрана терминала или попросите ИИ выполнить: pkg install <id>\"; }\n")
+            append(
+                "pkg() { printf '%s' \"\$*\" > \"\$HOME/.pkg_request.tmp\" && " +
+                    "mv \"\$HOME/.pkg_request.tmp\" \"\$HOME/.pkg_request\" && " +
+                    "echo \"[AI Desk] Запрос pkg отправлен…\"; }\n"
+            )
             manifests.forEach { ext ->
                 val script = "\$HOME/packages/${ext.id}/run.sh"
-                ext.commands.filter(::isValidCommand).forEach { command ->
+                ext.commands.filter(TerminalExtensionValidator::isValidCommand).forEach { command ->
                     append(command).append("() { /system/bin/sh \"").append(script).append("\" \"\$@\"; }\n")
                 }
             }
@@ -236,17 +265,10 @@ class TerminalExtensionManager(
         append(item.description)
     }
 
-    private fun isValidId(id: String): Boolean = ID_REGEX.matches(id)
-
-    private fun isValidCommand(command: String): Boolean = COMMAND_REGEX.matches(command)
-
     companion object {
         private const val BASE_URL = "https://raw.githubusercontent.com/DARK6MAXIMUS/AI-Desk/main/terminal-extensions/"
         const val INDEX_URL = BASE_URL + "index.json"
-        private const val MANIFEST = "manifest.json"
         private const val MAX_RESPONSE_CHARS = 512 * 1024
-        private val ID_REGEX = Regex("[a-z0-9][a-z0-9_-]{0,40}")
-        private val COMMAND_REGEX = Regex("[a-z][a-z0-9_]{0,30}")
         private val PKG_REGEX = Regex("^pkg(?:\\s+[^\\s;&|`<>]+)*\\s*$")
         private val HELP_TEXT = """
             pkg — расширения терминала AI Desk

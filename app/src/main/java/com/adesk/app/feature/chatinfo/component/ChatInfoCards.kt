@@ -164,6 +164,7 @@ internal fun ChatFactsCard(ui: ChatInfoUiState) {
             FactRow("Инструкция для ИИ", ui.promptTitle.ifBlank { "не выбрана" })
             FactRow("Ваших сообщений", ui.userCount.toString())
             FactRow("Ответов ИИ", ui.assistantCount.toString())
+            FactRow("Заметка", if (ui.isNote) "да" else "нет")
             FactRow(
                 "Чат создан",
                 SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(ui.createdAt))

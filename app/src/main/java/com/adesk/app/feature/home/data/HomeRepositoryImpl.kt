@@ -31,4 +31,5 @@ class HomeRepositoryImpl(
     override suspend fun delete(id: Long) = chats.delete(id)
     override suspend fun duplicate(id: Long): Result<Long> = chats.duplicate(id)
     override suspend fun archive(id: Long) = chats.archive(id)
+    override suspend fun setNote(id: Long, isNote: Boolean) = chats.setNote(id, isNote)
 }

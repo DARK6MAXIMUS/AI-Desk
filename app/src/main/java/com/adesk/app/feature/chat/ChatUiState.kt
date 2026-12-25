@@ -16,6 +16,7 @@ data class ChatUiState(
     val showBackgroundMenu: Boolean = false,
     val providerAvailable: Boolean = true,
     val menuMessageId: Long? = null,
+    val selectionMessageId: Long? = null,
     val searchActive: Boolean = false,
     val searchQuery: String = "",
     val searchMatches: List<SearchMatch> = emptyList(),

@@ -4,6 +4,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
@@ -62,16 +64,24 @@ private fun NavHostContent() {
         navController = navController,
         startDestination = WorkspaceRoute(),
         enterTransition = {
-            fadeIn(tween(200)) + slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { it / 10 }
+            fadeIn(tween(220)) +
+                slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { it / 10 } +
+                scaleIn(tween(280, easing = FastOutSlowInEasing), initialScale = 0.98f)
         },
         exitTransition = {
-            fadeOut(tween(150)) + slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { -it / 12 }
+            fadeOut(tween(160)) +
+                slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { -it / 12 } +
+                scaleOut(tween(220, easing = FastOutSlowInEasing), targetScale = 0.99f)
         },
         popEnterTransition = {
-            fadeIn(tween(200)) + slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { -it / 10 }
+            fadeIn(tween(220)) +
+                slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { -it / 10 } +
+                scaleIn(tween(280, easing = FastOutSlowInEasing), initialScale = 0.98f)
         },
         popExitTransition = {
-            fadeOut(tween(150)) + slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 12 }
+            fadeOut(tween(160)) +
+                slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 12 } +
+                scaleOut(tween(220, easing = FastOutSlowInEasing), targetScale = 0.99f)
         }
     ) {
         composable<WorkspaceRoute> { entry ->

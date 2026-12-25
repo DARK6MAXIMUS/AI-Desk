@@ -21,6 +21,7 @@ interface ChatRepository {
     fun observeChatTokenLimit(chatId: Long): Flow<Long>
     fun observeAgentMode(): Flow<AgentMode>
     suspend fun setAgentMode(mode: AgentMode)
+    suspend fun setNote(chatId: Long, isNote: Boolean)
     suspend fun getChat(id: Long): ChatEntity?
     suspend fun messageCount(chatId: Long): Int
     suspend fun messagesOnce(chatId: Long): List<MessageEntity>

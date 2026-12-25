@@ -217,6 +217,23 @@ class ChatViewModel(
         it.copy(pendingCommands = emptyList(), pendingCommandsMessageId = null, message = "Команды ИИ отклонены")
     }
 
+    fun toggleNote() {
+        viewModelScope.launch {
+            val current = repo.getChat(chatId) ?: return@launch
+            val next = !current.isNote
+            repo.setNote(chatId, next)
+            _ui.update {
+                it.copy(message = if (next) "Чат помечен как заметка" else "Отметка «Заметка» снята")
+            }
+        }
+    }
+
+    fun showMessage(text: String) = _ui.update { it.copy(message = text) }
+
+    fun enterSelection(messageId: Long) = _ui.update { it.copy(menuMessageId = null, selectionMessageId = messageId) }
+
+    fun exitSelection() = _ui.update { it.copy(selectionMessageId = null) }
+
     fun openAgentModeMenu() = _ui.update { it.copy(showAgentModeMenu = true) }
     fun closeAgentModeMenu() = _ui.update { it.copy(showAgentModeMenu = false) }
 

@@ -74,6 +74,8 @@ class ProviderRepository(
     suspend fun delete(id: Long) = withContext(Dispatchers.IO) {
         dao.getById(id)?.let { dao.delete(it) }
         vault.removeSecret(secretName(id))
+        modelsCache.remove(id)
+        Unit
     }
 
     suspend fun refreshModels(id: Long): Result<List<String>> {

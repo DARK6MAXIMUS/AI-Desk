@@ -3,6 +3,7 @@ package com.adesk.app.di
 import android.content.Context
 import android.util.Log
 import com.adesk.app.core.datastore.SettingsDataStore
+import com.adesk.app.core.network.createHttpClient
 import com.adesk.app.core.util.AppLogger
 import com.adesk.app.core.util.DeviceProfile
 import com.adesk.app.core.util.MemoryPolicy
@@ -45,11 +46,12 @@ class AppContainer(context: Context) {
         encodeDefaults = true
     }
 
+    val httpClient = createHttpClient()
     val database = AiDeskDatabase.get(context)
     val keyVault = KeyVault(context)
     val backgroundStore = BackgroundStore(context)
     val settingsDataStore = SettingsDataStore(context)
-    val apiClient = AiApi(json)
+    val apiClient = AiApi(json, httpClient)
     val providerRepository = ProviderRepository(database, keyVault, apiClient, json)
     val promptRepository = PromptRepository(database)
     val chatRepository = ChatRepository(database, settingsDataStore, context)
@@ -60,11 +62,11 @@ class AppContainer(context: Context) {
     val importAttachmentUseCase = ImportAttachmentUseCase(context, chatRepository)
     val recoverStaleStateUseCase = RecoverStaleStateUseCase(chatRepository)
     val searchInChatUseCase = SearchInChatUseCase(chatRepository)
-    val updateRepository = UpdateRepository(context, json)
+    val updateRepository = UpdateRepository(context, json, httpClient)
     val appContext: Context = context.applicationContext
     val terminalEngine = TerminalEngine(context)
     val terminalHistory = TerminalHistoryStore(java.io.File(context.filesDir, "terminal/journal.json"))
-    val terminalExtensions = TerminalExtensionManager(context, json)
+    val terminalExtensions = TerminalExtensionManager(context, json, httpClient)
     val terminalExecutor = TerminalExecutor(terminalEngine, terminalExtensions)
     val agentCommandRunner = AgentCommandRunner(terminalExecutor, terminalHistory)
 

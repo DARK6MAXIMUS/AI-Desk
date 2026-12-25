@@ -46,6 +46,7 @@ class ChatRepositoryImpl(
         }
     override fun observeAgentMode(): Flow<AgentMode> = settings.settings.map { it.agentMode }
     override suspend fun setAgentMode(mode: AgentMode) = settings.setAgentMode(mode)
+    override suspend fun setNote(chatId: Long, isNote: Boolean) = chats.setNote(chatId, isNote)
     override suspend fun getChat(id: Long): ChatEntity? = chats.observeChat(id).first()
     override suspend fun messageCount(chatId: Long): Int = chats.messageCount(chatId)
     override suspend fun messagesOnce(chatId: Long): List<MessageEntity> = chats.messagesOnce(chatId)

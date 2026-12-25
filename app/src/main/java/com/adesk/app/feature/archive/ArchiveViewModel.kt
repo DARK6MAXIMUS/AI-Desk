@@ -10,21 +10,24 @@ import com.adesk.app.feature.archive.data.ArchiveRepositoryImpl
 import com.adesk.app.feature.archive.domain.ArchiveRepository
 import com.adesk.app.shared.domain.model.ChatEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class ArchiveViewModel(private val repo: ArchiveRepository) : ViewModel() {
     private val query = MutableStateFlow("")
     val searchQuery: StateFlow<String> = query
 
     val chats: StateFlow<List<ChatEntity>> = query
+        .debounce(250)
         .flatMapLatest { q -> if (q.isBlank()) repo.observeArchived() else repo.searchArchived(q) }
         .catch { emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

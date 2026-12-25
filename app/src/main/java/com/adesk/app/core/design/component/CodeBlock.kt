@@ -5,8 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -16,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -36,6 +43,7 @@ private data class CodeColors(
 
 @Composable
 fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
+    val clipboard = LocalClipboardManager.current
     val scale = LocalAppSettings.current.chatTextScale.coerceIn(0.8f, 1.5f)
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val colors = CodeColors(
@@ -70,21 +78,35 @@ fun CodeBlock(language: String, code: String, highlight: Boolean = true) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
+                IconButton(
+                    onClick = { clipboard.setText(AnnotatedString(code)) },
+                    modifier = Modifier.size(DesignTokens.iconSizeM)
+                ) {
+                    Icon(
+                        Icons.Outlined.ContentCopy,
+                        contentDescription = "Копировать код",
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             val codeStyle = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = MaterialTheme.typography.bodyMedium.fontSize * scale,
                 lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * scale
             )
-            Text(
-                text = highlighted,
-                fontFamily = FontFamily.Monospace,
-                style = codeStyle,
-                color = colors.base,
+            SelectionContainer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState(), flingBehavior = rememberSmoothFlingBehavior())
                     .padding(DesignTokens.spaceM)
-            )
+            ) {
+                Text(
+                    text = highlighted,
+                    fontFamily = FontFamily.Monospace,
+                    style = codeStyle,
+                    color = colors.base
+                )
+            }
         }
     }
 }

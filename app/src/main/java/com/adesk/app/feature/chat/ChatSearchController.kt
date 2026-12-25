@@ -24,7 +24,7 @@ internal class ChatSearchController(
     }
 
     fun onSearchQuery(value: String) {
-        updateUi { it.copy(searchQuery = value) }
+        updateUi { it.copy(searchQuery = value, searchMatches = emptyList(), searchIndex = 0) }
         searchJob?.cancel()
         searchJob = scope.launch {
             delay(250)

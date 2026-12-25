@@ -1,7 +1,8 @@
 package com.adesk.app.core.design.component
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
@@ -22,12 +23,15 @@ fun Modifier.pressPhysics(interactionSource: InteractionSource): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) DesignTokens.pressedScale else 1f,
-        animationSpec = tween(DesignTokens.pressAnimMillis),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessHigh
+        ),
         label = "pressScale"
     )
     val haptic = LocalHapticFeedback.current
     LaunchedEffect(pressed) {
-        if (pressed) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (pressed) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     }
     return this.graphicsLayer {
         scaleX = scale
